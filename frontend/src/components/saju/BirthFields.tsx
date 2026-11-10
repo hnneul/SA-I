@@ -1,0 +1,153 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import Checkbox from "@/components/Checkbox";
+import { CalendarIcon, PinIcon } from "@/components/icons";
+import { formatBirthDate } from "@/lib/format";
+import CityPicker from "./CityPicker";
+import DatePicker, { type BirthDate } from "./DatePicker";
+import TimeSheet from "./TimeSheet";
+
+export type BirthFieldsValue = {
+  date: BirthDate | null;
+  /** "14:30" 형식, 아직 안 골랐으면 null */
+  time: string | null;
+  unknownTime: boolean;
+  /** "경기도 수원시" */
+  place: string | null;
+};
+
+type Field = "date" | "time" | "place";
+
+type BirthFieldsProps = {
+  value: BirthFieldsValue;
+  onChange: (v: BirthFieldsValue) => void;
+  /** 보여줄 칸과 순서 (사주 입력 화면마다 순서가 조금 다름) */
+  fields?: Field[];
+  /** 처음 열 때 태어난 시간 시트를 바로 엶 (사주 맵의 "태어난 시간 입력하기") */
+  openTimeOnStart?: boolean;
+  /** 시간 모름을 체크하면 칸 아래에 안내 문구 */
+  unknownTimeHint?: string;
+  /** 마이에서 열 때 달력·도시 화면의 위쪽 제목 */
+  pickerTitles?: { date?: string; place?: string };
+  /** 칸 사이에 끼워 넣을 내용 (예: 태어난 시간 다음에 성별) */
+  after?: Partial<Record<Field, ReactNode>>;
+};
+
+export const fieldLabel = "mb-2 block text-[14px] font-semibold text-ink";
+const box = "flex h-[54px] w-full items-center rounded-[10px] border px-4 text-left text-[15px]";
+
+// 생년월일 · 태어난 시간 · 태어난 곳 입력 칸
+export default function BirthFields({
+  value,
+  onChange,
+  fields = ["date", "time", "place"],
+  openTimeOnStart = false,
+  unknownTimeHint,
+  pickerTitles,
+  after,
+}: BirthFieldsProps) {
+  const [datePicker, setDatePicker] = useState(false);
+  const [cityPicker, setCityPicker] = useState(false);
+  const [timeSheet, setTimeSheet] = useState(openTimeOnStart);
+  const { date, time, unknownTime, place } = value;
+
+  const render: Record<Field, ReactNode> = {
+    date: (
+      <div key="date">
+        <span className={fieldLabel}>생년월일</span>
+        <button
+          type="button"
+          onClick={() => setDatePicker(true)}
+          aria-label={date ? `생년월일 ${formatBirthDate(date)}, 달력 열기` : "생년월일 선택, 달력 열기"}
+          className={`${box} ${date ? "border-primary text-ink" : "border-line text-ink-muted"}`}
+        >
+          <span className="flex-1">{date ? formatBirthDate(date) : "YYYY / MM / DD"}</span>
+          <CalendarIcon className="h-5 w-5 text-primary" />
+        </button>
+      </div>
+    ),
+    time: (
+      <div key="time">
+        <span className={fieldLabel}>태어난 시간</span>
+        <div className={`${box} ${time || unknownTime ? "border-primary" : "border-line"}`}>
+          <button
+            type="button"
+            disabled={unknownTime}
+            onClick={() => setTimeSheet(true)}
+            aria-label={time ? `태어난 시간 ${time}, 바꾸기` : "태어난 시간 선택"}
+            className={`h-full flex-1 text-left text-[15px] ${unknownTime || time ? "text-ink" : "text-ink-muted"}`}
+          >
+            {unknownTime ? "시간 모름" : (time ?? "시간 선택")}
+          </button>
+          <Checkbox checked={unknownTime} onChange={(c) => onChange({ ...value, unknownTime: c })} className="[&>span:last-child]:text-[15px] [&>span:last-child]:text-ink">
+            시간 모름
+          </Checkbox>
+        </div>
+        {unknownTime && unknownTimeHint && <p className="mt-2 text-[12px] text-ink-sub">{unknownTimeHint}</p>}
+      </div>
+    ),
+    place: (
+      <div key="place">
+        <span className={fieldLabel}>태어난 곳</span>
+        <button
+          type="button"
+          onClick={() => setCityPicker(true)}
+          aria-label={place ? `태어난 곳 ${place}, 바꾸기` : "태어난 도시 선택"}
+          className={`${box} ${place ? "border-primary text-ink" : "border-line text-ink-muted"}`}
+        >
+          <span className="flex-1">{place ?? "태어난 도시를 선택해 주세요"}</span>
+          <PinIcon className="h-5 w-5 text-primary" />
+        </button>
+      </div>
+    ),
+  };
+
+  return (
+    <>
+      <div className="space-y-6">
+        {fields.map((f) => (
+          <div key={f} className="space-y-6">
+            {render[f]}
+            {after?.[f]}
+          </div>
+        ))}
+      </div>
+
+      {datePicker && (
+        <DatePicker
+          initial={date}
+          headerTitle={pickerTitles?.date}
+          onBack={() => setDatePicker(false)}
+          onDone={(d) => {
+            onChange({ ...value, date: d });
+            setDatePicker(false);
+          }}
+        />
+      )}
+
+      {cityPicker && (
+        <CityPicker
+          initial={place}
+          headerTitle={pickerTitles?.place}
+          onBack={() => setCityPicker(false)}
+          onDone={(p) => {
+            onChange({ ...value, place: p });
+            setCityPicker(false);
+          }}
+        />
+      )}
+
+      <TimeSheet
+        key={String(timeSheet)}
+        open={timeSheet}
+        value={time}
+        onClose={() => setTimeSheet(false)}
+        onApply={(t) => {
+          onChange({ ...value, time: t, unknownTime: false });
+          setTimeSheet(false);
+        }}
+      />
+    </>
+  );
+}

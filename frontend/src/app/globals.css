@@ -1,0 +1,110 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+@import "tailwindcss";
+
+/* SA:I 디자인 토큰 - 와이어프레임 PDF에서 뽑은 색상 */
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  /* 메인 민트 (버튼·선택 상태) */
+  --color-primary: #0ba3a1;
+  --color-primary-dark: #09807e;
+  --color-primary-light: #a8dedd;
+  /* 로고 텍스트 */
+  --color-logo: #0ec79e;
+  /* 연한 민트 배경 (시작 화면 그라데이션, 말풍선) */
+  --color-mint-50: #ecfaf6;
+  --color-mint-100: #d4f5ee;
+  --color-mint-200: #b9efe3;
+
+  /* 어두운 그린 배경 (온보딩·캐릭터 소환) */
+  --color-deep-900: #2b403d;
+  --color-deep-800: #324c48;
+  --color-deep-600: #41635e;
+  --color-deep-400: #5c8b84;
+
+  /* 텍스트 */
+  --color-ink: #171717;
+  --color-ink-sub: #5b5b5b;
+  --color-ink-muted: #8c8c8c;
+
+  /* 상태 */
+  --color-error: #dc2f3a;
+  --color-disabled: #c8d1ce;
+  --color-line: #d2d2d2;
+}
+
+html,
+body {
+  background: #f2f4f3;
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  /* 한글이 단어 중간에서 줄바꿈되지 않게 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 공통 애니메이션 */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+/* 부적 뽑기: 기계 좌우 흔들림 · 캡슐 떨어짐 · 부적 펼쳐짐 */
+@keyframes shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-3deg); }
+  40% { transform: rotate(3deg); }
+  60% { transform: rotate(-3deg); }
+  80% { transform: rotate(3deg); }
+}
+@keyframes drop-bounce {
+  0% { transform: translateY(-40px); opacity: 0; }
+  50% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(-12px); }
+  85% { transform: translateY(0); }
+  93% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+@keyframes unfold {
+  from { transform: scaleY(0.2); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* 동작 줄이기 설정을 켠 사용자는 애니메이션 최소화 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 데스크톱에서 볼 때도 폰 화면 폭으로 고정 */
+.app-frame {
+  width: 100%;
+  max-width: 393px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: #ffffff;
+  position: relative;
+  overflow-x: hidden;
+}

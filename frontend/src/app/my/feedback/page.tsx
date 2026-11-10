@@ -1,0 +1,92 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import Button from "@/components/Button";
+import Checkbox from "@/components/Checkbox";
+import Header from "@/components/Header";
+import Toast from "@/components/Toast";
+import { useAppState } from "@/lib/store";
+
+const TYPES = ["불편해요", "제안해요", "좋았어요"];
+
+/** "sample@gmail.com" → "sa***@gmail.com" */
+function maskEmail(email: string) {
+  const [id, domain] = email.split("@");
+  if (!domain) return email;
+  return `${id.slice(0, 2)}***@${domain}`;
+}
+
+// F-18 의견 보내기 (15-F)
+export default function FeedbackPage() {
+  const router = useRouter();
+  const { user } = useAppState();
+  const [type, setType] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const [reply, setReply] = useState(true);
+  const [sent, setSent] = useState(false);
+
+  const send = () => {
+    // 실제로는 의견 API 호출
+    setSent(true);
+    setTimeout(() => router.back(), 1500);
+  };
+
+  return (
+    <main className="flex min-h-dvh flex-col">
+      <Header back title="의견 보내기" />
+      <div className="flex flex-1 flex-col px-5 pt-4 pb-8">
+        <h1 className="text-[20px] leading-[1.4] font-bold">
+          SA:I에 바라는 점을
+          <br />
+          들려주세요
+        </h1>
+        <p className="mt-1.5 text-[13px] text-ink-sub">불편한 점도, 좋았던 점도 모두 꼼꼼히 읽어요</p>
+
+        <p className="mt-7 mb-2 text-[13px] text-ink-sub">어떤 의견인가요?</p>
+        <div className="grid grid-cols-3 gap-2">
+          {TYPES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={type === t}
+              onClick={() => setType(t)}
+              className={`h-10 rounded-full text-[13px] ${type === t ? "bg-primary font-bold text-white" : "border border-line text-ink-sub"}`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        <p className="mt-6 mb-2 text-[13px] text-ink-sub">내용</p>
+        <div className={`rounded-xl border px-4 py-3 ${text ? "border-primary" : "border-line"}`}>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value.slice(0, 1000))}
+            rows={6}
+            placeholder="자유롭게 적어 주세요"
+            aria-label="의견 내용"
+            className="w-full resize-none text-[13px] leading-5 outline-none placeholder:text-ink-muted"
+          />
+          <p className="text-right text-[11px] text-ink-muted">{text.length}/1000</p>
+        </div>
+
+        {user?.email && (
+          <div className="mt-4">
+            <Checkbox checked={reply} onChange={setReply}>
+              답변을 이메일로 받을게요
+            </Checkbox>
+            {reply && <p className="mt-1 ml-[26px] text-[11px] text-ink-muted">{maskEmail(user.email)}으로 보내 드려요</p>}
+          </div>
+        )}
+
+        <div className="mt-auto pt-8">
+          <Button disabled={!type || !text.trim() || sent} onClick={send}>
+            보내기
+          </Button>
+        </div>
+      </div>
+      <Toast show={sent}>소중한 의견 고마워요!</Toast>
+    </main>
+  );
+}
