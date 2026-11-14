@@ -1,0 +1,88 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import Button from "@/components/Button";
+import Checkbox from "@/components/Checkbox";
+import Header from "@/components/Header";
+import TextField from "@/components/TextField";
+import { completeLogin } from "@/lib/auth";
+import { isEmail, isPassword } from "@/lib/validate";
+import { loginWithEmail } from "@/mocks/auth";
+
+// F-09 이메일 로그인 (02-D)
+export default function EmailLoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [keep, setKeep] = useState(true);
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const emailError = submitted && !isEmail(email) ? "올바른 이메일 주소를 입력해 주세요" : undefined;
+  const pwError = submitted && !isPassword(password) ? "영문과 숫자를 섞어 8자 이상 입력해 주세요" : undefined;
+
+  const onSubmit = async () => {
+    setSubmitted(true);
+    if (!isEmail(email) || !isPassword(password)) return;
+    setLoading(true);
+    const res = await loginWithEmail();
+    setLoading(false);
+    if (res.ok) router.replace(completeLogin({ method: "email", keepLogin: keep, email }));
+  };
+
+  return (
+    <main className="flex min-h-dvh flex-col">
+      <Header back />
+      <div className="flex flex-1 flex-col px-5 pt-4 pb-8">
+        <h2 className="text-[22px] font-bold">만나서 반가워요</h2>
+        <p className="mt-1.5 text-[13px] text-ink-sub">가입한 이메일로 나의 우주에 들어가세요.</p>
+
+        <div className="mt-8 space-y-5">
+          <TextField
+            label="이메일"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="example@email.com"
+            value={email}
+            onChange={setEmail}
+            error={emailError}
+          />
+          <TextField
+            label="비밀번호"
+            placeholder="비밀번호"
+            autoComplete="current-password"
+            revealable
+            revealStyle="icon"
+            value={password}
+            onChange={setPassword}
+            error={pwError}
+          />
+        </div>
+
+        <div className="mt-4 flex items-center justify-between">
+          <Checkbox checked={keep} onChange={setKeep}>
+            로그인 상태 유지
+          </Checkbox>
+          <Link href="/login/email/find" className="text-[13px] font-semibold underline underline-offset-2">
+            비밀번호 찾기
+          </Link>
+        </div>
+
+        <div className="mt-auto pt-10">
+          <Button disabled={loading} onClick={onSubmit}>
+            로그인
+          </Button>
+          <p className="mt-4 text-center text-[13px] text-ink">
+            처음 오셨나요?{" "}
+            <Link href="/signup/email" className="font-bold text-ink underline underline-offset-2">
+              이메일로 회원가입
+            </Link>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
