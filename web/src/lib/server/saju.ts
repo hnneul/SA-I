@@ -110,7 +110,11 @@ export function calculateSaju(input: SajuInput): SajuResult {
     pillars: { year: s.year, month: s.month, day: s.day, hour: known ? s.hour : null },
     elements,
     dayElement,
-    // 캐릭터 = 일지 동물 + 일간 오행
-    character: { zodiac: ZODIAC[p.day.earthlyBranch], element: dayElement },
+    character: characterOf(s.day, dayElement),
   };
+}
+
+/** 캐릭터 = 일주: 일지 동물 + 일간 오행. dayPillar 는 "무오" 같은 일주 두 글자 */
+export function characterOf(dayPillar: string, dayElement: ElementKey): SajuResult["character"] {
+  return { zodiac: ZODIAC[dayPillar[1] as EarthlyBranch], element: dayElement };
 }

@@ -8,7 +8,7 @@ const base = { year: 2000, month: 1, day: 1, calendar: "solar", leapMonth: false
 const r = calculateSaju(parseSajuInput(base));
 assert.deepEqual(r.pillars, { year: "기묘", month: "병자", day: "무오", hour: null });
 assert.deepEqual(r.elements, { wood: 1, fire: 2, earth: 2, metal: 0, water: 1 });
-assert.deepEqual(r.character, { zodiac: "horse", element: "earth" });
+assert.deepEqual(r.character, { zodiac: "horse", element: "earth" }); // 무오일주 → 오(말) + 무토
 
 // 시간을 넣으면 8글자
 const t = calculateSaju(parseSajuInput({ ...base, time: "14:30", birthPlace: "경기도 수원시" }));

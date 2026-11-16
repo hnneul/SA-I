@@ -35,6 +35,15 @@ export async function completeLogin(params: {
     },
   });
   if (me.progress === "signed_up") return "/saju";
+  // 다른 기기·브라우저에서도 이어서 쓸 수 있게 사주·캐릭터를 서버에서 불러옴
+  const sajuRes = await fetch("/api/saju/me", { cache: "no-store" });
+  if (!sajuRes.ok) throw new Error("사주 정보를 불러오지 못했어요.");
+  const { result, birthPlace, ...saju } = await sajuRes.json();
+  setState({ saju: { ...saju, place: birthPlace }, sajuResult: result, character: null });
   if (me.progress === "saju_done") return "/summon";
+
+  const character = await fetch("/api/characters/me", { cache: "no-store" });
+  if (!character.ok) throw new Error("캐릭터를 불러오지 못했어요.");
+  setState({ character: await character.json() });
   return "/home";
 }

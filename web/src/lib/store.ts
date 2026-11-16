@@ -180,6 +180,18 @@ export async function submitSaju(saju: SajuInfo): Promise<SajuResult> {
   return result;
 }
 
+/** F-02 캐릭터 생성 요청 → 서버가 정한 캐릭터(띠·오행)와 이름을 저장. 실패하면 throw */
+export async function submitCharacter(name: string) {
+  const res = await fetch("/api/characters", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`characters ${res.status}`);
+  const character = (await res.json()) as NonNullable<AppState["character"]>;
+  setState({ character });
+}
+
 /** 오늘 날짜 YYYY-MM-DD */
 export function todayKey(date = new Date()) {
   const y = date.getFullYear();

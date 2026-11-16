@@ -6,17 +6,17 @@ import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import CharacterRive from "@/components/CharacterRive";
 import Header from "@/components/Header";
-import { getState, setState } from "@/lib/store";
+import { getState, submitCharacter } from "@/lib/store";
 import { characterNameError, isCharacterName } from "@/lib/validate";
 
-// F-02 사주 캐릭터 생성: 별 → 두근두근(소환 중) → 반가워요(캐릭터 결과) → 닉네임 짓기 → 홈
-type Step = "star" | "loading" | "born" | "name";
+// F-02 사주 캐릭터 생성: 두근두근(소환 중) → 반가워요(캐릭터 결과) → 닉네임 짓기 → 홈
+type Step = "loading" | "born" | "name";
 
 const darkBg = "bg-ink";
 
 export default function SummonPage() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("star");
+  const [step, setStep] = useState<Step>("loading");
   const [name, setName] = useState("");
   // 사주 API가 돌려준 { zodiac, element } (사주 입력 화면에서 저장)
   const born = getState().sajuResult?.character;
@@ -33,39 +33,23 @@ export default function SummonPage() {
     return () => clearTimeout(t);
   }, [step]);
 
-  const onMeet = () => {
-    if (!born || !isCharacterName(name)) return;
-    setState({ character: { ...born, name } });
-    router.replace("/home");
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const onMeet = async () => {
+    if (!born || !isCharacterName(name) || saving) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      await submitCharacter(name);
+      router.replace("/home");
+    } catch {
+      // ponytail: 실패 화면·문구는 명세 [미정], 정해지면 교체
+      setFailed(true);
+      setSaving(false);
+    }
   };
 
   if (!born) return null;
-
-  if (step === "star") {
-    return (
-      <main className={`flex min-h-dvh flex-col ${darkBg}`}>
-        <Header tone="dark" />
-        <h1 className="mt-14 text-center text-[22px] leading-[1.45] font-bold text-white">
-          어떤 캐릭터를
-          <br />
-          함께 키워가게 될까?
-        </h1>
-        <p className="mt-6 text-center text-[13px] text-white/85">별을 눌러 나를 닮은 캐릭터를 확인해 보세요 !</p>
-        <button
-          type="button"
-          onClick={() => setStep("loading")}
-          aria-label="별 누르기"
-          className="mx-auto mt-[19dvh] flex flex-col items-center"
-        >
-          <span className="relative">
-            <span className="absolute inset-0 rounded-full bg-mint-200/30 blur-2xl" />
-            <Image src="/images/mascot/orb-star.webp" alt="" width={120} height={120} priority className="relative w-[114px] animate-[float_2.4s_ease-in-out_infinite]" />
-          </span>
-          <Image src="/images/icons/hands.webp" alt="" width={92} height={40} className="-mt-1 w-[92px]" />
-        </button>
-      </main>
-    );
-  }
 
   if (step === "name") {
     const error = characterNameError(name);
@@ -96,8 +80,13 @@ export default function SummonPage() {
         {/* 아래에서 올라오는 초록빛 */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-b from-transparent via-[#3f6f55]/70 to-[#6d9f72]" />
         <div className="relative mt-auto px-6 pb-10">
-          <Button variant={ok ? "primary" : "glass"} disabled={!ok} onClick={onMeet}>
-            홈으로 가기
+          {failed && (
+            <p role="alert" className="mb-3 text-center text-[13px] text-white">
+              캐릭터를 만들지 못했어요. 다시 시도해 주세요.
+            </p>
+          )}
+          <Button variant={ok ? "primary" : "glass"} disabled={!ok || saving} onClick={onMeet}>
+            캐릭터 만나러 가기
           </Button>
         </div>
       </main>
