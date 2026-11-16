@@ -38,9 +38,11 @@ export default function SplashPage() {
 
   const I = "/images/intro";
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-gradient-to-b from-white from-[34%] to-[#afecdf] px-6 pb-[74px] animate-[fade-in_.5s_ease-out]">
-      {/* 02-A 캐릭터 인트로: 행성 고리 캐릭터 (Figma 842:5995 좌표 그대로, 402 기준) */}
-      <div aria-hidden className="pointer-events-none absolute top-0 left-1/2 h-[700px] w-[402px] -translate-x-1/2 [&_img]:max-w-none">
+    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-gradient-to-t from-white from-[32.4%] to-[#afecdf] px-6 pb-[74px] animate-[fade-in_.5s_ease-out]">
+      {/* 02-A 캐릭터 인트로: 행성 고리 캐릭터 (Figma 842:5995 좌표 그대로, 402×874 기준) */}
+      {/* 피그마처럼 아래 제목과의 간격을 유지하려고 화면 아래 기준으로 배치 (화면이 874보다 짧으면 그만큼 위로) */}
+      {/* ponytail: 최대 200px까지만 올림, iPhone SE처럼 아주 짧은 화면은 캐릭터가 제목과 겹칠 수 있음 */}
+      <div aria-hidden className="pointer-events-none absolute top-[max(-200px,calc(100dvh-874px))] left-1/2 h-[700px] w-[402px] -translate-x-1/2 [&_img]:max-w-none">
         {/* 왼쪽 위 반짝이 두 개 */}
         <div className="absolute top-[162.81px] left-[73.23px] flex h-[74.764px] w-[69.553px] items-center justify-center">
           <div className="relative h-[56.529px] w-[63.525px] rotate-[103.21deg] overflow-hidden">
@@ -120,10 +122,10 @@ export default function SplashPage() {
       </div>
 
       <div className="relative mt-auto">
-        <h1 className="text-[28px] leading-[1.3] font-bold tracking-[-0.02em] text-black">
-          나만의 작은
+        <h1 className="text-[28px] leading-[1.3] font-bold tracking-[-0.02em] text-logo">
+          나만의
           <br />
-          우주로 떠나볼까요?
+          작은 우주로 떠나볼까요?
         </h1>
         <Button className="mt-12" onClick={() => router.push("/login/email")}>
           시작하기
