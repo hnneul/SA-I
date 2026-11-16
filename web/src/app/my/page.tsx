@@ -78,7 +78,7 @@ export default function MyPage() {
             return;
           }
           setState({ loggedIn: false });
-          router.replace("/onboarding");
+          router.replace("/");
         }}
       />
     </main>

@@ -56,8 +56,8 @@ function DayRecordView() {
             </div>
           </div>
           <p className="mt-2 text-[13px] text-ink-sub">{t.tip}</p>
-          <Link href={`/fortune?date=${date}`} className="mt-3 flex items-center gap-0.5 text-[13px] font-semibold">
-            운세 전체 보기 <ChevronRightIcon className="h-4 w-4" />
+          <Link href={`/talisman/past?date=${date}`} className="mt-3 flex items-center gap-0.5 text-[13px] font-semibold">
+            오늘의 부적 보기 <ChevronRightIcon className="h-4 w-4" />
           </Link>
         </section>
 

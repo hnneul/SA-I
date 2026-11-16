@@ -106,13 +106,11 @@ function Talisman() {
               </button>
             </>
           )}
-          <div className="mt-auto w-full pt-8">
-            {alreadySaved ? (
-              <Button onClick={() => router.push("/fortune")}>오늘의 운세 보기</Button>
-            ) : (
+          {!alreadySaved && (
+            <div className="mt-auto w-full pt-8">
               <Button onClick={saveToGalaxy}>오늘의 부적 저장하기</Button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <BottomSheet open={reason} onClose={() => setReason(false)}>

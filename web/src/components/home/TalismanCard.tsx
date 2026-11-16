@@ -17,12 +17,12 @@ export default function TalismanCard({ state, talisman }: TalismanCardProps) {
   if (state === "drawn" && talisman) {
     const t = TALISMANS[talisman];
     return (
-      <Link href="/fortune" className={`${box} gap-3`}>
+      <Link href="/talisman" className={`${box} gap-3`}>
         <TalismanCardImage id={talisman} width={46} />
         <div className="min-w-0 flex-1">
           <p className="text-[12px] text-ink-sub">오늘의 부적 · {t.name}</p>
           <p className="mt-1 text-[16px] font-bold">{t.headline}</p>
-          <p className="mt-1 text-[13px] text-ink-sub">운세 자세히 보기</p>
+          <p className="mt-1 text-[13px] text-ink-sub">오늘의 부적 보기</p>
         </div>
         <ChevronRightIcon className="h-5 w-5 text-ink-sub" />
       </Link>
