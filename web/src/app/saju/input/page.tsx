@@ -1,13 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import BirthFields, { fieldLabel, type BirthFieldsValue } from "@/components/saju/BirthFields";
 import GenderChips, { ExperienceChips } from "@/components/saju/GenderChips";
-import { getState, setState, type Gender, type SajuExperience } from "@/lib/store";
-import { requestSaju } from "@/mocks/saju";
+import { getState, submitSaju, type Gender, type SajuExperience } from "@/lib/store";
 
 // F-01 나의 사주를 알려주세요 (03) - 생년월일 · 태어난 시간 · 태어난 곳 · 성별 · 사주 경험
 export default function SajuInputPage() {
@@ -32,16 +32,35 @@ export default function SajuInputPage() {
     setLoading(true);
     setFailed(false);
     try {
-      // 실제로는 사주 API 호출. 응답의 캐릭터(띠·오행)는 소환 화면에서 씀
-      await requestSaju(saju);
-      setState({ saju });
+      // 응답의 캐릭터(일지 동물·일간 오행)는 소환 화면에서 씀. 03-I 계산 중 화면은 빨리 끝나도 최소 2초
+      await Promise.all([submitSaju(saju), new Promise((r) => setTimeout(r, 2000))]);
       router.push("/summon");
     } catch {
       setFailed(true);
-    } finally {
-      setLoading(false);
+      setLoading(false); // 성공 때는 이동할 때까지 계산 중 화면 유지 (입력 화면이 잠깐 보이지 않게)
     }
   };
+
+  // 03-I 사주 계산 중. 입력값은 이 컴포넌트 상태에 그대로 남음
+  if (loading) {
+    return (
+      <main className="flex min-h-dvh flex-col" aria-busy="true">
+        <Header />
+        <div className="relative mx-auto mt-[18dvh] flex flex-col items-center">
+          <div
+            className="absolute -top-24 left-1/2 h-[300px] w-[300px] -translate-x-1/2 rounded-full"
+            style={{ background: "radial-gradient(circle, rgba(120,235,180,0.55) 0%, rgba(220,250,200,0.35) 45%, rgba(255,255,255,0) 70%)" }}
+          />
+          <Image src="/images/mascot/orb-star.webp" alt="" width={120} height={120} priority className="relative w-[110px] animate-[float_2.4s_ease-in-out_infinite]" />
+          <Image src="/images/icons/hands.webp" alt="" width={92} height={40} className="relative mt-3 w-[92px]" />
+        </div>
+        <div className="mt-16 text-center" role="status">
+          <h2 className="text-[20px] font-bold">내 사주를 풀어 보고 있어요</h2>
+          <p className="mt-2 text-[14px] text-ink-sub">태어난 날과 시간으로 8칸을 채우는 중이에요</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -61,14 +80,14 @@ export default function SajuInputPage() {
         <ExperienceChips value={experience} onChange={setExperience} />
 
         <div className="mt-auto pt-8">
+          <Button disabled={!ready || loading} onClick={onSubmit}>
+            {failed ? "다시 시도하기" : ready ? "나의 사주 캐릭터 만나기" : "결과 보기"}
+          </Button>
           {failed && (
-            <p role="alert" className="mb-4 inline-block rounded-[10px] bg-[#fdeeee] px-3 py-2.5 text-[13px] text-error">
+            <p role="alert" className="mt-3 text-center text-[12px] text-error">
               결과를 불러오지 못했어요. 다시 시도해 주세요.
             </p>
           )}
-          <Button disabled={!ready || loading} onClick={onSubmit}>
-            {failed ? "다시 시도하기" : "결과 보기"}
-          </Button>
         </div>
       </div>
     </main>

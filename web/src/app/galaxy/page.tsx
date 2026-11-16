@@ -7,18 +7,16 @@ import Button from "@/components/Button";
 import DarkSheet from "@/components/galaxy/DarkSheet";
 import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
 import StarMap from "@/components/galaxy/StarMap";
-import { ChevronLeftIcon, MenuIcon, PencilIcon } from "@/components/icons";
+import { ChevronLeftIcon, MenuIcon } from "@/components/icons";
 import { callName } from "@/lib/format";
-import { allChats, allDays, fullDate, parseKey, saveMemo, saveToGalaxy, shortDate, todayStar } from "@/lib/records";
-import { todayKey, useAppState, type Mood } from "@/lib/store";
+import { allChats, allDays, fullDate, parseKey, saveToGalaxy, todayStar } from "@/lib/records";
+import { todayKey, useAppState } from "@/lib/store";
 import { TALISMANS } from "@/mocks/talisman";
 
-const MOODS: Mood[] = ["차분함", "기쁨", "설렘", "불안", "지침"];
-
-type Mode = "auto" | "saving" | "saved" | "memo" | "lighting" | "lit" | "preview" | "empty";
+type Mode = "auto" | "saving" | "saved" | "lighting" | "preview" | "empty";
 
 // 나의 은하계: 하루에 별 하나. 부적을 저장하면 별이 생기고, 메모를 남기면 밝게 빛남
-// ?saving=1 부적 화면에서 저장하고 들어옴 · ?memo=1 메모 쓰기로 바로 열기 · ?records=1 기록 모아보기 열기
+// ?saving=1 부적 화면에서 저장하고 들어옴 · ?lit=1 하루 조각 저장 뒤 별 밝히기 · ?records=1 기록 모아보기 열기
 function Galaxy() {
   const router = useRouter();
   const params = useSearchParams();
@@ -38,16 +36,9 @@ function Galaxy() {
     if (!days[k]) emptyDays.push(k);
   }
 
-  const [mode, setMode] = useState<Mode>(params.get("saving") ? "saving" : params.get("memo") ? "memo" : "auto");
+  const [mode, setMode] = useState<Mode>(params.get("saving") ? "saving" : params.get("lit") ? "lighting" : "auto");
   const [selected, setSelected] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(!!params.get("records"));
-  const [mood, setMood] = useState<Mood | undefined>(s.days[today]?.memo?.mood);
-  const [text, setText] = useState(s.days[today]?.memo?.text ?? "");
-
-  // 부적을 아직 안 뽑았는데 메모를 쓰려고 하면 먼저 뽑기로
-  useEffect(() => {
-    if (mode === "memo" && star === "none") router.replace("/talisman?need=memo");
-  }, [mode, star, router]);
 
   useEffect(() => {
     if (mode === "saving") {
@@ -58,7 +49,7 @@ function Galaxy() {
       return () => clearTimeout(t);
     }
     if (mode === "lighting") {
-      const t = setTimeout(() => setMode("lit"), 1400);
+      const t = setTimeout(() => setMode("auto"), 1400);
       return () => clearTimeout(t);
     }
   }, [mode, today]);
@@ -75,12 +66,6 @@ function Galaxy() {
     setMode(days[k] ? "preview" : "empty");
   };
 
-  const lightStar = () => {
-    if (!text.trim()) return;
-    saveMemo(today, text.trim(), mood);
-    setMode("lighting");
-  };
-
   let sheet: ReactNode = null;
   if (mode === "saving") {
     sheet = (
@@ -94,62 +79,10 @@ function Galaxy() {
       <DarkSheet>
         <p className="text-[17px] font-bold">오늘의 별이 생겼어요</p>
         <p className="mt-1.5 text-[13px] text-white/75">부적과 오늘의 운세를 은하계에 저장했어요.</p>
-        <Button className="mt-5" onClick={() => router.push("/fortune")}>
-          오늘의 운세 확인하기
+        <Button className="mt-5" onClick={() => router.push("/galaxy/memo")}>
+          오늘의 조각 남기러 가기
         </Button>
         <Button variant="night" className="mt-3 border-white/40 bg-transparent" onClick={() => router.push("/home")}>
-          홈으로 가기
-        </Button>
-        <button type="button" onClick={() => setMode("memo")} className="mx-auto mt-4 block text-[13px] font-bold text-logo">
-          지금 메모 남기기 ›
-        </button>
-      </DarkSheet>
-    );
-  } else if (mode === "memo" && star !== "none") {
-    sheet = (
-      <DarkSheet>
-        <p className="text-[17px] font-bold">{shortDate(today)}의 메모</p>
-        <p className="mt-4 text-[13px] text-white/75">오늘 기분은 어땠어요? (선택)</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {MOODS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={mood === m}
-              onClick={() => setMood(mood === m ? undefined : m)}
-              className={`rounded-full border px-3.5 py-1.5 text-[13px] ${mood === m ? "border-primary bg-primary font-bold" : "border-white/25 text-white/85"}`}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 rounded-[12px] border border-white/20 px-4 py-3 focus-within:border-logo">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value.slice(0, 100))}
-            rows={3}
-            autoFocus
-            placeholder="오늘 있었던 일을 편하게 적어 보세요"
-            aria-label="오늘의 메모"
-            className="w-full resize-none bg-transparent text-[14px] leading-[1.6] text-white outline-none placeholder:text-white/45"
-          />
-          <p className="text-right text-[11px] text-white/50 tabular-nums">{text.length}/100</p>
-        </div>
-        <Button className="mt-4" disabled={!text.trim()} onClick={lightStar}>
-          별 밝히기
-        </Button>
-      </DarkSheet>
-    );
-  } else if (mode === "lit") {
-    sheet = (
-      <DarkSheet>
-        <p className="text-[17px] font-bold">오늘의 별이 밝아졌어요</p>
-        <button type="button" onClick={() => setMode("memo")} className="mt-4 flex w-full items-center gap-2 rounded-[12px] border border-white/20 px-4 py-3.5 text-left">
-          <span className="flex-1 text-[14px]">{s.days[today]?.memo?.text}</span>
-          <PencilIcon className="h-5 w-5 shrink-0" />
-          <span className="sr-only">메모 고치기</span>
-        </button>
-        <Button className="mt-4" onClick={() => router.push("/home")}>
           홈으로 가기
         </Button>
       </DarkSheet>
@@ -192,7 +125,7 @@ function Galaxy() {
         <DarkSheet>
           <p className="text-[17px] font-bold">오늘의 별이 아직 희미해요</p>
           <p className="mt-1.5 text-[13px] text-white/75">메모를 남기면 밝게 빛나요.</p>
-          <Button className="mt-5" onClick={() => setMode("memo")}>
+          <Button className="mt-5" onClick={() => router.push("/galaxy/memo")}>
             메모 남기기
           </Button>
         </DarkSheet>

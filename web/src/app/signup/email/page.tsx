@@ -63,7 +63,7 @@ export default function EmailSignupPage() {
           />
           <TextField
             label="비밀번호"
-            type="password"
+            revealable
             placeholder="비밀번호"
             autoComplete="new-password"
             value={password}
@@ -74,7 +74,7 @@ export default function EmailSignupPage() {
           />
           <TextField
             label="비밀번호 확인"
-            type="password"
+            revealable
             placeholder="비밀번호를 한 번 더 입력해 주세요"
             autoComplete="new-password"
             value={confirm}

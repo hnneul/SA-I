@@ -89,7 +89,7 @@ function Fortune() {
         <div className="mt-auto space-y-2.5 pt-8">
           {page === 2 ? (
             <>
-              <Button onClick={() => router.push("/galaxy?memo=1")}>메모 남기기</Button>
+              <Button onClick={() => router.push("/galaxy/memo")}>메모 남기기</Button>
               <Button variant="outline" onClick={() => router.push(`/chat/room?q=${encodeURIComponent("오늘 운세에 대해 더 알려줘")}`)}>
                 {callName(name)}에게 물어보기
               </Button>

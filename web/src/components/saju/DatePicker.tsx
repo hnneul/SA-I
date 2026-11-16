@@ -35,6 +35,7 @@ export default function DatePicker({ initial, headerTitle, onBack, onDone }: Dat
       <Header back onBack={onBack} title={headerTitle} />
       <div className="flex flex-1 flex-col px-5 pt-2 pb-8">
         <h2 className="text-[20px] font-bold">생년월일을 알려주세요</h2>
+        <p className="mt-2 text-[13px] text-ink-sub">달력 기준을 먼저 고른 뒤 날짜를 선택해 주세요.</p>
 
         {/* 양력 / 음력 */}
         <div className="mt-5 grid grid-cols-2 gap-2" role="radiogroup" aria-label="달력 기준">

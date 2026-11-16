@@ -18,7 +18,7 @@ export default function OnboardingPage() {
         <Image src="/images/mascot/wave.webp" alt="SA:I 마스코트" width={155} height={155} priority className="relative w-[155px]" />
       </div>
 
-      <h1 className="relative mt-4 text-center text-[24px] font-bold text-white">SA: I에 오신 걸 환영해요</h1>
+      <h1 className="relative mt-4 text-center text-[24px] font-bold text-white">SA : I에 오신 걸 환영해요</h1>
       <p className="relative mt-2 text-center text-[14px] leading-[1.55] text-white/85">
         나만의 해석과 오늘의 기록을
         <br />

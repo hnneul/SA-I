@@ -20,7 +20,7 @@ function VerifyEmail() {
   const [loading, setLoading] = useState(false);
   const timer = useCountdown(180);
   // 재전송은 1분에 한 번
-  const lock = useCountdown(60);
+  const lock = useCountdown(0);
   const [resent, setResent] = useState(false);
   const lockLeft = lock.left;
 
@@ -84,7 +84,7 @@ function VerifyEmail() {
             <>
               메일이 오지 않았나요?
               <br />
-              이메일 주소를 확인하거나 다시 받아 보세요.
+              스팸함이나 이메일 주소를 확인해 주세요.
             </>
           ) : (
             <>

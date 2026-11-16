@@ -99,6 +99,7 @@ export default function BirthFields({
           <span className="flex-1">{place ?? "태어난 도시를 선택해 주세요"}</span>
           <PinIcon className="h-5 w-5 text-primary" />
         </button>
+        <p className="mt-2 text-[12px] text-ink-sub">태어난 시간을 지역에 맞춰 계산하는 데 써요</p>
       </div>
     ),
   };

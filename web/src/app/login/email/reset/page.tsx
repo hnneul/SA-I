@@ -91,7 +91,6 @@ function ResetPassword() {
           <Button disabled={!valid || loading} onClick={onSubmit}>
             {fromMy ? "비밀번호 변경하기" : "비밀번호 변경하고 로그인"}
           </Button>
-          {!fromMy && <p className="mt-4 text-center text-[13px] text-ink-sub">변경 후 다른 기기의 로그인은 자동으로 해제돼요.</p>}
         </div>
       </div>
     </main>

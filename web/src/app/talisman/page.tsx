@@ -110,7 +110,7 @@ function Talisman() {
             {alreadySaved ? (
               <Button onClick={() => router.push("/fortune")}>오늘의 운세 보기</Button>
             ) : (
-              <Button onClick={saveToGalaxy}>오늘의 운세 은하계에 저장</Button>
+              <Button onClick={saveToGalaxy}>오늘의 부적 저장하기</Button>
             )}
           </div>
         </div>

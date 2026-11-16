@@ -6,13 +6,11 @@ import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import CharacterRive from "@/components/CharacterRive";
 import Header from "@/components/Header";
-import { callName, withSubject } from "@/lib/format";
 import { getState, setState } from "@/lib/store";
 import { characterNameError, isCharacterName } from "@/lib/validate";
-import { characterFromSaju } from "@/mocks/saju";
 
-// F-02 사주 캐릭터 생성 (04 소환 중 · 05 캐릭터 결과)
-type Step = "star" | "name" | "loading" | "born";
+// F-02 사주 캐릭터 생성: 별 → 두근두근(소환 중) → 반가워요(캐릭터 결과) → 닉네임 짓기 → 홈
+type Step = "star" | "loading" | "born" | "name";
 
 const darkBg = "bg-ink";
 
@@ -20,9 +18,13 @@ export default function SummonPage() {
   const router = useRouter();
   const [step, setStep] = useState<Step>("star");
   const [name, setName] = useState("");
-  const saju = getState().saju;
-  // 실제로는 사주 API가 돌려준 { zodiac, element } 를 씀
-  const born = characterFromSaju(saju ?? { year: 2004 });
+  // 사주 API가 돌려준 { zodiac, element } (사주 입력 화면에서 저장)
+  const born = getState().sajuResult?.character;
+
+  // 사주 결과 없이 들어오면 입력 화면으로
+  useEffect(() => {
+    if (!born) router.replace("/saju/input");
+  }, [born, router]);
 
   // 두근두근 화면은 잠깐 보여주고 결과로 (실제로는 API 응답을 받으면 넘어감)
   useEffect(() => {
@@ -32,10 +34,12 @@ export default function SummonPage() {
   }, [step]);
 
   const onMeet = () => {
-    if (!isCharacterName(name)) return;
+    if (!born || !isCharacterName(name)) return;
     setState({ character: { ...born, name } });
-    setStep("loading");
+    router.replace("/home");
   };
+
+  if (!born) return null;
 
   if (step === "star") {
     return (
@@ -49,7 +53,7 @@ export default function SummonPage() {
         <p className="mt-6 text-center text-[13px] text-white/85">별을 눌러 나를 닮은 캐릭터를 확인해 보세요 !</p>
         <button
           type="button"
-          onClick={() => setStep("name")}
+          onClick={() => setStep("loading")}
           aria-label="별 누르기"
           className="mx-auto mt-[19dvh] flex flex-col items-center"
         >
@@ -89,17 +93,11 @@ export default function SummonPage() {
             {error ?? "2–8자 이내의 한글 또는 숫자"}
           </p>
         </div>
-        <Image
-          src="/images/mascot/on-rock.webp"
-          alt=""
-          width={393}
-          height={490}
-          priority
-          className="pointer-events-none absolute bottom-[92px] left-1/2 w-[343px] max-w-none -translate-x-1/2"
-        />
+        {/* 아래에서 올라오는 초록빛 */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-b from-transparent via-[#3f6f55]/70 to-[#6d9f72]" />
         <div className="relative mt-auto px-6 pb-10">
-          <Button variant="night" disabled={!ok} onClick={onMeet}>
-            캐릭터 만나러 가기
+          <Button variant={ok ? "primary" : "glass"} disabled={!ok} onClick={onMeet}>
+            홈으로 가기
           </Button>
         </div>
       </main>
@@ -125,26 +123,26 @@ export default function SummonPage() {
     );
   }
 
-  const character = getState().character;
-  const charName = character?.name ?? name;
   return (
     <main className={`relative flex min-h-dvh flex-col overflow-hidden ${darkBg}`}>
-      <h1 className="mt-[120px] text-center text-[22px] font-bold text-white">{withSubject(callName(charName))} 태어났어요!</h1>
-      <p className="mt-2 text-center text-[13px] text-white/80">나의 사주 에너지가 이 모습으로 깨어났어요.</p>
+      <h1 className="mt-[72px] text-center text-[20px] font-bold text-white">반가워요, 오늘부터 함께할 친구예요</h1>
+      <p className="mt-2 text-center text-[13px] text-white/80">나의 사주 에너지가 담긴 캐릭터가 깨어났어요.</p>
       <div className="relative mt-4 flex flex-1 items-start justify-center">
-        {/* 위에서 내려오는 초록빛 */}
-        <div className="absolute top-2 h-[440px] w-[230px] rounded-t-[120px] bg-gradient-to-b from-[#5fb8a2]/55 via-[#2f8a76]/30 to-transparent blur-xl" />
+        <div
+          className="absolute top-16 h-[320px] w-[320px] rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(190,230,190,0.5) 0%, rgba(90,170,140,0.25) 45%, rgba(23,23,23,0) 72%)" }}
+        />
         <Image src="/images/effects/star6.webp" alt="" width={44} height={44} className="absolute top-[64px] right-[20%] w-10 animate-[float_2.6s_ease-in-out_infinite]" />
         <Image src="/images/effects/star4.webp" alt="" width={28} height={28} className="absolute top-[118px] right-[17%] w-6" />
         <Image src="/images/effects/burst.webp" alt="" width={70} height={70} className="absolute top-[250px] left-[18%] w-16" />
         <div className="relative mt-16 animate-[pop-in_.6s_ease-out]">
           {/* 등장 연출 뒤 1.3초에 인사 한 번 (4초), 끝나면 마지막 자세로 멈춤 */}
-          <CharacterRive zodiac={character?.zodiac ?? born.zodiac} element={character?.element ?? born.element} greetDelay={1300} className="w-[200px]" />
+          <CharacterRive zodiac={born.zodiac} element={born.element} greetDelay={1300} className="w-[200px]" />
         </div>
       </div>
       <div className="px-6 pb-10">
-        <Button variant="night" onClick={() => router.replace("/home")}>
-          홈으로 가기
+        <Button variant="night" onClick={() => setStep("name")}>
+          내 친구 이름 짓기
         </Button>
       </div>
     </main>

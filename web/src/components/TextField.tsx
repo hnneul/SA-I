@@ -17,8 +17,6 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & 
   right?: ReactNode;
   /** 비밀번호 보기/접기 버튼 */
   revealable?: boolean;
-  /** 보기 버튼 모양: 눈 아이콘(로그인) 또는 "보기" 글자(비밀번호 바꾸기) */
-  revealStyle?: "icon" | "text";
   /** 안내 문구 대신 칸 아래에 넣을 내용 (비밀번호 조건 목록 등) */
   below?: ReactNode;
 };
@@ -32,7 +30,6 @@ export default function TextField({
   hintOk,
   right,
   revealable,
-  revealStyle = "text",
   below,
   type = "text",
   className = "",
@@ -70,14 +67,16 @@ export default function TextField({
           className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-muted"
           {...rest}
         />
+        {/* 비밀번호 표시 규칙: 미입력 회색 사선 눈(누를 수 없음) · 숨김 청록 사선 눈 · 공개 청록 열린 눈 */}
         {revealable && (
           <button
             type="button"
+            disabled={!value}
             onClick={() => setRevealed((v) => !v)}
             aria-label={revealed ? "비밀번호 숨기기" : "비밀번호 보기"}
-            className={`ml-2 shrink-0 ${revealStyle === "icon" ? "text-primary" : "text-[13px] font-semibold text-ink"}`}
+            className="-mr-3 ml-1 flex h-11 w-11 shrink-0 items-center justify-center text-primary disabled:text-ink-muted"
           >
-            {revealStyle === "icon" ? <EyeIcon className="h-5 w-5" off={!revealed} /> : "보기"}
+            <EyeIcon className="h-5 w-5" off={!value || !revealed} />
           </button>
         )}
         {right}
