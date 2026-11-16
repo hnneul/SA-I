@@ -18,6 +18,7 @@ export default function EmailSignupPage() {
   const [confirm, setConfirm] = useState("");
   const [agree, setAgree] = useState<Agreements>({ required: false, marketing: false });
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   // 입력을 시작한 칸만 에러 표시
   const nameError = realNameError(name);
@@ -31,8 +32,12 @@ export default function EmailSignupPage() {
   const onSubmit = async () => {
     if (!valid) return;
     setLoading(true);
-    await sendEmailCode();
+    const res = await sendEmailCode({ name, email, password });
     setLoading(false);
+    if (!res.ok) {
+      setSubmitError(res.message);
+      return;
+    }
     // 다음 화면에서 가입 정보를 쓰기 위해 잠깐 보관 (비밀번호는 보관하지 않음)
     sessionStorage.setItem("sai-signup", JSON.stringify({ name, email, marketing: agree.marketing }));
     router.push(`/signup/email/verify?email=${encodeURIComponent(email)}`);
@@ -83,6 +88,7 @@ export default function EmailSignupPage() {
         </div>
 
         <div className="mt-auto pt-8">
+          {submitError && <p className="mb-3 text-center text-[13px] text-error">{submitError}</p>}
           <Button disabled={!valid || loading} onClick={onSubmit}>
             인증번호 받기
           </Button>

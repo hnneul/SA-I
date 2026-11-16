@@ -1,11 +1,11 @@
-# SA:I 프론트엔드
+# SA:I 웹 앱
 
-Next.js (App Router) + TypeScript + Tailwind CSS
+Next.js (App Router) + TypeScript + Tailwind CSS로 만든 풀스택 웹 앱
 
 ## 실행 방법
 
 ```bash
-cd frontend
+cd web
 npm install
 npm run dev
 ```
@@ -13,12 +13,15 @@ npm run dev
 ## 폴더 구조
 
 ```
-frontend/
+web/
 ├─ src/
 │  ├─ app/          화면(페이지) - 폴더 이름이 곧 주소
+│  │  └─ api/       서버 API (Route Handler)
 │  ├─ components/   여러 화면에서 같이 쓰는 UI
-│  ├─ mocks/        백엔드 연동 전 임시 데이터
-│  └─ lib/          API 호출 등 공통 코드
+│  ├─ mocks/        아직 연동 전인 기능의 임시 데이터
+│  └─ lib/          Supabase와 공통 코드
+├─ supabase/         데이터베이스 migration
+├─ middleware.ts    로그인 세션 갱신
 └─ public/          이미지, 아이콘
 ```
 
@@ -26,7 +29,7 @@ frontend/
 
 - 디자인 색상은 `src/app/globals.css`의 `@theme`에 모아 두었어요. (`bg-primary`, `text-logo` 처럼 사용)
 - 캐릭터는 띠(`zodiac`) + 오행(`element`) 두 값으로 정해져요. 경로는 `src/lib/characterAssets.ts`에서 만들어요 (`/rive/fire/dog.riv`, `/images/characters/fire/dog.webp`). 자세한 건 `docs/character-rive.md` 참고.
-- 지금은 사주·부적·운세·은하계 기록을 `src/mocks/`의 임시 데이터와 브라우저 저장소(localStorage)로 보여줘요. 백엔드가 생기면 `mocks/`의 함수만 API 호출로 바꾸면 돼요.
+- 계정 기능은 Supabase와 연결되어 있고, 사주·부적·운세·은하계 기록은 아직 `src/mocks/`의 임시 데이터와 브라우저 저장소(localStorage)로 보여줘요.
 - 오늘의 부적 그림 16종은 `public/images/talisman/cards/`에 있어요.
 - API 주소 같은 값은 `.env.local`에 적고, 절대 올리지 않기 (`.env.example` 참고)
 
@@ -49,7 +52,4 @@ frontend/
 
 ## 화면 확인용 예시 값
 
-- 비밀번호 찾기에서 `nobody@example.com` → "가입하지 않은 이메일이에요."
-- 인증번호 `123123` → "인증번호가 일치하지 않습니다."
-- 지금 비밀번호 예시는 `sai12345` (비밀번호 변경 · 새 비밀번호 화면에서 같은지 확인)
 - 사주 맵 주소 뒤에 `?error=1` → 불러오기 실패 화면

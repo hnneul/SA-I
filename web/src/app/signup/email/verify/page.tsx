@@ -9,7 +9,7 @@ import Header from "@/components/Header";
 import { CheckIcon } from "@/components/icons";
 import { completeLogin } from "@/lib/auth";
 import { useCountdown } from "@/lib/useCountdown";
-import { sendEmailCode, verifyCode } from "@/mocks/auth";
+import { saveSignupProfile, sendEmailCode, verifyCode } from "@/mocks/auth";
 
 // F-09 이메일 인증 (E3 · E4, 인증번호 재전송)
 function VerifyEmail() {
@@ -20,13 +20,19 @@ function VerifyEmail() {
   const [loading, setLoading] = useState(false);
   const timer = useCountdown(180);
   // 재전송은 1분에 한 번
-  const lock = useCountdown(0);
+  const lock = useCountdown(60);
   const [resent, setResent] = useState(false);
   const lockLeft = lock.left;
 
   const onResend = async () => {
-    if (lock.left > 0) return;
-    await sendEmailCode();
+    if (lock.left > 0 || loading) return;
+    setLoading(true);
+    const res = await sendEmailCode({ email });
+    setLoading(false);
+    if (!res.ok) {
+      setError(res.message);
+      return;
+    }
     setError("");
     timer.restart();
     lock.restart(60);
@@ -34,16 +40,32 @@ function VerifyEmail() {
   };
 
   const onSubmit = async () => {
+    if (timer.left === 0) {
+      setError("입력 시간이 지났어요. 인증번호를 다시 받아 주세요.");
+      return;
+    }
     setLoading(true);
-    const res = await verifyCode(code);
-    setLoading(false);
+    const res = await verifyCode(email, code, "signup");
     if (!res.ok) {
+      setLoading(false);
       setError(res.message);
       return;
     }
     const saved = JSON.parse(sessionStorage.getItem("sai-signup") ?? "{}");
+    const profile = await saveSignupProfile({ name: saved.name ?? "", marketing: !!saved.marketing });
+    if (!profile.ok) {
+      setLoading(false);
+      setError(profile.message);
+      return;
+    }
     sessionStorage.removeItem("sai-signup");
-    router.replace(completeLogin({ method: "email", keepLogin: true, name: saved.name, email }));
+    try {
+      const destination = await completeLogin({ method: "email", keepLogin: true, name: saved.name, email });
+      router.replace(destination);
+    } catch {
+      setLoading(false);
+      setError("사용자 정보를 불러오지 못했어요. 다시 시도해 주세요.");
+    }
   };
 
   return (
@@ -83,12 +105,16 @@ function VerifyEmail() {
             error={!!error}
           />
         </div>
-        {error && <p className="mt-2 text-center text-[13px] text-error">{error}</p>}
+        {(error || timer.left === 0) && (
+          <p className="mt-2 text-center text-[13px] text-error">
+            {error || "입력 시간이 지났어요. 인증번호를 다시 받아 주세요."}
+          </p>
+        )}
         <p className="mt-3 text-center text-[14px] text-ink-sub">
           남은 시간 <span className="text-error tabular-nums">{timer.label}</span>
         </p>
 
-        {resent && lockLeft > 0 ? (
+        {lockLeft > 0 ? (
           <div className="mt-6 rounded-xl border border-line px-4 py-3">
             <p className="text-[14px] font-bold">인증번호 재전송</p>
             <p className="mt-0.5 text-[13px] text-ink-sub">
@@ -100,7 +126,7 @@ function VerifyEmail() {
         ) : (
           <p className="mt-6 text-center text-[14px] text-ink-sub">
             메일을 받지 못했나요?{" "}
-            <button type="button" onClick={onResend} className="font-semibold text-primary underline underline-offset-2">
+            <button type="button" onClick={onResend} disabled={loading} className="font-semibold text-primary underline underline-offset-2 disabled:text-ink-muted">
               인증번호 재전송
             </button>
           </p>

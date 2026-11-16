@@ -8,7 +8,7 @@ import PasswordRules from "@/components/PasswordRules";
 import TextField from "@/components/TextField";
 import { completeLogin } from "@/lib/auth";
 import { passwordRules } from "@/lib/validate";
-import { CURRENT_PASSWORD, resetPassword } from "@/mocks/auth";
+import { resetPassword } from "@/mocks/auth";
 
 // F-09 새 비밀번호 설정 (비밀번호 찾기 인증 후)
 function ResetPassword() {
@@ -21,21 +21,30 @@ function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
 
-  // 임시: 이전 비밀번호는 서버만 알지만, 화면 확인용으로 예시 값과 비교
-  const rules = passwordRules(pw, CURRENT_PASSWORD);
-  const pwError = serverError || (pw && !rules.different ? "이전 비밀번호와 같아요. 다른 비밀번호를 입력해 주세요." : "");
+  const rules = passwordRules(pw);
+  const pwError = serverError;
   const confirmError = confirm && confirm !== pw ? "비밀번호가 일치하지 않아요." : "";
   const valid = rules.mix && rules.length && rules.different && confirm === pw;
 
   const onSubmit = async () => {
     setLoading(true);
     const res = await resetPassword(pw);
-    setLoading(false);
     if (!res.ok) {
+      setLoading(false);
       setServerError(res.message);
       return;
     }
-    router.replace(fromMy ? "/my/account/password/done" : completeLogin({ method: "email", keepLogin: true, email }));
+    if (fromMy) {
+      router.replace("/my/account/password/done");
+      return;
+    }
+    try {
+      const destination = await completeLogin({ method: "email", keepLogin: true, email });
+      router.replace(destination);
+    } catch {
+      setLoading(false);
+      setServerError("사용자 정보를 불러오지 못했어요. 다시 시도해 주세요.");
+    }
   };
 
   return (

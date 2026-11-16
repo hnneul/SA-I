@@ -1,7 +1,7 @@
 # 12지신 캐릭터 · 홈 방 구현 가이드 (프론트)
 
 사주를 입력하면 그 사람의 띠(`zodiac`)와 오행(`element`)이 정해지고, 그 두 값으로 캐릭터 애니메이션(`.riv`)과 홈 방 이미지를 고릅니다.
-리소스는 `feat/character-rive` 브랜치의 `animal/` 폴더에서 가져와 `frontend/public/`, `frontend/src/` 에 넣어 두었습니다.
+리소스는 `feat/character-rive` 브랜치의 `animal/` 폴더에서 가져와 `web/public/`, `web/src/`에 넣어 두었습니다.
 
 움직이는 참고 화면(웹 시안): https://claude.ai/artifact/P2sEhDJV81eoHUtcBJDQsp
 
