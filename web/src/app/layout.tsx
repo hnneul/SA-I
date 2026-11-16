@@ -6,6 +6,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "SA:I",
   description: "나를 닮은 작은 우주",
+  // iPhone "홈 화면에 추가" 때 전체 화면으로 열림 (상태바는 기본값이라 화면과 겹치지 않음)
+  appleWebApp: { capable: true, title: "SA:I", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
