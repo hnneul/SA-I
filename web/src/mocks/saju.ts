@@ -75,17 +75,3 @@ export const mockSajuMap = {
     { pillar: "태어난 시 · 속마음과 앞날", title: "바위산 위로 뜨는 해", text: "시작한 일은 눈에 보이는 결과로 남기고 싶어 해요.", image: "/images/backgrounds/scene-4.webp" },
   ],
 };
-
-
-/**
- * 임시: 사주 계산 요청 (실제로는 POST /api/saju)
- * 인터넷이 끊겨 있으면 실패로 돌려줘서 "결과를 불러오지 못했어요" 화면을 확인할 수 있음
- */
-export function requestSaju(saju: { year: number }): Promise<{ zodiac: Zodiac; element: ElementKey }> {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (typeof navigator !== "undefined" && !navigator.onLine) reject(new Error("offline"));
-      else resolve(characterFromSaju(saju));
-    }, 400);
-  });
-}

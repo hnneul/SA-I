@@ -16,7 +16,7 @@ type CalendarProps = {
 
 const WEEK = ["월", "화", "수", "목", "금", "토", "일"];
 const THIS_YEAR = new Date().getFullYear();
-const YEARS = Array.from({ length: THIS_YEAR - 1930 + 1 }, (_, i) => 1930 + i);
+const YEARS = Array.from({ length: THIS_YEAR - 1900 + 1 }, (_, i) => 1900 + i); // F-01 최소 1900년 (서버 검사와 같음)
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 // 월요일 시작 달력

@@ -5,6 +5,7 @@ import { characterFromSaju } from "@/mocks/saju";
 import type { Element } from "./characterAssets";
 import type { TalismanId } from "@/mocks/talisman";
 import type { Zodiac } from "./characters";
+import type { SajuResult } from "./server/saju";
 
 // 백엔드 연동 전까지 쓰는 임시 저장소 (브라우저 localStorage)
 // 나중에 API가 생기면 이 파일의 함수들을 API 호출로 바꾸면 됨
@@ -57,6 +58,8 @@ export type AppState = {
     joinedAt: string;
   } | null;
   saju: SajuInfo | null;
+  /** 서버가 계산한 사주 결과 (POST /api/saju 응답) */
+  sajuResult: SajuResult | null;
   /** 캐릭터 = 띠(zodiac) + 오행(element). 이 두 값으로 riv·이미지 경로가 정해짐 */
   character: { zodiac: Zodiac; element: Element; name: string } | null;
   /** 부적을 마지막으로 뽑은 날 (YYYY-MM-DD) */
@@ -85,6 +88,7 @@ const initialState: AppState = {
   loginMethod: null,
   user: null,
   saju: null,
+  sajuResult: null,
   character: null,
   talismanDate: null,
   days: {},
@@ -157,6 +161,23 @@ function subscribe(listener: () => void) {
 /** 화면에서 상태를 읽을 때 사용 */
 export function useAppState(): AppState {
   return useSyncExternalStore(subscribe, getState, () => initialState);
+}
+
+/**
+ * F-01 사주 계산 요청 → 성공하면 입력값과 결과를 저장
+ * 실패하거나 캐릭터 값이 없으면 아무것도 저장하지 않고 throw (화면은 입력값을 그대로 두고 실패 문구를 보여줌)
+ */
+export async function submitSaju(saju: SajuInfo): Promise<SajuResult> {
+  const res = await fetch("/api/saju", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...saju, birthPlace: saju.place }),
+  });
+  if (!res.ok) throw new Error(`saju ${res.status}`);
+  const result = (await res.json()) as SajuResult;
+  if (!result.character?.zodiac || !result.character?.element) throw new Error("no character");
+  setState({ saju, sajuResult: result });
+  return result;
 }
 
 /** 오늘 날짜 YYYY-MM-DD */
