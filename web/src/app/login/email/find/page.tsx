@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import TextField from "@/components/TextField";
+import { InfoIcon } from "@/components/icons";
 import { useCountdown } from "@/lib/useCountdown";
 import { isEmail } from "@/lib/validate";
 import { sendResetCode, verifyCode } from "@/mocks/auth";
@@ -21,6 +22,7 @@ function FindPassword() {
   const [codeError, setCodeError] = useState("");
   const [loading, setLoading] = useState(false);
   const timer = useCountdown(0);
+  const resendLock = useCountdown(0);
   const expired = sent && timer.left === 0;
 
   const onSend = async () => {
@@ -28,6 +30,7 @@ function FindPassword() {
       setEmailError("올바른 이메일 주소를 입력해 주세요.");
       return;
     }
+    if (resendLock.left > 0) return;
     setLoading(true);
     const res = await sendResetCode(email);
     setLoading(false);
@@ -40,6 +43,7 @@ function FindPassword() {
     setCode("");
     setCodeError("");
     timer.restart(180);
+    resendLock.restart(60);
   };
 
   const onVerify = async () => {
@@ -48,7 +52,7 @@ function FindPassword() {
       return;
     }
     setLoading(true);
-    const res = await verifyCode(code);
+    const res = await verifyCode(email, code, "recovery");
     setLoading(false);
     if (!res.ok) {
       setCodeError(res.message);
@@ -79,14 +83,18 @@ function FindPassword() {
             onChange={(v) => {
               setEmail(v);
               setEmailError("");
-              if (sent) setSent(false);
+              if (sent) {
+                setSent(false);
+                timer.restart(0);
+                resendLock.restart(0);
+              }
             }}
             error={emailError || undefined}
             right={
               <button
                 type="button"
                 onClick={onSend}
-                disabled={!email || loading || !!emailError || (sent && timer.left > 120)}
+                disabled={!email || loading || !!emailError || resendLock.left > 0}
                 className={`-mr-4 ml-2 h-full shrink-0 border-l border-line px-4 text-[13px] ${sent ? "text-ink-muted" : "font-semibold text-ink disabled:font-normal disabled:text-ink-muted"}`}
               >
                 {sent ? "전송 완료" : "인증번호 받기"}
@@ -110,14 +118,29 @@ function FindPassword() {
             {sent && (
               <>
                 <p className="mt-2 text-[13px] text-ink-sub">
-                  남은 시간 <span className="ml-1 tabular-nums">{timer.label}</span>
+                  남은 시간 <span className="ml-1 text-error tabular-nums">{timer.label}</span>
                 </p>
                 <p className="mt-4 text-[13px] text-ink-sub">
                   메일을 받지 못했나요?{" "}
-                  <button type="button" onClick={onSend} className="font-semibold text-primary-dark underline underline-offset-2">
-                    인증번호 재전송
+                  <button
+                    type="button"
+                    onClick={onSend}
+                    disabled={resendLock.left > 0}
+                    className="font-semibold text-primary-dark underline underline-offset-2 disabled:text-ink-muted"
+                  >
+                    {resendLock.left > 0 ? `${resendLock.label} 후 재전송` : "인증번호 재전송"}
                   </button>
                 </p>
+                <div className="mt-6 flex gap-2 rounded-[12px] border border-line px-4 py-3">
+                  <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <p className="text-[12px] leading-5 text-ink-sub">
+                    메일이 오지 않았나요?
+                    <br />
+                    스팸 메일함을 살펴보시거나
+                    <br />
+                    입력한 주소가 맞는지 다시 확인해 주세요.
+                  </p>
+                </div>
               </>
             )}
           </div>

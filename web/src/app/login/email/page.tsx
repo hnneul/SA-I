@@ -19,6 +19,7 @@ export default function EmailLoginPage() {
   const [keep, setKeep] = useState(true);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   const emailError = submitted && !isEmail(email) ? "올바른 이메일 주소를 입력해 주세요" : undefined;
   const pwError = submitted && !isPassword(password) ? "영문과 숫자를 섞어 8자 이상 입력해 주세요" : undefined;
@@ -27,9 +28,19 @@ export default function EmailLoginPage() {
     setSubmitted(true);
     if (!isEmail(email) || !isPassword(password)) return;
     setLoading(true);
-    const res = await loginWithEmail();
-    setLoading(false);
-    if (res.ok) router.replace(completeLogin({ method: "email", keepLogin: keep, email }));
+    const res = await loginWithEmail(email, password);
+    if (!res.ok) {
+      setLoading(false);
+      setServerError(res.message);
+      return;
+    }
+    try {
+      const destination = await completeLogin({ method: "email", keepLogin: keep, email });
+      router.replace(destination);
+    } catch {
+      setLoading(false);
+      setServerError("사용자 정보를 불러오지 못했어요. 다시 시도해 주세요.");
+    }
   };
 
   return (
@@ -72,6 +83,7 @@ export default function EmailLoginPage() {
         </div>
 
         <div className="mt-auto pt-10">
+          {serverError && <p className="mb-3 text-center text-[13px] text-error">{serverError}</p>}
           <Button disabled={loading} onClick={onSubmit}>
             로그인
           </Button>

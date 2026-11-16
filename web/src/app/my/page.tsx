@@ -11,12 +11,14 @@ import TabBar from "@/components/TabBar";
 import { callName, formatShortDate } from "@/lib/format";
 import { setState, useAppState } from "@/lib/store";
 import { DAY_ELEMENT_CARD } from "@/mocks/saju";
+import { logout as logoutFromSupabase } from "@/mocks/auth";
 
 // F-18 마이 (15)
 export default function MyPage() {
   const router = useRouter();
   const { user, character, saju } = useAppState();
   const [logout, setLogout] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   const sajuShort = saju ? `${formatShortDate(saju)} · ${saju.time ?? "시간 모름"}` : "입력 전";
 
@@ -62,11 +64,19 @@ export default function MyPage() {
       <Dialog
         open={logout}
         title="로그아웃할까요?"
-        message={"다시 로그인하면\n내 사주와 대화를 그대로 볼 수 있어요."}
+        message={logoutError || "다시 로그인하면\n내 사주와 대화를 그대로 볼 수 있어요."}
         cancelLabel="취소"
         confirmLabel="로그아웃"
-        onCancel={() => setLogout(false)}
-        onConfirm={() => {
+        onCancel={() => {
+          setLogout(false);
+          setLogoutError("");
+        }}
+        onConfirm={async () => {
+          const result = await logoutFromSupabase();
+          if (!result.ok) {
+            setLogoutError(result.message);
+            return;
+          }
           setState({ loggedIn: false });
           router.replace("/onboarding");
         }}
