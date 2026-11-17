@@ -77,7 +77,7 @@ export function parseSajuInput(body: unknown): SajuInput {
 }
 
 /** 오늘 날짜 (한국 기준) YYYY-MM-DD */
-function today() {
+export function today() {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 }
 

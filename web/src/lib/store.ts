@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { characterFromSaju } from "@/mocks/saju";
+import { characterFromSaju, type ElementKey } from "@/mocks/saju";
 import type { Element } from "./characterAssets";
 import type { TalismanId } from "@/mocks/talisman";
 import type { Zodiac } from "./characters";
@@ -190,6 +190,15 @@ export async function submitCharacter(name: string) {
   if (!res.ok) throw new Error(`characters ${res.status}`);
   const character = (await res.json()) as NonNullable<AppState["character"]>;
   setState({ character });
+}
+
+export type TodayTalisman = { date: string; iljin: string; talisman: TalismanId; myElement: ElementKey; todayElement: ElementKey };
+
+/** 오늘 뽑은 부적 (안 뽑았으면 null). method POST 면 뽑기, 이미 뽑았으면 같은 결과 */
+export async function todayTalisman(method: "GET" | "POST" = "GET"): Promise<TodayTalisman | null> {
+  const res = await fetch("/api/talismans/today", { method });
+  if (!res.ok) throw new Error(`talismans ${res.status}`);
+  return res.json();
 }
 
 /** 오늘 날짜 YYYY-MM-DD */

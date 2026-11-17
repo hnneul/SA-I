@@ -10,12 +10,28 @@ import { RefreshIcon } from "@/components/icons";
 import TalismanCardImage from "@/components/talisman/TalismanCardImage";
 import { callName, withSubject } from "@/lib/format";
 import { longDate, saveDraw } from "@/lib/records";
-import { getState, todayKey } from "@/lib/store";
-import { drawToday, fortuneFor, TALISMANS, type TodayFortune } from "@/mocks/talisman";
+import { getState, todayKey, todayTalisman, type TodayTalisman } from "@/lib/store";
+import { ELEMENTS } from "@/mocks/saju";
+import { fortuneFor, TALISMANS, type TodayFortune } from "@/mocks/talisman";
 
 // 06-D 오늘의 부적 뽑기 (하루 한 번)
 // 결과는 서버가 사주로 먼저 정하고, 뽑기 화면은 연출만 맡음
-type Step = "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
+// "loading" = 이미 뽑았는지 서버에 묻는 중
+type Step = "loading" | "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
+
+// 부적·기운은 서버 값. 이유 설명·캐릭터 한마디·분야별 운세는 AI 운세(GET /fortunes/today) 전까지 mock
+function toFortune(r: TodayTalisman, name: string): TodayFortune {
+  const my = ELEMENTS[r.myElement].name;
+  const today = ELEMENTS[r.todayElement].name;
+  return {
+    ...fortuneFor(r.date),
+    talisman: r.talisman,
+    myElement: my,
+    todayElement: today,
+    reason: `오늘은 ${today} 기운이 들어오는 날이라, 내 ${my} 기운과 어떻게 만나는지 봤어요.\n그래서 ${withSubject(name)} ${TALISMANS[r.talisman].name} 부적을 골랐어요.`,
+    personalized: false,
+  };
+}
 
 // ?need=memo 이면 메모를 남기려다 들어온 것 (뽑기 전 안내 문구가 바뀜)
 function Talisman() {
@@ -27,18 +43,29 @@ function Talisman() {
   const alreadyDrawn = s.talismanDate === key;
   // 뽑고 은하계에 저장까지 했으면 "이미 뽑았어요" 화면
   const alreadySaved = alreadyDrawn && !!s.days[key]?.saved;
-  const [step, setStep] = useState<Step>(alreadyDrawn ? "reveal" : "idle");
-  const [fortune, setFortune] = useState<TodayFortune | null>(alreadyDrawn ? fortuneFor(key, s.notifications.personalize) : null);
+  const [step, setStep] = useState<Step>("loading");
+  const [fortune, setFortune] = useState<TodayFortune | null>(null);
   const [reason, setReason] = useState(false);
   const drag = useRef<number | null>(null);
+
+  // 이미 뽑았으면 (다른 기기·뽑는 중 앱이 꺼진 경우 포함) 연출 없이 결과
+  useEffect(() => {
+    todayTalisman()
+      .then((r) => {
+        if (!r) return setStep("idle");
+        saveDraw(key, r.talisman);
+        setFortune(toFortune(r, name));
+        setStep("reveal");
+      })
+      .catch(() => setStep("error"));
+  }, [key, name]);
 
   const start = async () => {
     if (step !== "idle") return;
     setStep("drawing");
     try {
-      // 실제로는 API 응답을 받을 때까지 뽑는 동작을 반복
-      const [res] = await Promise.all([drawToday(key, s.notifications.personalize), new Promise((r) => setTimeout(r, 1200))]);
-      setFortune(res);
+      const [r] = await Promise.all([todayTalisman("POST"), new Promise((r) => setTimeout(r, 1200))]);
+      setFortune(toFortune(r!, name));
       setStep("capsule");
     } catch {
       setStep("error");
@@ -56,6 +83,8 @@ function Talisman() {
 
   // 저장하면 은하계로 가서 "저장하고 있어요 → 오늘의 별이 생겼어요"를 보여줌
   const saveToGalaxy = () => router.push("/galaxy?saving=1");
+
+  if (step === "loading") return <main className="min-h-dvh" />;
 
   if (step === "error") {
     return (
