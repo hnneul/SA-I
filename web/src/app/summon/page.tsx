@@ -114,22 +114,22 @@ export default function SummonPage() {
 
   return (
     <main className={`relative flex min-h-dvh flex-col overflow-hidden ${darkBg}`}>
-      <h1 className="mt-[72px] text-center text-[20px] font-bold text-white">반가워요, 오늘부터 함께할 친구예요</h1>
-      <p className="mt-2 text-center text-[13px] text-white/80">나의 사주 에너지가 담긴 캐릭터가 깨어났어요.</p>
-      <div className="relative mt-4 flex flex-1 items-start justify-center">
-        <div
-          className="absolute top-16 h-[320px] w-[320px] rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(190,230,190,0.5) 0%, rgba(90,170,140,0.25) 45%, rgba(23,23,23,0) 72%)" }}
-        />
-        <Image src="/images/effects/star6.webp" alt="" width={44} height={44} className="absolute top-[64px] right-[20%] w-10 animate-[float_2.6s_ease-in-out_infinite]" />
-        <Image src="/images/effects/star4.webp" alt="" width={28} height={28} className="absolute top-[118px] right-[17%] w-6" />
-        <Image src="/images/effects/burst.webp" alt="" width={70} height={70} className="absolute top-[250px] left-[18%] w-16" />
-        <div className="relative mt-16 animate-[pop-in_.6s_ease-out]">
+      {/* Figma 4:2824 좌표 그대로 (402×874 기준, 상태바 62를 뺀 값) */}
+      <h1 className="mt-[98px] text-center text-[22px] leading-[1.35] font-bold tracking-[-0.01em] text-white">반가워요, 오늘부터 함께할 친구예요</h1>
+      <p className="mt-2 text-center text-[14px] leading-[1.5] text-[#cbd4d2]">나의 사주 에너지가 담긴 캐릭터가 깨어났어요.</p>
+      <div aria-hidden className="pointer-events-none absolute top-0 left-1/2 h-[620px] w-[402px] -translate-x-1/2 [&_img]:max-w-none">
+        <div className="absolute top-[294px] left-[109px] h-[204px] w-[187px] rounded-full bg-gradient-to-b from-[#97ffe8] to-[#eaffaf] opacity-70 blur-[33px]" />
+        <img src="/images/effects/ring.webp" alt="" className="absolute top-[483px] left-[127px] h-[83px] w-[167px] rotate-[2.92deg]" />
+        <Image src="/images/effects/star6.webp" alt="" width={40} height={43} className="absolute top-[273px] left-[265px] w-10 animate-[float_2.6s_ease-in-out_infinite]" />
+        <Image src="/images/effects/star4.webp" alt="" width={27} height={26} className="absolute top-[332px] left-[300px] w-[27px]" />
+        <Image src="/images/effects/burst.webp" alt="" width={66} height={63} className="absolute top-[517px] left-[54px] w-[66px]" />
+        {/* 리브 상자 4:5(221×276), 발끝이 고리 가운데(y 524)에 오도록 */}
+        <div className="absolute top-[270px] left-[99px] animate-[pop-in_.6s_ease-out]">
           {/* 등장 연출 뒤 1.3초에 인사 한 번 (4초), 끝나면 마지막 자세로 멈춤 */}
-          <CharacterRive zodiac={born.zodiac} element={born.element} greetDelay={1300} className="w-[200px]" />
+          <CharacterRive zodiac={born.zodiac} element={born.element} greetDelay={1300} className="w-[221px]" />
         </div>
       </div>
-      <div className="px-6 pb-10">
+      <div className="relative mt-auto px-6 pb-10">
         <Button variant="night" onClick={() => setStep("name")}>
           내 친구 이름 짓기
         </Button>
