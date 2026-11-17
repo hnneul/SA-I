@@ -10,7 +10,7 @@ import { RefreshIcon } from "@/components/icons";
 import TalismanCardImage from "@/components/talisman/TalismanCardImage";
 import { callName, withSubject } from "@/lib/format";
 import { longDate, saveDraw } from "@/lib/records";
-import { getState, todayKey, todayTalisman, type TodayTalisman } from "@/lib/store";
+import { getState, todayFortune, todayKey, todayTalisman, type TodayTalisman } from "@/lib/store";
 import { ELEMENTS } from "@/mocks/saju";
 import { fortuneFor, TALISMANS, type TodayFortune } from "@/mocks/talisman";
 
@@ -19,7 +19,7 @@ import { fortuneFor, TALISMANS, type TodayFortune } from "@/mocks/talisman";
 // "loading" = 이미 뽑았는지 서버에 묻는 중
 type Step = "loading" | "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
 
-// 부적·기운은 서버 값. 이유 설명·캐릭터 한마디·분야별 운세는 AI 운세(GET /fortunes/today) 전까지 mock
+// 부적·기운은 서버 값. 이유 설명은 시트를 열 때 AI 운세(GET /fortunes/today)로 바꾸고, 그 전·실패 시엔 이 템플릿
 function toFortune(r: TodayTalisman, name: string): TodayFortune {
   const my = ELEMENTS[r.myElement].name;
   const today = ELEMENTS[r.todayElement].name;
@@ -46,6 +46,7 @@ function Talisman() {
   const [step, setStep] = useState<Step>("loading");
   const [fortune, setFortune] = useState<TodayFortune | null>(null);
   const [reason, setReason] = useState(false);
+  const [aiLoaded, setAiLoaded] = useState(false);
   const drag = useRef<number | null>(null);
 
   // 이미 뽑았으면 (다른 기기·뽑는 중 앱이 꺼진 경우 포함) 연출 없이 결과
@@ -81,6 +82,16 @@ function Talisman() {
     return () => clearTimeout(t);
   }, [step, fortune, key]);
 
+  // AI 운세는 이유 시트를 처음 열 때만 부름 (안 여는 사람은 크레딧을 안 씀)
+  const openReason = () => {
+    setReason(true);
+    if (aiLoaded) return;
+    setAiLoaded(true);
+    todayFortune()
+      .then((f) => setFortune((p) => p && { ...p, ...f }))
+      .catch(() => setAiLoaded(false));
+  };
+
   // 저장하면 은하계로 가서 "저장하고 있어요 → 오늘의 별이 생겼어요"를 보여줌
   const saveToGalaxy = () => router.push("/galaxy?saving=1");
 
@@ -110,12 +121,13 @@ function Talisman() {
     return (
       <main className="flex min-h-dvh flex-col">
         <Header back onBack={() => router.push("/home")} title="오늘의 부적" />
-        <div className="flex flex-1 flex-col items-center px-5 pb-8">
-          <p className="mt-2 text-[13px] text-ink-sub">{longDate(key)}</p>
-          <div className="mt-4 origin-bottom animate-[unfold_.5s_ease-out]">
-            <TalismanCardImage id={t.id} width={220} glow priority />
+        <div className="flex flex-1 flex-col items-center max-h-[764px] px-5 pb-[46px]">
+          {/* 간격은 피그마 06-D 부적 공개(653:30440) 기준. 최대 높이 764 = 화면 820 - 헤더 56, 창이 더 길어도 버튼이 내려가지 않게 */}
+          <p className="mt-6 text-[13px] text-ink-sub">{longDate(key)}</p>
+          <div className="mt-6 origin-bottom animate-[unfold_.5s_ease-out]">
+            <TalismanCardImage id={t.id} width={226} glow priority />
           </div>
-          <h1 className="relative mt-8 text-[20px] font-bold" aria-live="polite">
+          <h1 className="relative mt-6 text-[20px] font-bold" aria-live="polite">
             {t.headline}
           </h1>
           <p className="relative mt-2 text-[13px] text-ink-sub">{t.tip}</p>
@@ -126,19 +138,17 @@ function Talisman() {
             </p>
           ) : (
             <>
-              <p className="mt-4 flex items-center gap-1 text-[12px] text-ink-sub">
-                <Image src="/images/icons/galaxy.webp" alt="" width={14} height={14} className="w-3.5" />
-                오늘의 부적은 나의 은하계에 모여요
-              </p>
-              <button type="button" onClick={() => setReason(true)} className="mt-3 text-[13px] font-bold text-primary-dark">
+              <button type="button" onClick={openReason} className="mt-4 text-[13px] font-bold text-primary-dark">
                 이 부적이 나온 이유 보기 ›
               </button>
+              <div className="mt-auto flex w-full flex-col items-center pt-8">
+                <p className="mb-2 flex items-center gap-1 text-[12px] text-ink-sub">
+                  <Image src="/images/icons/galaxy.webp" alt="" width={14} height={14} className="w-3.5" />
+                  오늘의 부적은 나의 은하계에 모여요
+                </p>
+                <Button onClick={saveToGalaxy}>오늘의 부적 저장하기</Button>
+              </div>
             </>
-          )}
-          {!alreadySaved && (
-            <div className="mt-auto w-full pt-8">
-              <Button onClick={saveToGalaxy}>오늘의 부적 저장하기</Button>
-            </div>
           )}
         </div>
 

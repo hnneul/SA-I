@@ -111,3 +111,10 @@ body {
   position: relative;
   overflow-x: hidden;
 }
+
+/* 폰 폭에선 바깥 회색이 상태바 영역에만 비쳐 보여서 흰색으로 */
+@media (max-width: 499px) {
+  body {
+    background: #ffffff;
+  }
+}

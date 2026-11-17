@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { Fortune } from "@/lib/server/fortune";
 import { characterFromSaju, type ElementKey } from "@/mocks/saju";
 import type { Element } from "./characterAssets";
 import type { TalismanId } from "@/mocks/talisman";
@@ -198,6 +199,13 @@ export type TodayTalisman = { date: string; iljin: string; talisman: TalismanId;
 export async function todayTalisman(method: "GET" | "POST" = "GET"): Promise<TodayTalisman | null> {
   const res = await fetch("/api/talismans/today", { method });
   if (!res.ok) throw new Error(`talismans ${res.status}`);
+  return res.json();
+}
+
+/** 오늘의 운세 상세 (부적을 뽑은 뒤). 처음 한 번은 서버가 AI로 만들어서 몇 초 걸리고 크레딧을 씀 */
+export async function todayFortune(): Promise<Fortune> {
+  const res = await fetch("/api/fortunes/today");
+  if (!res.ok) throw new Error(`fortunes ${res.status}`);
   return res.json();
 }
 
