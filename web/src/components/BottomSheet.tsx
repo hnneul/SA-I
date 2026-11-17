@@ -12,7 +12,7 @@ type BottomSheetProps = {
 export default function BottomSheet({ open, onClose, children }: BottomSheetProps) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex max-w-[393px] flex-col justify-end">
+    <div className="fixed inset-0 z-40 mx-auto flex max-w-app flex-col justify-end">
       <button
         type="button"
         aria-label="닫기"

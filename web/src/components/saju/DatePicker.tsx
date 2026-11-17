@@ -31,7 +31,7 @@ export default function DatePicker({ initial, headerTitle, onBack, onDone }: Dat
   const value: BirthDate | null = day ? { year, month, day, calendar, leapMonth: lunar && leapMonth } : null;
 
   return (
-    <div className="fixed inset-0 z-30 mx-auto flex max-w-[393px] flex-col overflow-y-auto bg-white">
+    <div className="fixed inset-0 z-30 mx-auto flex max-w-app flex-col overflow-y-auto bg-white">
       <Header back onBack={onBack} title={headerTitle} />
       <div className="flex flex-1 flex-col px-5 pt-2 pb-8">
         <h2 className="text-[20px] font-bold">생년월일을 알려주세요</h2>

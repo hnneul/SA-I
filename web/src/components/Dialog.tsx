@@ -25,7 +25,7 @@ export default function Dialog({
 }: DialogProps) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 mx-auto flex max-w-[393px] items-center justify-center px-10">
+    <div className="fixed inset-0 z-50 mx-auto flex max-w-app items-center justify-center px-10">
       <div className="absolute inset-0 bg-black/40 animate-[fade-in_.2s_ease-out]" onClick={onCancel} />
       <div
         role="alertdialog"
