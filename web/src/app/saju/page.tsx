@@ -13,7 +13,7 @@ export default function SajuIntroPage() {
             className="absolute -top-28 left-1/2 h-[340px] w-[340px] -translate-x-1/2 rounded-full"
             style={{ background: "radial-gradient(circle, rgba(120,235,180,0.55) 0%, rgba(185,239,227,0.3) 40%, rgba(255,255,255,0) 70%)" }}
           />
-          <Image src="/images/mascot/orb-star.webp" alt="" width={120} height={120} priority className="relative w-[112px] animate-[float_3s_ease-in-out_infinite]" />
+          <Image src="/images/mascot/orb-ring.webp" alt="" width={120} height={120} priority className="relative w-[112px] animate-[float_3s_ease-in-out_infinite]" />
           <Image src="/images/icons/hands.webp" alt="" width={92} height={40} className="relative -mt-1 w-[92px]" />
         </div>
 

@@ -17,7 +17,7 @@ export default function PasswordDonePage() {
         {character ? (
           <CharacterImage zodiac={character.zodiac} element={character.element} size={160} />
         ) : (
-          <Image src="/images/mascot/wave.webp" alt="" width={100} height={100} className="w-24" />
+          <Image src="/images/mascot/ring.webp" alt="" width={493} height={394} className="w-28" />
         )}
         <h1 className="mt-5 text-[20px] font-bold">비밀번호를 바꿨어요</h1>
         <p className="mt-2 text-[13px] text-ink-sub">다음에 로그인할 때 새 비밀번호를 입력해 주세요.</p>

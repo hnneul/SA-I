@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import AgreeGroup, { type Agreements } from "@/components/AgreeGroup";
+import AgreeGroup, { agreedRequired, EMPTY_AGREEMENTS, type Agreements } from "@/components/AgreeGroup";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import TextField from "@/components/TextField";
@@ -16,7 +16,7 @@ export default function EmailSignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [agree, setAgree] = useState<Agreements>({ required: false, marketing: false });
+  const [agree, setAgree] = useState<Agreements>(EMPTY_AGREEMENTS);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
@@ -27,7 +27,7 @@ export default function EmailSignupPage() {
   const confirmError = confirm && confirm !== password ? "비밀번호가 일치하지 않습니다" : undefined;
 
   const valid =
-    isRealName(name) && isEmail(email) && isPassword(password) && confirm === password && agree.required;
+    isRealName(name) && isEmail(email) && isPassword(password) && confirm === password && agreedRequired(agree);
 
   const onSubmit = async () => {
     if (!valid) return;

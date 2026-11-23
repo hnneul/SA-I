@@ -1,24 +1,21 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import BottomSheet from "@/components/BottomSheet";
-import Button from "@/components/Button";
+import Link from "next/link";
 import ChatMessages from "@/components/chat/ChatMessages";
-import Dialog from "@/components/Dialog";
 import Header from "@/components/Header";
-import { CheckIcon, SendIcon } from "@/components/icons";
-import Toast from "@/components/Toast";
+import { MenuIcon, SendIcon } from "@/components/icons";
 import { callName, withSubject } from "@/lib/format";
 import { findChat, upsertChat } from "@/lib/records";
 import { todayKey, useAppState, type ChatMessage } from "@/lib/store";
 import { askOracle, followUp, GREETING, RECOMMENDED } from "@/mocks/chat";
 
-// F-03 AI 오라클 챗 (07-B)
-// 저장을 누르지 않으면 들어올 때마다 새 대화. 저장하면 기록 모아보기 > 챗 대화에서 다시 열고 이어서 말할 수 있음
-// ?q=질문 다른 화면에서 질문을 들고 들어옴 · ?continue=대화id 저장한 대화 이어서 하기
+// F-03 AI 오라클 챗 (07-B, Figma v4 자동 저장)
+// 첫 메시지를 보내면 대화가 생기고, 같은 대화에 자동으로 이어 저장 (입력 없이 나가면 빈 대화를 만들지 않음)
+// 오른쪽 위 ≡ → 대화 기록
+// ?q=질문 다른 화면에서 질문을 들고 들어옴 · ?continue=대화id 지난 대화 이어서 하기
 function ChatRoom() {
-  const router = useRouter();
   const params = useSearchParams();
   const q = params.get("q");
   const continueId = params.get("continue");
@@ -27,18 +24,14 @@ function ChatRoom() {
   const today = todayKey();
 
   const [chatId] = useState(() => continueId ?? `chat-${Date.now()}`);
+  const [prev] = useState(() => (continueId ? findChat(continueId) : undefined));
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    const prev = continueId ? findChat(continueId) : undefined;
     if (prev) return [...prev.messages, { from: "bot", text: followUp(prev.title, prev.date), date: today }];
     return [{ from: "bot", text: GREETING, date: today }];
   });
-  const [title, setTitle] = useState(() => (continueId ? findChat(continueId)?.title ?? "" : ""));
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [saveSheet, setSaveSheet] = useState(false);
-  const [toast, setToast] = useState(false);
-  const [leaveDialog, setLeaveDialog] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
 
@@ -49,17 +42,53 @@ function ChatRoom() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, typing]);
 
+  // 자동 저장: 내가 한 마디라도 했으면 저장 (제목 = 첫 질문, 폴더·이름은 그대로)
+  const persist = (list: ChatMessage[]) => {
+    const first = list.find((m) => m.from === "me");
+    if (!first) return;
+    const cur = findChat(chatId);
+    upsertChat({ id: chatId, title: cur?.title ?? prev?.title ?? first.text, folder: cur?.folder ?? prev?.folder, date: cur?.date ?? prev?.date ?? first.date, messages: list, updatedAt: new Date().toISOString() });
+  };
+
   const send = async (text: string) => {
     const t = text.trim();
     if (!t || typing) return;
     setInput("");
-    setSaved(false); // 새 이야기를 하면 다시 저장할 수 있음
-    if (!title) setTitle(t);
-    setMessages((m) => [...m, { from: "me", text: t, date: today }]);
+    setFailed(null);
+    const withMe = [...messages, { from: "me" as const, text: t, date: today }];
+    setMessages(withMe);
+    persist(withMe);
     setTyping(true);
-    const replies = await askOracle(t);
-    setTyping(false);
-    setMessages((m) => [...m, ...replies.map((r) => ({ from: "bot" as const, text: r, date: today }))]);
+    try {
+      const replies = await askOracle(t);
+      const next = [...withMe, ...replies.map((r) => ({ from: "bot" as const, text: r, date: today }))];
+      setMessages(next);
+      persist(next);
+    } catch {
+      // 실패하면 질문은 남겨 두고 다시 시도할 수 있게
+      setFailed(t);
+    } finally {
+      setTyping(false);
+    }
+  };
+
+  const retry = async () => {
+    if (!failed) return;
+    const t = failed;
+    setFailed(null);
+    setTyping(true);
+    try {
+      const replies = await askOracle(t);
+      setMessages((m) => {
+        const next = [...m, ...replies.map((r) => ({ from: "bot" as const, text: r, date: today }))];
+        persist(next);
+        return next;
+      });
+    } catch {
+      setFailed(t);
+    } finally {
+      setTyping(false);
+    }
   };
 
   // 다른 화면에서 질문을 들고 들어온 경우 (예: 오늘 운세 물어보기)
@@ -71,34 +100,15 @@ function ChatRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
-  const save = () => {
-    upsertChat({ id: chatId, title: title || "새 대화", date: messages.find((m) => m.from === "me")?.date ?? today, messages });
-    setSaved(true);
-    setSaveSheet(false);
-    setToast(true);
-    setTimeout(() => setToast(false), 3000);
-  };
-
-  const onBack = () => {
-    if (talkedToday && !saved) setLeaveDialog(true);
-    else router.back();
-  };
-
   return (
     <main className="flex h-dvh flex-col bg-gradient-to-b from-mint-100 via-mint-50 to-white">
       <Header
         back
-        onBack={onBack}
         title={name}
         right={
-          <button
-            type="button"
-            onClick={() => !saved && talked && setSaveSheet(true)}
-            disabled={!talked}
-            className={`text-[15px] font-semibold ${saved || !talked ? "text-ink-muted" : "text-ink"}`}
-          >
-            {saved ? "저장됨" : "저장"}
-          </button>
+          <Link href="/chat/history" aria-label="대화 기록" className="-mr-1 flex h-9 w-9 items-center justify-center">
+            <MenuIcon className="h-6 w-6" />
+          </Link>
         }
       />
 
@@ -111,6 +121,13 @@ function ChatRoom() {
                 <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-muted" style={{ animationDelay: `${d * 0.15}s` }} />
               ))}
             </span>
+          </div>
+        )}
+        {failed && (
+          <div className="flex justify-end pt-2" role="alert">
+            <button type="button" onClick={retry} className="text-[12px] font-bold text-error">
+              답을 받지 못했어요 · 다시 시도
+            </button>
           </div>
         )}
         <div ref={endRef} />
@@ -152,40 +169,6 @@ function ChatRoom() {
           <SendIcon className="h-5 w-5" />
         </button>
       </form>
-
-      <Toast
-        show={toast}
-        bottom={80}
-        icon={<CheckIcon className="h-4 w-4 text-logo" strokeWidth={3} />}
-        action={{ label: "은하계에서 보기", onClick: () => router.push("/galaxy?records=1") }}
-      >
-        대화를 저장했어요
-      </Toast>
-
-      <BottomSheet open={saveSheet} onClose={() => setSaveSheet(false)}>
-        <h2 className="text-[18px] font-bold">이 대화를 저장할까요?</h2>
-        <p className="mt-2 text-[13px] text-ink-sub">제목: {title}</p>
-        <p className="mt-3 text-[13px] text-ink-sub">기록 모아보기의 챗 대화에서 다시 볼 수 있어요.</p>
-        <Button className="mt-5" onClick={save}>
-          저장하기
-        </Button>
-      </BottomSheet>
-
-      <Dialog
-        open={leaveDialog}
-        title="이 대화를 저장할까요?"
-        message={"저장하지 않으면 다음에 들어올 때\n새 대화로 시작해요"}
-        cancelLabel="나가기"
-        confirmLabel="저장하기"
-        onCancel={() => {
-          setLeaveDialog(false);
-          router.back();
-        }}
-        onConfirm={() => {
-          setLeaveDialog(false);
-          save();
-        }}
-      />
     </main>
   );
 }

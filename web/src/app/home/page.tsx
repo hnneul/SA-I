@@ -71,12 +71,11 @@ export default function HomePage() {
                 {saju ? "우리 함께 만들러 가볼까요?" : "사주 입력하기"} <ArrowRightIcon className="h-3.5 w-3.5" />
               </Link>
             </SpeechBubble>
-            {saju && <Image src="/images/mascot/orb-star.webp" alt="" width={60} height={60} className="absolute top-[175px] left-1/2 w-14 -translate-x-1/2" />}
           </section>
         )}
 
         <div className="mt-2.5">
-          <DateWave />
+          <DateWave drawn={!!saju && drawn} />
         </div>
 
         <div className="mt-12">

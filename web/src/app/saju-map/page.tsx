@@ -112,6 +112,9 @@ function SajuMap() {
                 </span>
               ))}
             </div>
+            <Link href="/saju-map/table" className="mt-6 text-[13px] font-bold text-primary-dark">
+              내 사주 표로 보기 ›
+            </Link>
           </div>
         )}
 

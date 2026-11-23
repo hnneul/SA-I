@@ -1,26 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import { RefreshIcon } from "@/components/icons";
-import TalismanCardImage from "@/components/talisman/TalismanCardImage";
 import { callName, withSubject } from "@/lib/format";
 import { longDate, saveDraw } from "@/lib/records";
 import { getState, todayKey } from "@/lib/store";
-import { drawToday, fortuneFor, TALISMANS, type TodayFortune } from "@/mocks/talisman";
+import { drawToday, fortuneFor, TALISMANS, talismanSquare, type TodayFortune } from "@/mocks/talisman";
 
 // 06-D 오늘의 부적 뽑기 (하루 한 번)
 // 결과는 서버가 사주로 먼저 정하고, 뽑기 화면은 연출만 맡음
 type Step = "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
 
-// ?need=memo 이면 메모를 남기려다 들어온 것 (뽑기 전 안내 문구가 바뀜)
 function Talisman() {
   const router = useRouter();
-  const needMemo = useSearchParams().get("need") === "memo";
   const s = getState();
   const name = callName(s.character?.name ?? "몽이");
   const key = todayKey();
@@ -81,36 +78,29 @@ function Talisman() {
     return (
       <main className="flex min-h-dvh flex-col">
         <Header back onBack={() => router.push("/home")} title="오늘의 부적" />
-        <div className="flex flex-1 flex-col items-center px-5 pb-8">
-          <p className="mt-2 text-[13px] text-ink-sub">{longDate(key)}</p>
-          <div className="mt-4 origin-bottom animate-[unfold_.5s_ease-out]">
-            <TalismanCardImage id={t.id} width={220} glow priority />
+        <div className="flex flex-1 flex-col items-center px-5 pb-[43px]">
+          <p className="mt-5 text-[13px] text-ink-sub">{longDate(key)}</p>
+          <div className="relative mt-8 origin-bottom animate-[unfold_.5s_ease-out]">
+            <div className="absolute -inset-14 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,230,170,0.3) 42%, rgba(255,255,255,0) 70%)" }} />
+            <Image src={talismanSquare(t.id)} alt={`${t.name} 부적`} width={480} height={488} priority className="relative w-[268px]" />
           </div>
-          <h1 className="relative mt-8 text-[20px] font-bold" aria-live="polite">
+          <h1 className="relative mt-12 text-[20px] font-bold" aria-live="polite">
             {t.headline}
           </h1>
           <p className="relative mt-2 text-[13px] text-ink-sub">{t.tip}</p>
           {alreadySaved ? (
-            <p className="mt-4 flex items-center gap-1 text-[12px] text-ink-sub">
-              <Image src="/images/icons/galaxy.webp" alt="" width={14} height={14} className="w-3.5" />
-              오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요.
-            </p>
+            <p className="mt-4 text-[12px] text-ink-sub">오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요.</p>
           ) : (
-            <>
-              <p className="mt-4 flex items-center gap-1 text-[12px] text-ink-sub">
-                <Image src="/images/icons/galaxy.webp" alt="" width={14} height={14} className="w-3.5" />
-                오늘의 부적은 나의 은하계에 모여요
-              </p>
-              <button type="button" onClick={() => setReason(true)} className="mt-3 text-[13px] font-bold text-primary-dark">
-                이 부적이 나온 이유 보기 ›
-              </button>
-            </>
+            <button type="button" onClick={() => setReason(true)} className="mt-4 text-[13px] font-bold text-primary-dark">
+              이 부적이 나온 이유 보기 ›
+            </button>
           )}
           <div className="mt-auto w-full pt-8">
+            {!alreadySaved && <p className="mb-3 text-center text-[12px] text-ink-sub">오늘의 부적은 나의 은하계에 모여요</p>}
             {alreadySaved ? (
-              <Button onClick={() => router.push("/fortune")}>오늘의 운세 보기</Button>
+              <Button onClick={() => router.push("/galaxy")}>나의 은하계 보러 가기</Button>
             ) : (
-              <Button onClick={saveToGalaxy}>오늘의 운세 은하계에 저장</Button>
+              <Button onClick={saveToGalaxy}>오늘의 부적 저장하기</Button>
             )}
           </div>
         </div>
@@ -118,10 +108,10 @@ function Talisman() {
         <BottomSheet open={reason} onClose={() => setReason(false)}>
           <h2 className="text-[18px] font-bold">이 부적이 나온 이유</h2>
           <div className="mt-3 flex gap-2">
-            <span className="rounded-full border border-line px-3 py-1.5 text-[13px]">나의 기운 · {fortune.myElement}</span>
-            <span className="rounded-full border border-line px-3 py-1.5 text-[13px]">오늘의 기운 · {fortune.todayElement}</span>
+            <span className="rounded-full border border-primary px-3 py-1.5 text-[13px] text-ink-sub">나의 기운 · {fortune.myElement}</span>
+            <span className="rounded-full border border-primary px-3 py-1.5 text-[13px] text-ink-sub">오늘의 기운 · {fortune.todayElement}</span>
           </div>
-          <p className="mt-4 text-[13px] leading-[1.65] whitespace-pre-line text-ink">{fortune.reason}</p>
+          <p className="mt-4 text-[13px] leading-[1.65] whitespace-pre-line text-ink-sub">{fortune.reason}</p>
           <p className="mt-3 text-[13px] leading-[1.65] text-ink-sub">
             {fortune.personalized
               ? "메모와 저장한 대화의 주제만 참고하고, 원문은 보여 주지 않아요."
@@ -166,7 +156,6 @@ function Talisman() {
               className="relative w-[240px] mix-blend-multiply animate-[drop-bounce_.6s_ease-out]"
             />
           </button>
-          <p className="-mt-[70px] rounded-full border border-line px-4 py-2 text-[12px] text-ink-sub">캡슐을 눌러도 열려요</p>
           <div className="mt-auto w-full pt-8">
             <Button disabled={step === "opening"} onClick={() => setStep("opening")}>
               캡슐 열기
@@ -183,17 +172,11 @@ function Talisman() {
       <Header back title="오늘의 부적" />
       <div className="flex flex-1 flex-col items-center px-5 pb-8">
         <h1 className="mt-8 text-[20px] font-bold" aria-live="polite">
-          {drawing ? `${withSubject(name)} 부적을 고르고 있어요` : needMemo ? "오늘의 부적을 먼저 뽑아 주세요" : "오늘의 부적을 뽑아 볼까요?"}
+          {drawing ? `${withSubject(name)} 부적을 고르고 있어요` : "오늘의 부적을 뽑아 볼까요?"}
         </h1>
         <p className="mt-2 text-center text-[13px] leading-[1.55] text-ink-sub">
           {drawing ? (
             "두근두근, 잠깐만 기다려 주세요"
-          ) : needMemo ? (
-            <>
-              부적을 뽑은 뒤, 오늘의 메모를
-              <br />
-              은하계에 남길 수 있어요
-            </>
           ) : (
             <>
               손잡이를 돌리거나 아래 버튼을 누르면

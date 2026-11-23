@@ -37,17 +37,16 @@ web/
 
 | 주소 | 화면 |
 |---|---|
-| `/` → `/onboarding` | 시작 · 이메일로 계속하기 |
+| `/` | 시작 (SA:I → 마스코트 · 시작하기 → 로그인) |
 | `/login/email`, `/login/email/find`, `/login/email/reset` | 로그인 · 비밀번호 찾기 · 새 비밀번호 |
 | `/signup/email`, `/signup/email/verify` | 회원가입 · 이메일 인증 |
 | `/saju`, `/saju/input` | 사주 정보 입력 (생년월일 · 시간 · 태어난 곳 · 성별 · 사주 경험) |
 | `/summon` | 캐릭터 소환 |
 | `/home` | 홈 |
-| `/talisman`, `/talisman/past` | 오늘의 부적 뽑기 · 지난 부적 |
-| `/fortune` | 오늘의 운세 (3장) |
-| `/galaxy`, `/galaxy/day`, `/galaxy/memo` | 나의 은하계 · 그날의 기록 · 메모 |
-| `/chat`, `/chat/room`, `/chat/saved` | 대화 · 대화방 · 저장한 대화 |
-| `/saju-map`, `/saju-map/more` | 나의 사주 맵 (쉬운 버전) · 더 알아보기 |
+| `/talisman` | 오늘의 부적 뽑기 · 공개 · 저장 |
+| `/galaxy`, `/galaxy/memo` | 나의 은하계 (별자리 고르기 · 기록 모아보기) · 오늘의 조각 |
+| `/chat`, `/chat/room`, `/chat/history` | 대화 · 대화방(자동 저장) · 대화 기록(폴더 · 검색) |
+| `/saju-map`, `/saju-map/table` | 나의 사주 맵 (쉬운 버전) · 사주 표 버전 |
 | `/my/...` | 마이 (프로필 · 내 사주 정보 · 계정 · 비밀번호 변경 · 알림 · 의견 · 약관 · 탈퇴) |
 
 ## 화면 확인용 예시 값

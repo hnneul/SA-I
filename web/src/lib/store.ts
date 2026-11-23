@@ -44,7 +44,7 @@ export type DayRecord = {
 export type ChatMessage = { from: "bot" | "me"; text: string; date: string };
 
 /** 저장한 대화 (기록 모아보기 > 챗 대화) */
-export type SavedChat = { id: string; title: string; date: string; messages: ChatMessage[] };
+export type SavedChat = { id: string; title: string; date: string; messages: ChatMessage[]; folder?: string; updatedAt?: string };
 
 export type AppState = {
   loggedIn: boolean;
@@ -64,6 +64,12 @@ export type AppState = {
   /** 날짜(YYYY-MM-DD)별 부적·메모 기록 */
   days: Record<string, DayRecord>;
   chats: SavedChat[];
+  /** 대화 폴더 이름들 (예시 폴더 포함, 처음엔 비어 있으면 예시 폴더를 씀) */
+  folders: string[] | null;
+  /** 지운 대화 id (예시 대화도 숨김) */
+  deletedChats: string[];
+  /** 달(YYYY-MM)마다 고른 십이지신 별자리 */
+  constellations: Record<string, Zodiac>;
   notifications: {
     fortune: boolean;
     fortuneTime: string; // "08:00"
@@ -89,6 +95,9 @@ const initialState: AppState = {
   talismanDate: null,
   days: {},
   chats: [],
+  folders: null,
+  deletedChats: [],
+  constellations: {},
   notifications: {
     fortune: true,
     fortuneTime: "08:00",

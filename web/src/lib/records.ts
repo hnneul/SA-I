@@ -1,16 +1,36 @@
 // 은하계·기록 모아보기에서 쓰는 기록 읽기/쓰기 (지금은 내 기록 + 예시 기록을 합쳐 보여줌)
 
-import { mockChats, mockDays } from "@/mocks/galaxy";
 import { talismanForDate } from "@/mocks/talisman";
 import { getState, setState, todayKey, type AppState, type DayRecord, type Feedback, type Mood, type SavedChat } from "./store";
 
 /** 모든 날의 기록 (예시 기록 위에 내 기록을 덮어씀) */
 export function allDays(s: AppState = getState()): Record<string, DayRecord> {
-  return { ...mockDays(), ...s.days };
+  return s.days;
 }
 
+/** 모든 대화 (내 대화가 같은 id의 예시 대화를 덮어씀), 마지막 메시지 순 */
 export function allChats(s: AppState = getState()): SavedChat[] {
-  return [...s.chats, ...mockChats()].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const gone = new Set(s.deletedChats ?? []);
+  const last = (c: SavedChat) => c.updatedAt ?? c.date;
+  return s.chats.filter((c) => !gone.has(c.id)).sort((a, b) => (last(a) < last(b) ? 1 : -1));
+}
+
+/** 대화 폴더 (처음엔 예시 폴더) */
+export function allFolders(s: AppState = getState()): string[] {
+  return s.folders ?? [];
+}
+
+export function patchChat(id: string, patch: Partial<SavedChat>) {
+  const c = findChat(id);
+  if (c) upsertChat({ ...c, ...patch });
+}
+
+export function deleteChat(id: string) {
+  setState((p) => ({ chats: p.chats.filter((c) => c.id !== id), deletedChats: [...(p.deletedChats ?? []), id] }));
+}
+
+export function addFolder(name: string) {
+  setState((p) => ({ folders: [...(p.folders ?? []).filter((f) => f !== name), name] }));
 }
 
 export function dayRecord(key: string, s: AppState = getState()): DayRecord | undefined {

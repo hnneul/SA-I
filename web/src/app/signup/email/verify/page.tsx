@@ -72,11 +72,6 @@ function VerifyEmail() {
     <main className="flex min-h-dvh flex-col">
       <Header back />
       <div className="relative flex flex-1 flex-col px-5 pb-8">
-        {resent && lockLeft > 0 && (
-          <div className="absolute top-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-primary/30 bg-mint-50 px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-ink animate-[fade-in_.3s]">
-            <CheckIcon className="h-3.5 w-3.5 text-primary" strokeWidth={3} />새 인증번호를 전송했어요
-          </div>
-        )}
         <Image src="/images/mascot/letter.webp" alt="" width={120} height={120} className="mx-auto mt-14 w-[150px]" priority />
         <h2 className="mt-5 text-center text-[22px] font-bold">이메일을 확인해주세요</h2>
         <p className="mt-2 text-center text-[14px] leading-[1.55] text-ink-sub">
@@ -84,7 +79,7 @@ function VerifyEmail() {
             <>
               메일이 오지 않았나요?
               <br />
-              이메일 주소를 확인하거나 다시 받아 보세요.
+              스팸함이나 이메일 주소를 확인해 주세요.
             </>
           ) : (
             <>
@@ -114,7 +109,7 @@ function VerifyEmail() {
           남은 시간 <span className="text-error tabular-nums">{timer.label}</span>
         </p>
 
-        {lockLeft > 0 ? (
+        {resent && lockLeft > 0 ? (
           <div className="mt-6 rounded-xl border border-line px-4 py-3">
             <p className="text-[14px] font-bold">인증번호 재전송</p>
             <p className="mt-0.5 text-[13px] text-ink-sub">
