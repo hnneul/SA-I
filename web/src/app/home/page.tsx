@@ -74,7 +74,7 @@ export default function HomePage() {
         )}
 
         <div className="mt-2.5">
-          <DateWave drawn={!!saju && drawn} />
+          <DateWave />
         </div>
 
         <div className="mt-12">

@@ -227,12 +227,7 @@ function Talisman() {
             />
           )}
         </div>
-        {!drawing && (
-          <>
-            <p className="mt-7 rounded-full border border-line px-4 py-2 text-[12px] text-ink-sub">손잡이를 오른쪽으로 돌려도 돼요</p>
-            <p className="mt-4 text-[12px] text-ink-muted">하루 한 번 · 부적은 내 사주와 오늘의 기운으로 정해져요</p>
-          </>
-        )}
+        {!drawing && <p className="mt-7 text-[12px] text-ink-muted">하루 한 번 · 부적은 내 사주와 오늘의 기운으로 정해져요</p>}
         <div className="mt-auto w-full pt-6">
           <Button aria-disabled={drawing} onClick={drawing ? undefined : start} className={drawing ? "cursor-default" : ""}>
             {drawing ? (
