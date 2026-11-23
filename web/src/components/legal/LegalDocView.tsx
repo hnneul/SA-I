@@ -25,12 +25,19 @@ function Text({ s }: { s: string }) {
 }
 
 function Block({ b }: { b: LegalBlock }) {
-  if ("p" in b) return <p className="text-[13px] leading-6 text-ink-sub"><Text s={b.p} /></p>;
+  if ("p" in b)
+    return (
+      <p className="text-[13px] leading-6 text-ink-sub">
+        <Text s={b.p} />
+      </p>
+    );
   if ("list" in b)
     return (
       <ul className="list-disc space-y-1 pl-5 text-[13px] leading-6 text-ink-sub">
         {b.list.map((l) => (
-          <li key={l}><Text s={l} /></li>
+          <li key={l}>
+            <Text s={l} />
+          </li>
         ))}
       </ul>
     );
@@ -40,7 +47,9 @@ function Block({ b }: { b: LegalBlock }) {
         <thead className="bg-black/[0.03]">
           <tr>
             {b.table.head.map((h) => (
-              <th key={h} className="px-2.5 py-2 font-bold whitespace-nowrap">{h}</th>
+              <th key={h} className="px-2.5 py-2 font-bold whitespace-nowrap">
+                {h}
+              </th>
             ))}
           </tr>
         </thead>
@@ -48,7 +57,9 @@ function Block({ b }: { b: LegalBlock }) {
           {b.table.rows.map((r, i) => (
             <tr key={i} className="border-t border-line align-top">
               {r.map((c, j) => (
-                <td key={j} className="px-2.5 py-2 text-ink-sub"><Text s={c} /></td>
+                <td key={j} className="px-2.5 py-2 text-ink-sub">
+                  <Text s={c} />
+                </td>
               ))}
             </tr>
           ))}
@@ -62,7 +73,9 @@ export function Oss() {
   const licenses = [...new Set(OSS.map((o) => o.license))];
   return (
     <>
-      <p className="mt-4 text-[13px] leading-6 text-ink-sub">SA:I는 아래 오픈소스 소프트웨어와 글꼴을 사용해요. 각 라이선스에 따라 저작권 표시와 라이선스 전문을 밝혀요.</p>
+      <p className="mt-4 text-[13px] leading-6 text-ink-sub">
+        SA:I는 아래 오픈소스 소프트웨어와 글꼴을 사용해요. 각 라이선스에 따라 저작권 표시와 라이선스 전문을 밝혀요.
+      </p>
       <ul className="mt-5 divide-y divide-line border-y border-line">
         {OSS.map((o) => (
           <li key={o.name} className="py-3">
@@ -95,7 +108,11 @@ export function LegalBody({ type }: { type: LegalType }) {
       <p className="mt-1 text-[11px] text-ink-muted">
         시행일 <Text s={doc.effective} />
       </p>
-      {doc.intro && <p className="mt-4 text-[13px] leading-6 text-ink-sub"><Text s={doc.intro} /></p>}
+      {doc.intro && (
+        <p className="mt-4 text-[13px] leading-6 text-ink-sub">
+          <Text s={doc.intro} />
+        </p>
+      )}
       <div className="mt-6 space-y-6">
         {doc.sections.map((s) => (
           <section key={s.h} className="space-y-2">

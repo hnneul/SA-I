@@ -29,11 +29,7 @@ function authMessage(error: AuthError, fallback: string) {
 }
 
 /** 가입 인증번호 발송. 첫 요청은 signUp, 재전송은 resend를 사용한다. */
-export async function sendEmailCode(params: {
-  email: string;
-  name?: string;
-  password?: string;
-}): Promise<Result> {
+export async function sendEmailCode(params: { email: string; name?: string; password?: string }): Promise<Result> {
   const supabase = createClient();
   const email = params.email.trim();
   const { error } = params.password
@@ -44,9 +40,7 @@ export async function sendEmailCode(params: {
       })
     : await supabase.auth.resend({ type: "signup", email });
 
-  return error
-    ? { ok: false, message: authMessage(error, "인증번호를 보내지 못했어요. 잠시 후 다시 시도해 주세요.") }
-    : { ok: true };
+  return error ? { ok: false, message: authMessage(error, "인증번호를 보내지 못했어요. 잠시 후 다시 시도해 주세요.") } : { ok: true };
 }
 
 export async function verifyCode(email: string, code: string, type: CodeType): Promise<Result> {
@@ -57,15 +51,10 @@ export async function verifyCode(email: string, code: string, type: CodeType): P
     type,
   });
 
-  return error
-    ? { ok: false, message: authMessage(error, "인증번호가 맞지 않아요.") }
-    : { ok: true };
+  return error ? { ok: false, message: authMessage(error, "인증번호가 맞지 않아요.") } : { ok: true };
 }
 
-export async function saveSignupProfile(params: {
-  name: string;
-  marketing: boolean;
-}): Promise<Result> {
+export async function saveSignupProfile(params: { name: string; marketing: boolean }): Promise<Result> {
   const supabase = createClient();
   const {
     data: { user },
@@ -86,18 +75,14 @@ export async function saveSignupProfile(params: {
     { onConflict: "id" },
   );
 
-  return error
-    ? { ok: false, message: "가입 정보를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." }
-    : { ok: true };
+  return error ? { ok: false, message: "가입 정보를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." } : { ok: true };
 }
 
 export async function loginWithEmail(email: string, password: string): Promise<Result> {
   const supabase = createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
 
-  return error
-    ? { ok: false, message: authMessage(error, "로그인하지 못했어요. 잠시 후 다시 시도해 주세요.") }
-    : { ok: true };
+  return error ? { ok: false, message: authMessage(error, "로그인하지 못했어요. 잠시 후 다시 시도해 주세요.") } : { ok: true };
 }
 
 /** 가입 여부를 노출하지 않고 복구 인증번호를 보낸다. */
@@ -107,9 +92,7 @@ export async function sendResetCode(email: string): Promise<Result> {
   // Supabase의 resend는 signup/email_change만 지원한다. recovery는 같은 메서드를 다시 호출한다.
   const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail);
 
-  return error
-    ? { ok: false, message: authMessage(error, "인증번호를 보내지 못했어요. 잠시 후 다시 시도해 주세요.") }
-    : { ok: true };
+  return error ? { ok: false, message: authMessage(error, "인증번호를 보내지 못했어요. 잠시 후 다시 시도해 주세요.") } : { ok: true };
 }
 
 /** 비밀번호 복구 인증 뒤 새 비밀번호 설정 + 다른 기기 로그아웃 */
@@ -122,9 +105,7 @@ export async function resetPassword(password: string): Promise<Result> {
   }
 
   const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
-  return signOutError
-    ? { ok: false, message: "비밀번호는 바뀌었지만 다른 기기에서 로그아웃하지 못했어요." }
-    : { ok: true };
+  return signOutError ? { ok: false, message: "비밀번호는 바뀌었지만 다른 기기에서 로그아웃하지 못했어요." } : { ok: true };
 }
 
 /** 마이 > 계정 > 비밀번호 변경 */
@@ -148,7 +129,5 @@ export async function changePassword(current: string, next: string): Promise<Res
 export async function logout(): Promise<Result> {
   const supabase = createClient();
   const { error } = await supabase.auth.signOut();
-  return error
-    ? { ok: false, message: "로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요." }
-    : { ok: true };
+  return error ? { ok: false, message: "로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요." } : { ok: true };
 }

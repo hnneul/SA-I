@@ -31,7 +31,9 @@ function Galaxy() {
   const today = todayKey();
   const month = today.slice(0, 7);
   const current = s.constellations[month];
-  const pastMonths = Object.keys(s.constellations).filter((m) => m < month).sort();
+  const pastMonths = Object.keys(s.constellations)
+    .filter((m) => m < month)
+    .sort();
   const days = allDays(s);
 
   const [mode, setMode] = useState<Mode>(params.get("saving") ? "saving" : "view");
@@ -93,74 +95,107 @@ function Galaxy() {
   };
 
   const selecting = mode === "select" || (mode === "chosen" && !!zodiac);
-  const subtitle = selecting || (!current && pastMonths.length > 0) ? "이번 달 함께 이어 갈 별자리를 골라 보세요" : current ? "기록할수록 나를 이해하는 별이 많아져요." : "";
+  const subtitle =
+    selecting || (!current && pastMonths.length > 0) ? "이번 달 함께 이어 갈 별자리를 골라 보세요" : current ? "기록할수록 나를 이해하는 별이 많아져요." : "";
 
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden text-white" style={{ background: GALAXY_BG }}>
       {/* 밤하늘이 내려앉은 뒤 글자와 별이 천천히 떠오름 · 나갈 때는 먼저 흐려짐 */}
-      <div className={`flex min-h-0 flex-1 flex-col ${leaving ? "animate-[fade-out_.9s_ease-in_forwards]" : "animate-[rise-in_1.2s_cubic-bezier(.2,.7,.2,1)_.7s_both]"}`}>
-      <header className="relative flex h-14 shrink-0 items-center px-4">
-        <button type="button" aria-label="뒤로 가기" onClick={() => (mode === "select" && !pendingSave ? setMode("view") : leave(() => router.back()))} className="-ml-1 flex h-9 w-9 items-center justify-center">
-          <ChevronLeftIcon className="h-6 w-6" />
-        </button>
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-[17px] font-bold text-logo">나의 은하계</h1>
-        {current && !selecting && (
-          <button type="button" aria-label="기록 모아보기" onClick={() => setDrawer(true)} className="ml-auto flex h-9 w-9 items-center justify-center">
-            <MenuIcon className="h-6 w-6" />
+      <div
+        className={`flex min-h-0 flex-1 flex-col ${leaving ? "animate-[fade-out_.9s_ease-in_forwards]" : "animate-[rise-in_1.2s_cubic-bezier(.2,.7,.2,1)_.7s_both]"}`}
+      >
+        <header className="relative flex h-14 shrink-0 items-center px-4">
+          <button
+            type="button"
+            aria-label="뒤로 가기"
+            onClick={() => (mode === "select" && !pendingSave ? setMode("view") : leave(() => router.back()))}
+            className="-ml-1 flex h-9 w-9 items-center justify-center"
+          >
+            <ChevronLeftIcon className="h-6 w-6" />
           </button>
-        )}
-      </header>
-      {subtitle && <p className="text-center text-[13px] text-white/85">{subtitle}</p>}
+          <h1 className="absolute left-1/2 -translate-x-1/2 text-[17px] font-bold text-logo">나의 은하계</h1>
+          {current && !selecting && (
+            <button type="button" aria-label="기록 모아보기" onClick={() => setDrawer(true)} className="ml-auto flex h-9 w-9 items-center justify-center">
+              <MenuIcon className="h-6 w-6" />
+            </button>
+          )}
+        </header>
+        {subtitle && <p className="text-center text-[13px] text-white/85">{subtitle}</p>}
 
-      {selecting ? (
-        <Select idx={pickIdx} onIdx={setPickIdx} onChoose={choose} />
-      ) : current ? (
-        <>
-          <div className="mt-[14dvh] flex justify-center">
-            <Constellation zodiac={current} shown={shown} stars={stars} fresh={fresh} className="w-[78%] max-w-[300px]" />
-          </div>
-        </>
-      ) : pastMonths.length > 0 ? (
-        <Overview months={pastMonths} constellations={s.constellations} thisMonth={d.getMonth() + 1} year={d.getFullYear()} onPick={() => setMode("select")} />
-      ) : (
-        <div className="flex flex-1 flex-col items-center px-6 pb-[43px]">
-          <div className="mt-[28dvh] flex flex-col items-center">
-            <div className="relative flex items-center justify-center">
-              <span className="absolute h-[150px] w-[150px] rounded-full" style={{ background: "radial-gradient(circle, rgba(140,230,220,0.35) 0%, rgba(140,230,220,0) 70%)" }} />
-              <Image src="/images/mascot/ring.webp" alt="" width={493} height={394} className="relative w-[110px]" />
+        {selecting ? (
+          <Select idx={pickIdx} onIdx={setPickIdx} onChoose={choose} />
+        ) : current ? (
+          <>
+            <div className="mt-[14dvh] flex justify-center">
+              <Constellation zodiac={current} shown={shown} stars={stars} fresh={fresh} className="w-[78%] max-w-[300px]" />
             </div>
-            <p className="mt-2 text-[20px] font-bold">아직 함께하는 별자리가 없어요</p>
-            <p className="mt-3 text-center text-[13px] leading-[1.6] text-white/75">
-              별자리를 만들고
-              <br />
-              나의 은하계 여행을 시작해 볼까요?
-            </p>
+          </>
+        ) : pastMonths.length > 0 ? (
+          <Overview
+            months={pastMonths}
+            constellations={s.constellations}
+            thisMonth={d.getMonth() + 1}
+            year={d.getFullYear()}
+            onPick={() => setMode("select")}
+          />
+        ) : (
+          <div className="flex flex-1 flex-col items-center px-6 pb-[43px]">
+            <div className="mt-[28dvh] flex flex-col items-center">
+              <div className="relative flex items-center justify-center">
+                <span
+                  className="absolute h-[150px] w-[150px] rounded-full"
+                  style={{ background: "radial-gradient(circle, rgba(140,230,220,0.35) 0%, rgba(140,230,220,0) 70%)" }}
+                />
+                <Image src="/images/mascot/ring.webp" alt="" width={493} height={394} className="relative w-[110px]" />
+              </div>
+              <p className="mt-2 text-[20px] font-bold">아직 함께하는 별자리가 없어요</p>
+              <p className="mt-3 text-center text-[13px] leading-[1.6] text-white/75">
+                별자리를 만들고
+                <br />
+                나의 은하계 여행을 시작해 볼까요?
+              </p>
+            </div>
+            <GlassButton className="mt-auto" onClick={() => setMode("select")}>
+              별자리 선택하러 가기
+            </GlassButton>
           </div>
-          <GlassButton className="mt-auto" onClick={() => setMode("select")}>
-            별자리 선택하러 가기
-          </GlassButton>
-        </div>
-      )}
-
+        )}
       </div>
 
-      {mode === "saving" && current && <p className="sr-only" aria-live="polite">오늘의 부적을 은하계에 저장하고 있어요</p>}
+      {mode === "saving" && current && (
+        <p className="sr-only" aria-live="polite">
+          오늘의 부적을 은하계에 저장하고 있어요
+        </p>
+      )}
 
       {mode === "saved" && (
         <div className="absolute inset-x-0 bottom-0 z-10 rounded-t-[24px] border-t border-white/15 bg-[#15405c]/95 px-5 pt-7 pb-[max(28px,env(safe-area-inset-bottom))] backdrop-blur animate-[sheet-up_.3s_ease-out]">
           <p className="px-1 text-[17px] font-bold">오늘의 별자리가 생겼어요</p>
           <p className="mt-1.5 px-1 text-[13px] text-white/75">오늘의 조각을 남기면 이 자리에 별이 떠요.</p>
-          <button type="button" onClick={() => leave(() => router.push("/galaxy/memo"))} className="mt-5 flex h-[52px] w-full items-center justify-center rounded-[14px] border border-white/25 bg-[#13939b] text-[16px] font-bold text-white">
+          <button
+            type="button"
+            onClick={() => leave(() => router.push("/galaxy/memo"))}
+            className="mt-5 flex h-[52px] w-full items-center justify-center rounded-[14px] border border-white/25 bg-[#13939b] text-[16px] font-bold text-white"
+          >
             오늘의 조각 남기기
           </button>
-          <button type="button" onClick={() => leave(() => router.push("/home"))} className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[14px] border border-white/15 bg-white/25 text-[16px] font-bold text-white">
+          <button
+            type="button"
+            onClick={() => leave(() => router.push("/home"))}
+            className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[14px] border border-white/15 bg-white/25 text-[16px] font-bold text-white"
+          >
             홈으로 가기
           </button>
         </div>
       )}
 
       {mode === "chosen" && zodiac && (
-        <div className="fixed inset-0 z-40 mx-auto flex max-w-[393px] items-center justify-center bg-black/80 px-5 animate-[fade-in_.2s_ease-out]" role="dialog" aria-modal="true" aria-labelledby="chosen-title">
+        <div
+          className="fixed inset-0 z-40 mx-auto flex max-w-[393px] items-center justify-center bg-black/80 px-5 animate-[fade-in_.2s_ease-out]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="chosen-title"
+        >
           <div className="w-full rounded-[24px] border border-white/15 bg-[#0e2944] px-5 pt-4 pb-6 text-center animate-[pop-in_.25s_ease-out]">
             <div className="relative mx-auto flex h-[150px] w-[200px] items-center justify-center">
               <span className="absolute h-[134px] w-[134px] rounded-full border border-white/20" />
@@ -184,7 +219,10 @@ function Galaxy() {
       {/* 화면 전환 막 (흰색) */}
       {/* 화면 전환 막: 흰 하늘이 아래로 걷히며 밤이 위에서부터 내려옴 (나갈 때는 아래에서 다시 밝아짐) */}
       <div className="pointer-events-none fixed inset-0 z-[60] mx-auto max-w-[393px] overflow-hidden" aria-hidden="true">
-        <div className={`absolute inset-x-0 top-0 h-[200%] ${leaving ? "animate-[dawn_1.6s_cubic-bezier(.45,0,.2,1)_forwards]" : "animate-[dusk_1.6s_cubic-bezier(.45,0,.2,1)_forwards]"}`} style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 18%, #fff 32%, #fff 100%)" }} />
+        <div
+          className={`absolute inset-x-0 top-0 h-[200%] ${leaving ? "animate-[dawn_1.6s_cubic-bezier(.45,0,.2,1)_forwards]" : "animate-[dusk_1.6s_cubic-bezier(.45,0,.2,1)_forwards]"}`}
+          style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 18%, #fff 32%, #fff 100%)" }}
+        />
       </div>
     </main>
   );
@@ -220,10 +258,20 @@ function Select({ idx, onIdx, onChoose }: { idx: number | null; onIdx: (i: numbe
         <span className="absolute top-0 left-2 rounded-full border border-white/30 bg-white/5 px-3 py-1 text-[12px] font-bold tabular-nums" aria-live="polite">
           {String(idx === null ? 0 : idx + 1).padStart(2, "0")} / 12
         </span>
-        <button type="button" aria-label="이전 별자리" onClick={() => step(-1)} className="absolute top-[50%] left-0 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40">
+        <button
+          type="button"
+          aria-label="이전 별자리"
+          onClick={() => step(-1)}
+          className="absolute top-[50%] left-0 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40"
+        >
           <ChevronLeftIcon className="h-5 w-5" />
         </button>
-        <button type="button" aria-label="다음 별자리" onClick={() => step(1)} className="absolute top-[50%] right-0 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40">
+        <button
+          type="button"
+          aria-label="다음 별자리"
+          onClick={() => step(1)}
+          className="absolute top-[50%] right-0 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40"
+        >
           <ChevronRightIcon className="h-5 w-5" />
         </button>
         {idx !== null && (
@@ -257,7 +305,19 @@ function Select({ idx, onIdx, onChoose }: { idx: number | null; onIdx: (i: numbe
 }
 
 // 새 달이 시작됐을 때: 지난 달 별자리들 + 이번 달 "?"
-function Overview({ months, constellations, thisMonth, year, onPick }: { months: string[]; constellations: Record<string, Zodiac>; thisMonth: number; year: number; onPick: () => void }) {
+function Overview({
+  months,
+  constellations,
+  thisMonth,
+  year,
+  onPick,
+}: {
+  months: string[];
+  constellations: Record<string, Zodiac>;
+  thisMonth: number;
+  year: number;
+  onPick: () => void;
+}) {
   const recent = months.slice(-2);
   return (
     <div className="relative flex-1 overflow-y-auto px-5 pb-10">
@@ -273,7 +333,12 @@ function Overview({ months, constellations, thisMonth, year, onPick }: { months:
         </div>
       ))}
       <div className={`mt-6 flex w-[40%] flex-col items-center ${recent.length % 2 ? "ml-auto" : ""}`}>
-        <button type="button" onClick={onPick} aria-label={`${thisMonth}월 별자리 고르기`} className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-white/70 text-[28px] font-bold text-[#7fb8d8] shadow-[0_0_30px_rgba(255,255,255,0.6)]">
+        <button
+          type="button"
+          onClick={onPick}
+          aria-label={`${thisMonth}월 별자리 고르기`}
+          className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-white/70 text-[28px] font-bold text-[#7fb8d8] shadow-[0_0_30px_rgba(255,255,255,0.6)]"
+        >
           ?
         </button>
         <span className="mt-4 rounded-full border border-white/40 bg-white/10 px-4 py-0.5 text-[12px] font-bold">{thisMonth}월</span>

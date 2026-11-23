@@ -16,13 +16,43 @@ const pick = () => Math.floor(rand(0, 8));
 // 오행별 처음 위치와 속도. r = 긴 변의 절반(px)
 const SPAWN: Record<Element, () => Particle> = {
   // 목: 잎사귀가 떨어지며 뒤집힘
-  wood: () => ({ x: rand(0, W), y: rand(-20, H), vx: rand(-0.15, 0.15), vy: rand(0.25, 0.5), r: rand(7, 11), a: rand(0, 6), spin: rand(-0.02, 0.02), speed: 0, img: pick() }),
+  wood: () => ({
+    x: rand(0, W),
+    y: rand(-20, H),
+    vx: rand(-0.15, 0.15),
+    vy: rand(0.25, 0.5),
+    r: rand(7, 11),
+    a: rand(0, 6),
+    spin: rand(-0.02, 0.02),
+    speed: 0,
+    img: pick(),
+  }),
   // 화: 작은 불꽃이 아래에서 올라가며 일렁이다 위에서 흐려짐
   fire: () => ({ x: rand(20, W - 20), y: rand(H * 0.3, H + 20), vx: 0, vy: rand(-0.6, -0.3), r: rand(6, 10), a: rand(0, 6), spin: 0, speed: 0, img: pick() }),
   // 토: 조약돌이 공중에서 천천히 흘러가며 둥실
-  earth: () => ({ x: rand(0, W), y: rand(10, H - 20), vx: rand(-0.12, 0.12), vy: 0, r: rand(6, 10), a: rand(0, 6), spin: rand(-0.004, 0.004), speed: 0, img: pick() }),
+  earth: () => ({
+    x: rand(0, W),
+    y: rand(10, H - 20),
+    vx: rand(-0.12, 0.12),
+    vy: 0,
+    r: rand(6, 10),
+    a: rand(0, 6),
+    spin: rand(-0.004, 0.004),
+    speed: 0,
+    img: pick(),
+  }),
   // 금: 크리스탈·진주·반짝이가 제자리에서 반짝 나타났다 사라짐
-  metal: () => ({ x: rand(16, W - 16), y: rand(16, H - 40), vx: 0, vy: rand(-0.08, -0.03), r: rand(6, 11), a: 0, spin: 0, speed: rand(0.012, 0.022), img: pick() }),
+  metal: () => ({
+    x: rand(16, W - 16),
+    y: rand(16, H - 40),
+    vx: 0,
+    vy: rand(-0.08, -0.03),
+    r: rand(6, 11),
+    a: 0,
+    spin: 0,
+    speed: rand(0.012, 0.022),
+    img: pick(),
+  }),
   // 수: 물방울·거품이 좌우로 흔들리며 떠오름
   water: () => ({ x: rand(15, W - 15), y: rand(H * 0.2, H + 20), vx: 0, vy: rand(-0.5, -0.25), r: rand(5, 10), a: rand(0, 6), spin: 0, speed: 0, img: pick() }),
 };

@@ -8,13 +8,7 @@
 import { useEffect } from "react";
 import { Alignment, Fit, Layout, useRive } from "@rive-app/react-canvas";
 import type { Zodiac } from "@/lib/characters";
-import {
-  characterRivPath,
-  RIVE_ANIMATION,
-  RIVE_ARTBOARD,
-  RIVE_GREET_MS,
-  type Element,
-} from "@/lib/characterAssets";
+import { characterRivPath, RIVE_ANIMATION, RIVE_ARTBOARD, RIVE_GREET_MS, type Element } from "@/lib/characterAssets";
 
 type CharacterRiveProps = {
   zodiac: Zodiac;
@@ -31,13 +25,7 @@ export default function CharacterRive(props: CharacterRiveProps) {
   return <RivePlayer key={src} src={src} {...props} />;
 }
 
-function RivePlayer({
-  src,
-  greetDelay = 0,
-  replayKey = 0,
-  onGreetEnd,
-  className = "",
-}: CharacterRiveProps & { src: string }) {
+function RivePlayer({ src, greetDelay = 0, replayKey = 0, onGreetEnd, className = "" }: CharacterRiveProps & { src: string }) {
   const { rive, RiveComponent } = useRive({
     src,
     artboard: RIVE_ARTBOARD,
@@ -55,11 +43,14 @@ function RivePlayer({
     }
     const timers: ReturnType<typeof setTimeout>[] = [];
     timers.push(
-      setTimeout(() => {
-        rive.stop(RIVE_ANIMATION);
-        rive.play(RIVE_ANIMATION);
-        if (onGreetEnd) timers.push(setTimeout(onGreetEnd, RIVE_GREET_MS));
-      }, replayKey === 0 ? greetDelay : 0),
+      setTimeout(
+        () => {
+          rive.stop(RIVE_ANIMATION);
+          rive.play(RIVE_ANIMATION);
+          if (onGreetEnd) timers.push(setTimeout(onGreetEnd, RIVE_GREET_MS));
+        },
+        replayKey === 0 ? greetDelay : 0,
+      ),
     );
     return () => timers.forEach(clearTimeout);
     // onGreetEnd는 바뀌어도 다시 재생하지 않음

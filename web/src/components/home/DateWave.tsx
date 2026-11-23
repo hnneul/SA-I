@@ -6,8 +6,27 @@ const POSITIONS = [13, 32, 47.6, 58.4, 69.3, 79, 88.9];
 
 // 부적을 뽑기 전은 민트→노랑, 뽑은 뒤는 보라→주황 (Figma 06-B 뽑기 전 / 뽑은 후)
 const WAVE = {
-  ready: { stops: [["0", "#64d9c4"], ["0.3", "#8ce2b1"], ["0.5", "#b5e8a5"], ["0.7", "#d5de83"], ["1", "#f9d056"]], today: "text-primary", dot: "bg-[#f5c445]" },
-  drawn: { stops: [["0", "#b9a0c0"], ["0.38", "#da997e"], ["0.55", "#ec955a"], ["1", "#f7c34d"]], today: "text-[#ef8a4e]", dot: "bg-[#ef8a4e]" },
+  ready: {
+    stops: [
+      ["0", "#64d9c4"],
+      ["0.3", "#8ce2b1"],
+      ["0.5", "#b5e8a5"],
+      ["0.7", "#d5de83"],
+      ["1", "#f9d056"],
+    ],
+    today: "text-primary",
+    dot: "bg-[#f5c445]",
+  },
+  drawn: {
+    stops: [
+      ["0", "#b9a0c0"],
+      ["0.38", "#da997e"],
+      ["0.55", "#ec955a"],
+      ["1", "#f7c34d"],
+    ],
+    today: "text-[#ef8a4e]",
+    dot: "bg-[#ef8a4e]",
+  },
 } as const;
 
 export default function DateWave({ today = new Date(), drawn = false }: { today?: Date; drawn?: boolean }) {

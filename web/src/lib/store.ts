@@ -29,7 +29,6 @@ export type SajuInfo = {
 };
 
 export type Mood = "차분함" | "기쁨" | "설렘" | "불안" | "지침";
-export type Feedback = "잘 맞았어요" | "조금 달랐어요" | "전혀 달랐어요";
 
 /** 하루 기록 (은하계의 별 하나) */
 export type DayRecord = {
@@ -38,12 +37,11 @@ export type DayRecord = {
   saved: boolean;
   /** 메모를 남기면 별이 밝게 빛남 */
   memo?: { text: string; mood?: Mood; at: string };
-  feedback?: Feedback;
 };
 
 export type ChatMessage = { from: "bot" | "me"; text: string; date: string };
 
-/** 저장한 대화 (기록 모아보기 > 챗 대화) */
+/** 대화 (자동 저장 · 대화 기록에서 보기) */
 export type SavedChat = { id: string; title: string; date: string; messages: ChatMessage[]; folder?: string; updatedAt?: string };
 
 export type AppState = {

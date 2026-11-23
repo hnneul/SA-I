@@ -30,7 +30,20 @@ function tenGod(me: number, other: number): string {
 }
 
 // 각 달(寅월부터)이 시작하는 양력 날짜 [월, 일]
-const TERMS: [number, number][] = [[2, 4], [3, 6], [4, 5], [5, 6], [6, 6], [7, 7], [8, 8], [9, 8], [10, 8], [11, 7], [12, 7], [1, 6]];
+const TERMS: [number, number][] = [
+  [2, 4],
+  [3, 6],
+  [4, 5],
+  [5, 6],
+  [6, 6],
+  [7, 7],
+  [8, 8],
+  [9, 8],
+  [10, 8],
+  [11, 7],
+  [12, 7],
+  [1, 6],
+];
 
 export function computePillars(s: Pick<SajuInfo, "year" | "month" | "day" | "time">) {
   const { year: y, month: m, day: d } = s;
@@ -68,7 +81,11 @@ export function computePillars(s: Pick<SajuInfo, "year" | "month" | "day" | "tim
     stem !== null
       ? { hanja: STEMS[stem], read: STEM_READ[stem], element: STEM_EL[stem], tenGod: isMe ? "나" : tenGod(dStem, stem), isMe }
       : { hanja: BRANCHES[branch!], read: BRANCH_READ[branch!], element: BRANCH_EL[branch!], tenGod: tenGod(dStem, BRANCH_MAIN_STEM[branch!]), isMe: false };
-  const pillar = (key: "hour" | "day" | "month" | "year", st: number, br: number): Pillar => ({ key, top: cell(st, null, key === "day"), bottom: cell(null, br) });
+  const pillar = (key: "hour" | "day" | "month" | "year", st: number, br: number): Pillar => ({
+    key,
+    top: cell(st, null, key === "day"),
+    bottom: cell(null, br),
+  });
 
   return {
     hour: hour ? pillar("hour", hour[0], hour[1]) : null,

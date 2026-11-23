@@ -27,14 +27,7 @@ const sizeClass = {
   sm: "h-9 rounded-lg text-sm",
 };
 
-export default function Button({
-  variant = "primary",
-  size = "lg",
-  full = true,
-  className = "",
-  type = "button",
-  ...rest
-}: ButtonProps) {
+export default function Button({ variant = "primary", size = "lg", full = true, className = "", type = "button", ...rest }: ButtonProps) {
   return (
     <button
       type={type}

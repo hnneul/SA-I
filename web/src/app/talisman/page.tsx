@@ -62,7 +62,10 @@ function Talisman() {
           <h1 className="mt-8 text-[20px] font-bold">부적을 불러오지 못했어요</h1>
           <p className="mt-2 text-[13px] text-ink-sub">인터넷 연결을 확인하고 다시 불러와 주세요.</p>
           <div className="relative mt-[62px] flex h-[376px] w-[376px] items-center justify-center">
-            <span className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }} />
+            <span
+              className="absolute inset-0 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }}
+            />
             <Image src="/images/talisman/capsule.webp" alt="" width={240} height={240} className="relative w-[240px] mix-blend-multiply" />
           </div>
           <div className="mt-auto w-full pt-8">
@@ -81,7 +84,10 @@ function Talisman() {
         <div className="flex flex-1 flex-col items-center px-5 pb-[43px]">
           <p className="mt-5 text-[13px] text-ink-sub">{longDate(key)}</p>
           <div className="relative mt-8 origin-bottom animate-[unfold_.5s_ease-out]">
-            <div className="absolute -inset-14 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,230,170,0.3) 42%, rgba(255,255,255,0) 70%)" }} />
+            <div
+              className="absolute -inset-14 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,230,170,0.3) 42%, rgba(255,255,255,0) 70%)" }}
+            />
             <Image src={talismanSquare(t.id)} alt={`${t.name} 부적`} width={480} height={488} priority className="relative w-[268px]" />
           </div>
           <h1 className="relative mt-12 text-[20px] font-bold" aria-live="polite">
@@ -147,7 +153,10 @@ function Talisman() {
             disabled={step === "opening"}
             className="relative mt-[62px] flex h-[376px] w-[376px] items-center justify-center"
           >
-            <span className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }} />
+            <span
+              className="absolute inset-0 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }}
+            />
             <Image
               src={step === "opening" ? "/images/talisman/capsule-open.webp" : "/images/talisman/capsule.webp"}
               alt=""
@@ -195,7 +204,10 @@ function Talisman() {
           }}
           onPointerCancel={() => (drag.current = null)}
         >
-          <span className="absolute inset-x-4 top-10 bottom-0 rounded-full" style={{ background: "radial-gradient(circle, rgba(185,239,227,0.8) 0%, rgba(255,255,255,0) 65%)" }} />
+          <span
+            className="absolute inset-x-4 top-10 bottom-0 rounded-full"
+            style={{ background: "radial-gradient(circle, rgba(185,239,227,0.8) 0%, rgba(255,255,255,0) 65%)" }}
+          />
           <Image
             src="/images/talisman/machine.webp"
             alt="부적 뽑기 기계"
@@ -206,7 +218,13 @@ function Talisman() {
             className={`relative w-[320px] mix-blend-multiply ${drawing ? "animate-[shake_.6s_ease-in-out_2]" : "animate-[breathe_2s_ease-in-out_infinite]"}`}
           />
           {drawing && (
-            <Image src="/images/talisman/capsule.webp" alt="" width={40} height={40} className="relative -mt-4 w-16 mix-blend-multiply animate-[drop-bounce_.6s_ease-out_.5s_both]" />
+            <Image
+              src="/images/talisman/capsule.webp"
+              alt=""
+              width={40}
+              height={40}
+              className="relative -mt-4 w-16 mix-blend-multiply animate-[drop-bounce_.6s_ease-out_.5s_both]"
+            />
           )}
         </div>
         {!drawing && (

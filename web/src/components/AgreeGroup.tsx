@@ -50,9 +50,7 @@ export default function AgreeGroup({ value, onChange }: AgreeGroupProps) {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[11px] leading-5 text-ink-muted">
-        만 14세 미만은 가입할 수 없어요. 개인정보 처리방침은 마이 › 약관 및 정책에서 볼 수 있어요.
-      </p>
+      <p className="mt-3 text-[11px] leading-5 text-ink-muted">만 14세 미만은 가입할 수 없어요. 개인정보 처리방침은 마이 › 약관 및 정책에서 볼 수 있어요.</p>
 
       <BottomSheet open={!!doc} onClose={() => setDoc(null)}>
         {doc && (

@@ -52,8 +52,20 @@ export default function SummonPage() {
           <p className="mt-2 text-[13px] text-ink-sub">사주 에너지를 모아 새로운 친구를 깨우는 중이에요.</p>
         </div>
         <div className="absolute top-[38%] left-1/2 h-[320px] w-[320px] -translate-x-1/2 rounded-full animate-[breathe_2s_ease-in-out_infinite]" style={glow} />
-        <Image src="/images/effects/star6.webp" alt="" width={98} height={87} className="absolute top-[41%] left-[48%] w-[98px] animate-[float_2s_ease-in-out_infinite]" />
-        <Image src="/images/effects/burst.webp" alt="" width={134} height={119} className="absolute top-[54%] left-[26%] w-[134px] animate-[spin-slow_6s_linear_infinite]" />
+        <Image
+          src="/images/effects/star6.webp"
+          alt=""
+          width={98}
+          height={87}
+          className="absolute top-[41%] left-[48%] w-[98px] animate-[float_2s_ease-in-out_infinite]"
+        />
+        <Image
+          src="/images/effects/burst.webp"
+          alt=""
+          width={134}
+          height={119}
+          className="absolute top-[54%] left-[26%] w-[134px] animate-[spin-slow_6s_linear_infinite]"
+        />
       </main>
     );
   }
@@ -65,7 +77,13 @@ export default function SummonPage() {
         <p className="mt-1 text-center text-[13px] text-ink-sub">나의 사주 에너지가 담긴 캐릭터가 깨어났어요.</p>
         <div className="relative flex flex-1 items-center justify-center">
           <div className="absolute h-[360px] w-[360px] rounded-full" style={glow} />
-          <Image src="/images/effects/star6.webp" alt="" width={64} height={57} className="absolute top-[12%] right-[18%] w-16 animate-[float_2.6s_ease-in-out_infinite]" />
+          <Image
+            src="/images/effects/star6.webp"
+            alt=""
+            width={64}
+            height={57}
+            className="absolute top-[12%] right-[18%] w-16 animate-[float_2.6s_ease-in-out_infinite]"
+          />
           <Image src="/images/effects/star4.webp" alt="" width={40} height={36} className="absolute top-[22%] right-[12%] w-8" />
           <Image src="/images/effects/burst.webp" alt="" width={92} height={81} className="absolute bottom-[14%] left-[6%] w-[92px]" />
           <div className="relative animate-[pop-in_.6s_ease-out]">
@@ -84,7 +102,10 @@ export default function SummonPage() {
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-white">
       {/* 아래쪽 민트빛 */}
-      <div className="pointer-events-none absolute -bottom-40 left-1/2 h-[520px] w-[620px] -translate-x-1/2 rounded-full" style={{ background: "radial-gradient(ellipse, rgba(200,245,215,0.9) 0%, rgba(225,250,235,0.5) 45%, rgba(255,255,255,0) 72%)" }} />
+      <div
+        className="pointer-events-none absolute -bottom-40 left-1/2 h-[520px] w-[620px] -translate-x-1/2 rounded-full"
+        style={{ background: "radial-gradient(ellipse, rgba(200,245,215,0.9) 0%, rgba(225,250,235,0.5) 45%, rgba(255,255,255,0) 72%)" }}
+      />
       <h1 className="relative mt-[236px] text-center text-[20px] leading-[1.5] font-bold text-ink">
         나와 함께 쑥쑥 자라날 캐릭터 !
         <br />
@@ -105,9 +126,7 @@ export default function SummonPage() {
         </p>
       </div>
       <div className="relative mt-auto px-6 pb-[43px]">
-        <Button onClick={onMeet}>
-          캐릭터 만나러 가기
-        </Button>
+        <Button onClick={onMeet}>캐릭터 만나러 가기</Button>
       </div>
     </main>
   );

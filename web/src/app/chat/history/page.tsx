@@ -58,9 +58,14 @@ function History() {
         </p>
       </Link>
       {withFolder && (
-      <button type="button" aria-label={`${c.title} 더보기`} onClick={() => setMenu(c)} className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-[18px] leading-none text-ink-sub">
-        ···
-      </button>
+        <button
+          type="button"
+          aria-label={`${c.title} 더보기`}
+          onClick={() => setMenu(c)}
+          className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-[18px] leading-none text-ink-sub"
+        >
+          ···
+        </button>
       )}
     </li>
   );
@@ -71,7 +76,14 @@ function History() {
       <div className="px-5">
         <div className="flex h-12 items-center gap-2 rounded-[14px] border-[1.5px] border-primary px-4">
           <SearchIcon className="h-5 w-5 shrink-0 text-ink" />
-          <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="제목이나 내용 검색" aria-label="대화 검색" className="min-w-0 flex-1 text-[15px] outline-none placeholder:text-ink-muted" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="제목이나 내용 검색"
+            aria-label="대화 검색"
+            className="min-w-0 flex-1 text-[15px] outline-none placeholder:text-ink-muted"
+          />
           {query && (
             <button type="button" aria-label="지우기" onClick={() => setQuery("")}>
               <CloseIcon className="h-5 w-5" />
@@ -81,7 +93,11 @@ function History() {
         {q && (
           <>
             <p className="mt-5 text-[12px] text-ink-sub">검색 결과 {found.length}개</p>
-            {found.length ? <ul className="mt-1">{found.map((c) => row(c))}</ul> : <p className="mt-6 text-center text-[14px] text-ink-sub">찾는 대화가 없어요</p>}
+            {found.length ? (
+              <ul className="mt-1">{found.map((c) => row(c))}</ul>
+            ) : (
+              <p className="mt-6 text-center text-[14px] text-ink-sub">찾는 대화가 없어요</p>
+            )}
           </>
         )}
       </div>
@@ -91,20 +107,33 @@ function History() {
     body = (
       <div className="px-5">
         <p className="mt-1 text-[12px] text-ink-sub">대화 {inside.length}개</p>
-        {inside.length ? <ul className="mt-1">{inside.map((c) => row(c, false))}</ul> : <p className="mt-10 text-center text-[14px] text-ink-sub">폴더가 비어있어요.</p>}
+        {inside.length ? (
+          <ul className="mt-1">{inside.map((c) => row(c, false))}</ul>
+        ) : (
+          <p className="mt-10 text-center text-[14px] text-ink-sub">폴더가 비어있어요.</p>
+        )}
       </div>
     );
   } else {
     body = (
       <div className="px-5">
-        <button type="button" onClick={() => setSearching(true)} className="flex h-12 w-full items-center gap-2 rounded-[14px] border border-line px-4 text-left">
+        <button
+          type="button"
+          onClick={() => setSearching(true)}
+          className="flex h-12 w-full items-center gap-2 rounded-[14px] border border-line px-4 text-left"
+        >
           <SearchIcon className="h-5 w-5 text-ink-sub" />
           <span className="text-[15px] text-ink-muted">제목이나 내용 검색</span>
         </button>
         <section className="mt-6 border-b border-line pb-3">
           <div className="flex items-center">
             <h2 className="flex-1 text-[12px] text-ink-sub">폴더</h2>
-            <button type="button" aria-label="폴더 만들기" onClick={() => setNewFolder("")} className="-mr-2 flex h-9 w-9 items-center justify-center text-[24px] leading-none font-light">
+            <button
+              type="button"
+              aria-label="폴더 만들기"
+              onClick={() => setNewFolder("")}
+              className="-mr-2 flex h-9 w-9 items-center justify-center text-[24px] leading-none font-light"
+            >
               +
             </button>
           </div>
@@ -123,7 +152,11 @@ function History() {
         </section>
         <section className="mt-4">
           <h2 className="text-[12px] text-ink-sub">최근</h2>
-          {chats.length ? <ul className="mt-1">{chats.map((c) => row(c))}</ul> : <p className="mt-10 text-center text-[14px] text-ink-sub">아직 대화가 없어요</p>}
+          {chats.length ? (
+            <ul className="mt-1">{chats.map((c) => row(c))}</ul>
+          ) : (
+            <p className="mt-10 text-center text-[14px] text-ink-sub">아직 대화가 없어요</p>
+          )}
         </section>
       </div>
     );
@@ -297,7 +330,16 @@ function FolderIcon() {
 
 function TrashIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5 shrink-0"
+      aria-hidden="true"
+    >
       <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" />
     </svg>
   );

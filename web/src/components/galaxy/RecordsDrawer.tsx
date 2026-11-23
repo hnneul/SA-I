@@ -119,7 +119,9 @@ export default function RecordsDrawer({ open, onClose, days, onNavigate }: Props
                         <p className="text-[14px] font-bold">{parseKey(k).getDate()}일</p>
                         <p className="truncate text-[12px] text-white/75">{r.memo?.text ?? `${TALISMANS[r.talisman].name} 부적`}</p>
                       </div>
-                      {r.memo && <Image src={talismanSquare(r.talisman)} alt="" width={72} height={72} className="h-9 w-9 shrink-0 rounded-[4px] object-cover" />}
+                      {r.memo && (
+                        <Image src={talismanSquare(r.talisman)} alt="" width={72} height={72} className="h-9 w-9 shrink-0 rounded-[4px] object-cover" />
+                      )}
                     </div>
                   );
                 })}

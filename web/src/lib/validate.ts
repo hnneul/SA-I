@@ -25,8 +25,6 @@ export function passwordRules(pw: string, old?: string) {
   };
 }
 
-export const onlyDigits = (v: string, max: number) => v.replace(/\D/g, "").slice(0, max);
-
 /** 캐릭터 닉네임: 2~8자 한글 또는 숫자 */
 export const isCharacterName = (v: string) => /^[가-힣0-9]{2,8}$/.test(v);
 

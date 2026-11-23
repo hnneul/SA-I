@@ -17,7 +17,6 @@ import { callName } from "@/lib/format";
 import { todayStar } from "@/lib/records";
 import { setState, todayKey, useAppState } from "@/lib/store";
 
-
 // F-10 오늘 홈 (06)
 export default function HomePage() {
   const s = useAppState();
@@ -79,7 +78,7 @@ export default function HomePage() {
         </div>
 
         <div className="mt-12">
-          <TalismanCard state={!saju ? "none" : drawn ? "drawn" : "ready"} characterName={charName} talisman={s.days[key]?.talisman} />
+          <TalismanCard state={!saju ? "none" : drawn ? "drawn" : "ready"} talisman={s.days[key]?.talisman} />
         </div>
 
         <h2 className="mt-11 mb-4 px-1 text-[18px] font-bold">무엇을 해볼까요?</h2>
@@ -114,4 +113,3 @@ export default function HomePage() {
     </main>
   );
 }
-

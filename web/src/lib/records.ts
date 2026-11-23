@@ -1,7 +1,7 @@
 // 은하계·기록 모아보기에서 쓰는 기록 읽기/쓰기 (지금은 내 기록 + 예시 기록을 합쳐 보여줌)
 
 import { talismanForDate } from "@/mocks/talisman";
-import { getState, setState, todayKey, type AppState, type DayRecord, type Feedback, type Mood, type SavedChat } from "./store";
+import { getState, setState, todayKey, type AppState, type DayRecord, type Mood, type SavedChat } from "./store";
 
 /** 모든 날의 기록 (예시 기록 위에 내 기록을 덮어씀) */
 export function allDays(s: AppState = getState()): Record<string, DayRecord> {
@@ -68,10 +68,6 @@ export function saveMemo(key: string, text: string, mood?: Mood) {
   patchDay(key, { saved: true, memo: { text, mood, at: new Date().toISOString() } });
 }
 
-export function saveFeedback(key: string, feedback: Feedback) {
-  patchDay(key, { feedback });
-}
-
 export function upsertChat(chat: SavedChat) {
   setState((p) => ({ chats: [chat, ...p.chats.filter((c) => c.id !== chat.id)] }));
 }
@@ -92,11 +88,3 @@ export const shortDate = (key: string) => {
 };
 /** "11월 4일 수요일" */
 export const longDate = (key: string) => `${shortDate(key)} ${WEEKDAYS[parseKey(key).getDay()]}`;
-/** "2026년 11월 4일 수요일" */
-export const fullDate = (key: string) => `${parseKey(key).getFullYear()}년 ${longDate(key)}`;
-/** "오후 9:41" */
-export const timeLabel = (iso: string) => {
-  const d = new Date(iso);
-  const h = d.getHours();
-  return `${h < 12 ? "오전" : "오후"} ${h % 12 === 0 ? 12 : h % 12}:${String(d.getMinutes()).padStart(2, "0")}`;
-};

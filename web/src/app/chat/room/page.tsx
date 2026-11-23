@@ -47,7 +47,14 @@ function ChatRoom() {
     const first = list.find((m) => m.from === "me");
     if (!first) return;
     const cur = findChat(chatId);
-    upsertChat({ id: chatId, title: cur?.title ?? prev?.title ?? first.text, folder: cur?.folder ?? prev?.folder, date: cur?.date ?? prev?.date ?? first.date, messages: list, updatedAt: new Date().toISOString() });
+    upsertChat({
+      id: chatId,
+      title: cur?.title ?? prev?.title ?? first.text,
+      folder: cur?.folder ?? prev?.folder,
+      date: cur?.date ?? prev?.date ?? first.date,
+      messages: list,
+      updatedAt: new Date().toISOString(),
+    });
   };
 
   const send = async (text: string) => {
@@ -138,7 +145,12 @@ function ChatRoom() {
           <p className="mb-2 text-[13px] text-ink-sub">추천 질문</p>
           <div className="space-y-2">
             {RECOMMENDED.map((r) => (
-              <button key={r} type="button" onClick={() => send(r)} className="block w-full rounded-xl bg-black/[0.04] px-4 py-3 text-left text-[14px] font-medium active:bg-black/[0.08]">
+              <button
+                key={r}
+                type="button"
+                onClick={() => send(r)}
+                className="block w-full rounded-xl bg-black/[0.04] px-4 py-3 text-left text-[14px] font-medium active:bg-black/[0.08]"
+              >
                 {r}
               </button>
             ))}

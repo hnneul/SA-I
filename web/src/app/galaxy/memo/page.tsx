@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import { dayRecord, saveMemo } from "@/lib/records";
@@ -12,12 +12,9 @@ import { TALISMANS } from "@/mocks/talisman";
 const MOODS: Mood[] = ["차분함", "기쁨", "설렘", "불안", "지침"];
 
 // 06-C 오늘의 조각 (Figma v4): 기분 + 오늘 기록 → "은하계에 저장했어요"
-// ?date= 지난 날 조각 고치기 (그날의 기록에서 들어옴)
-function Piece() {
+export default function PiecePage() {
   const router = useRouter();
-  const params = useSearchParams();
-  const date = params.get("date") ?? todayKey();
-  const isToday = date === todayKey();
+  const date = todayKey();
   const r = dayRecord(date);
   const [mood, setMood] = useState<Mood | undefined>(r?.memo?.mood);
   const [text, setText] = useState(r?.memo?.text ?? "");
@@ -31,8 +28,7 @@ function Piece() {
   const save = () => {
     if (!text.trim()) return;
     saveMemo(date, text.trim(), mood);
-    if (isToday) setDone(true);
-    else router.replace("/galaxy");
+    setDone(true);
   };
 
   if (done) {
@@ -46,7 +42,10 @@ function Piece() {
         </div>
         <div className="flex flex-1 flex-col items-center px-5 pb-[43px]">
           <div className="relative mt-[20dvh] flex items-center justify-center">
-            <span className="absolute h-[200px] w-[200px] rounded-full" style={{ background: "radial-gradient(circle, rgba(170,240,225,0.55) 0%, rgba(170,240,225,0) 70%)" }} />
+            <span
+              className="absolute h-[200px] w-[200px] rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(170,240,225,0.55) 0%, rgba(170,240,225,0) 70%)" }}
+            />
             <Image src="/images/mascot/ring.webp" alt="" width={493} height={394} className="relative w-[136px] animate-[pop-in_.5s_ease-out]" />
           </div>
           <h1 className="mt-4 text-center text-[24px] leading-[1.4] font-bold" aria-live="polite">
@@ -105,13 +104,5 @@ function Piece() {
         </div>
       </div>
     </main>
-  );
-}
-
-export default function PiecePage() {
-  return (
-    <Suspense>
-      <Piece />
-    </Suspense>
   );
 }

@@ -7,14 +7,13 @@ import { TALISMANS, type TalismanId } from "@/mocks/talisman";
 type TalismanCardProps = {
   /** none: 사주 입력 전 · ready: 뽑기 전 · drawn: 뽑은 뒤 */
   state: "none" | "ready" | "drawn";
-  characterName: string;
   talisman?: TalismanId;
 };
 
 const box = "flex min-h-[100px] items-center rounded-2xl border border-line/80 bg-white px-5 py-4 active:bg-gray-100";
 
 // 홈의 오늘의 부적 카드
-export default function TalismanCard({ state, characterName, talisman }: TalismanCardProps) {
+export default function TalismanCard({ state, talisman }: TalismanCardProps) {
   if (state === "drawn" && talisman) {
     const t = TALISMANS[talisman];
     return (

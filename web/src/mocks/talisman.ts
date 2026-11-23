@@ -2,13 +2,27 @@ import { callName, withSubject } from "@/lib/format";
 import { getState } from "@/lib/store";
 // 오늘의 부적 16종 + 오늘 뽑힌 부적·운세 예시 (백엔드 연동 시 API 응답으로 교체)
 // 그림: public/images/talisman/v4/<id>-{card|square|big}.webp (Figma 부적확정 원본)
-// 계산은 서버가 먼저 정하고, 뽑기 화면은 연출만 맡음 (와이어프레임 v.3 계산 순서)
+// 계산은 서버가 먼저 정하고, 뽑기 화면은 연출만 맡음 (계산 순서)
 //   ① 오늘 날짜(한국 시간) ② 오늘의 일진 ③ 내 일간 × 오늘 천간 = 십성 ④ 십성 → 기본 부적
 //   ⑤ 십성과 최근 주제가 맞으면 상황 부적으로 바꿈 (합격 기원·새 출발·화해·위로)
 
 export type TalismanId =
-  | "luck" | "calm" | "growth" | "happy" | "wish" | "dream" | "health" | "confidence"
-  | "relation" | "money" | "focus" | "jackpot" | "pass" | "fresh" | "comfort" | "reconcile";
+  | "luck"
+  | "calm"
+  | "growth"
+  | "happy"
+  | "wish"
+  | "dream"
+  | "health"
+  | "confidence"
+  | "relation"
+  | "money"
+  | "focus"
+  | "jackpot"
+  | "pass"
+  | "fresh"
+  | "comfort"
+  | "reconcile";
 
 export type Talisman = {
   id: TalismanId;
@@ -36,7 +50,13 @@ export const TALISMANS: Record<TalismanId, Talisman> = {
   pass: { id: "pass", name: "합격 기원", headline: "준비한 만큼 꺼내 보는 하루예요", tip: "오늘 확인할 내용 하나만 다시 훑어 보세요.", situational: true },
   fresh: { id: "fresh", name: "새 출발", headline: "새로운 길을 살펴보기 좋은 날이에요", tip: "궁금했던 선택지 하나만 알아보세요.", situational: true },
   comfort: { id: "comfort", name: "위로", headline: "오늘은 나를 다독여도 괜찮아요", tip: "오늘 버틴 일 하나를 떠올려 보세요.", situational: true },
-  reconcile: { id: "reconcile", name: "화해", headline: "엉킨 마음을 풀어 보기 좋은 날이에요", tip: "하고 싶은 말을 한 문장으로 적어 보세요.", situational: true },
+  reconcile: {
+    id: "reconcile",
+    name: "화해",
+    headline: "엉킨 마음을 풀어 보기 좋은 날이에요",
+    tip: "하고 싶은 말을 한 문장으로 적어 보세요.",
+    situational: true,
+  },
 };
 
 /** 세로 카드 그림 (건강 부적은 카드 그림이 없어서 정사각 그림) */
@@ -52,8 +72,6 @@ export function talismanForDate(key: string): TalismanId {
   return BASIC[n % BASIC.length];
 }
 
-export type Status = "좋아요" | "보통이에요" | "쉬어 가요";
-
 /** 오늘의 부적 결과 (서버 응답 예시) */
 export type TodayFortune = {
   talisman: TalismanId;
@@ -63,10 +81,6 @@ export type TodayFortune = {
   reason: string;
   /** 맞춤(최근 상황 반영)이 들어갔는지 */
   personalized: boolean;
-  characterSays: string;
-  areas: { name: string; status: Status }[];
-  step: string;
-  rest: string;
 };
 
 /** 임시: 오늘의 부적 뽑기 (실제로는 GET /api/talisman/today). 인터넷이 끊기면 실패 */
@@ -79,7 +93,7 @@ export function drawToday(key: string, personalize: boolean): Promise<TodayFortu
   });
 }
 
-/** 날짜의 부적·운세 (지난 날 기록 보기에도 씀) */
+/** 날짜의 부적 (이미 뽑은 날은 저장된 부적) */
 export function fortuneFor(key: string, personalize = false): TodayFortune {
   const st = getState();
   // 이미 뽑아 둔 날은 저장된 부적을 그대로 (홈·기록과 같은 부적이 보이게)
@@ -93,14 +107,5 @@ export function fortuneFor(key: string, personalize = false): TodayFortune {
       ? `오늘의 기운과 최근 남긴 이야기를 함께 봤어요.\n마음에 남아 있는 일을 생각해서, ${who} ${TALISMANS[id].name} 부적을 골랐어요.`
       : `오늘은 물 기운이 강해서, 내 불 기운을 잠시 식히고 속도를 조절하기 좋은 흐름으로 봤어요.\n그래서 ${who} ${TALISMANS[id].name} 부적을 골랐어요.`,
     personalized: personalize,
-    characterSays: "천천히 가도 괜찮아. 숨부터 고르자 !!!",
-    areas: [
-      { name: "연애 · 관계", status: "보통이에요" },
-      { name: "일 · 공부", status: "쉬어 가요" },
-      { name: "돈", status: "보통이에요" },
-      { name: "컨디션", status: "쉬어 가요" },
-    ],
-    step: "10분 산책하기",
-    rest: "한 번에 다 끝내기",
   };
 }

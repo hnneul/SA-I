@@ -62,7 +62,11 @@ const ELEMENT_DESC: Record<ElementKey, string> = {
 };
 
 // 8칸 세어 보기 카드 문구 (Figma 시안3에 있는 것만). 없는 건 기존 오행 설명을 씀
-const COUNT_HAS: Partial<Record<ElementKey, string>> = { fire: "솔직하고 말과 행동이 빨라요.", wood: "새로운 일에 먼저 손이 가요.", metal: "필요할 때 기준을 세워요." };
+const COUNT_HAS: Partial<Record<ElementKey, string>> = {
+  fire: "솔직하고 말과 행동이 빨라요.",
+  wood: "새로운 일에 먼저 손이 가요.",
+  metal: "필요할 때 기준을 세워요.",
+};
 const COUNT_NONE: Partial<Record<ElementKey, string>> = { earth: "꾸준히 이어 가는 연습이 도움이 돼요.", water: "일부러 쉬는 시간을 만들어 보세요." };
 
 type Selected = { col: (typeof COLUMNS)[number]; pos: "top" | "bottom"; cell: Cell };
@@ -99,7 +103,10 @@ export default function SajuTablePage() {
         <Header />
         <div className="flex flex-1 flex-col items-center px-5">
           <div className="relative mt-[20dvh] flex flex-col items-center">
-            <div className="absolute -top-28 left-1/2 h-[320px] w-[320px] -translate-x-1/2 rounded-full" style={{ background: "radial-gradient(circle, rgba(120,235,180,0.5) 0%, rgba(185,239,227,0.3) 40%, rgba(255,255,255,0) 70%)" }} />
+            <div
+              className="absolute -top-28 left-1/2 h-[320px] w-[320px] -translate-x-1/2 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(120,235,180,0.5) 0%, rgba(185,239,227,0.3) 40%, rgba(255,255,255,0) 70%)" }}
+            />
             <Image src="/images/mascot/orb-star.webp" alt="" width={100} height={100} className="relative w-[92px] animate-[float_2s_ease-in-out_infinite]" />
             <Image src="/images/icons/hands.webp" alt="" width={80} height={36} className="relative -mt-1 w-[80px]" />
           </div>
@@ -126,7 +133,12 @@ export default function SajuTablePage() {
             {(["top", "bottom"] as const).map((pos) =>
               COLUMNS.map((c) => {
                 const cell = pillars[c.key]?.[pos];
-                if (!cell) return <div key={c.key + pos} className="flex h-[104px] items-center justify-center rounded-[12px] bg-black/[0.04] text-[12px] text-ink-muted">모름</div>;
+                if (!cell)
+                  return (
+                    <div key={c.key + pos} className="flex h-[104px] items-center justify-center rounded-[12px] bg-black/[0.04] text-[12px] text-ink-muted">
+                      모름
+                    </div>
+                  );
                 return (
                   <div key={c.key + pos} className={`flex h-[104px] flex-col items-center justify-center rounded-[12px] ${CELL_BG[cell.element]}`}>
                     <span className="text-[30px] leading-none font-bold" style={{ color: ELEMENTS[cell.element].color }}>
@@ -184,7 +196,12 @@ export default function SajuTablePage() {
               {(["top", "bottom"] as const).map((pos) =>
                 COLUMNS.map((c) => {
                   const cell = pillars[c.key]?.[pos];
-                  if (!cell) return <div key={c.key + pos} className="flex h-[96px] items-center justify-center rounded-[12px] bg-black/[0.04] text-[12px] text-ink-muted">모름</div>;
+                  if (!cell)
+                    return (
+                      <div key={c.key + pos} className="flex h-[96px] items-center justify-center rounded-[12px] bg-black/[0.04] text-[12px] text-ink-muted">
+                        모름
+                      </div>
+                    );
                   return (
                     <button
                       key={c.key + pos}
@@ -193,7 +210,11 @@ export default function SajuTablePage() {
                       aria-label={`${c.label} ${pos === "top" ? "윗칸" : "아랫칸"} ${ELEMENTS[cell.element].name} ${cell.read}${cell.isMe ? " (나)" : ""}`}
                       className={`relative flex h-[96px] flex-col items-center justify-center rounded-[12px] ${CELL_BG[cell.element]} ${cell.isMe ? "border-2 border-primary-dark" : ""}`}
                     >
-                      {cell.isMe && <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2 text-[10px] leading-4 font-bold text-white">나</span>}
+                      {cell.isMe && (
+                        <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2 text-[10px] leading-4 font-bold text-white">
+                          나
+                        </span>
+                      )}
                       <Image src={ELEMENTS[cell.element].image} alt="" width={64} height={64} className="h-9 w-9 object-contain" />
                       <span className="mt-1 text-[14px] font-bold" style={{ color: ELEMENTS[cell.element].color }}>
                         {ELEMENTS[cell.element].name}
@@ -212,7 +233,11 @@ export default function SajuTablePage() {
                 <br />
                 {ME_TEXT[meEl].short}
               </p>
-              {empties.length > 0 && <p className="mt-3 text-[15px] leading-[1.55] font-bold">{josa(empties.join("과 "), "은", "는")} 없어서 {ELEMENT_DESC[sorted[sorted.length - 1].key]}</p>}
+              {empties.length > 0 && (
+                <p className="mt-3 text-[15px] leading-[1.55] font-bold">
+                  {josa(empties.join("과 "), "은", "는")} 없어서 {ELEMENT_DESC[sorted[sorted.length - 1].key]}
+                </p>
+              )}
             </section>
             <p className="mt-6 text-center text-[12px] text-ink-muted">칸을 누르면 뜻을 알려 줘요</p>
             <button type="button" onClick={() => setTraditional(true)} className="mx-auto mt-3 text-[14px] font-bold text-primary-dark">
@@ -225,7 +250,9 @@ export default function SajuTablePage() {
           <>
             <h1 className="mt-4 text-center text-[24px] font-bold">{total}칸을 세어 보면</h1>
             <p className="mt-2 text-center text-[13px] text-ink-sub">
-              {empties.length ? `${josa(most, "이", "가")} 가장 많고, ${josa(empties.join("과 "), "은", "는")} 없어요. 없다고 나쁜 건 아니에요.` : `${josa(most, "이", "가")} 가장 많아요. 다섯 기운이 모두 있어요.`}
+              {empties.length
+                ? `${josa(most, "이", "가")} 가장 많고, ${josa(empties.join("과 "), "은", "는")} 없어요. 없다고 나쁜 건 아니에요.`
+                : `${josa(most, "이", "가")} 가장 많아요. 다섯 기운이 모두 있어요.`}
             </p>
             <ul className="mt-5 space-y-3">
               {sorted.map(({ key, n }) => (
@@ -239,7 +266,9 @@ export default function SajuTablePage() {
                   </div>
                   <div className="flex gap-1 pt-0.5">
                     {n ? (
-                      Array.from({ length: n }, (_, i) => <Image key={i} src={ELEMENTS[key].image} alt="" width={48} height={48} className="h-7 w-7 object-contain" />)
+                      Array.from({ length: n }, (_, i) => (
+                        <Image key={i} src={ELEMENTS[key].image} alt="" width={48} height={48} className="h-7 w-7 object-contain" />
+                      ))
                     ) : (
                       <span className="h-7 w-7 rounded-full border border-dashed border-line" aria-hidden="true" />
                     )}
@@ -260,7 +289,13 @@ export default function SajuTablePage() {
                 const n = counts.find((c) => c.key === key)!.n;
                 return (
                   <li key={r} className="flex items-center gap-4 rounded-[16px] border border-line px-4 py-4">
-                    <Image src={ELEMENTS[key].image} alt="" width={64} height={64} className={`h-12 w-12 shrink-0 object-contain ${n ? "" : "opacity-40 grayscale"}`} />
+                    <Image
+                      src={ELEMENTS[key].image}
+                      alt=""
+                      width={64}
+                      height={64}
+                      className={`h-12 w-12 shrink-0 object-contain ${n ? "" : "opacity-40 grayscale"}`}
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-bold">
                         {ELEMENTS[key].name} · {RELATION[r].label}
@@ -292,7 +327,9 @@ export default function SajuTablePage() {
                 <Image src={ELEMENTS[sel.cell.element].image} alt="" width={64} height={64} className="h-10 w-10 object-contain" />
               </div>
               <div>
-                <h2 className="text-[18px] font-bold">{sel.cell.isMe ? "이 칸이 바로 ‘나’예요" : `${sel.col.label}의 ${sel.pos === "top" ? "윗칸" : "아랫칸"}`}</h2>
+                <h2 className="text-[18px] font-bold">
+                  {sel.cell.isMe ? "이 칸이 바로 ‘나’예요" : `${sel.col.label}의 ${sel.pos === "top" ? "윗칸" : "아랫칸"}`}
+                </h2>
                 <p className="mt-0.5 text-[12px] text-ink-muted">
                   {sel.col.label} · {sel.pos === "top" ? "윗칸" : "아랫칸"} | {sel.cell.read}({sel.cell.hanja})
                 </p>
@@ -309,7 +346,8 @@ export default function SajuTablePage() {
                     나를 읽는 기준으로 삼아요.
                   </p>
                   <p>
-                    {josa(sel.cell.read, "은", "는")} <span className="font-bold text-primary-dark">{ME_TEXT[sel.cell.element].image}</span>{has(ME_TEXT[sel.cell.element].image) ? "이에요" : "예요"}.
+                    {josa(sel.cell.read, "은", "는")} <span className="font-bold text-primary-dark">{ME_TEXT[sel.cell.element].image}</span>
+                    {has(ME_TEXT[sel.cell.element].image) ? "이에요" : "예요"}.
                     <br />
                     {ME_TEXT[sel.cell.element].short}
                   </p>
@@ -320,13 +358,16 @@ export default function SajuTablePage() {
               ) : (
                 <>
                   <p>
-                    {josa(sel.col.label, "은", "는")} ‘{sel.col.sub}’{has(sel.col.sub) ? "을" : "를"} 보여 줘요. {sel.pos === "top" ? "윗칸은 겉으로 드러나는 모습" : "아랫칸은 나를 받쳐 주는 힘"}이에요.
+                    {josa(sel.col.label, "은", "는")} ‘{sel.col.sub}’{has(sel.col.sub) ? "을" : "를"} 보여 줘요.{" "}
+                    {sel.pos === "top" ? "윗칸은 겉으로 드러나는 모습" : "아랫칸은 나를 받쳐 주는 힘"}이에요.
                   </p>
                   <p>
-                    이 칸은 <span className="font-bold text-primary-dark">{ELEMENTS[sel.cell.element].name}</span> 기운이에요. {ELEMENTS[sel.cell.element].meaning}
+                    이 칸은 <span className="font-bold text-primary-dark">{ELEMENTS[sel.cell.element].name}</span> 기운이에요.{" "}
+                    {ELEMENTS[sel.cell.element].meaning}
                   </p>
                   <p>
-                    ‘나’와는 <span className="font-bold text-primary-dark">{sel.cell.tenGod}</span> 사이로, {TEN_GODS.find((t) => t.name.includes(sel.cell.tenGod))?.text}이에요.
+                    ‘나’와는 <span className="font-bold text-primary-dark">{sel.cell.tenGod}</span> 사이로,{" "}
+                    {TEN_GODS.find((t) => t.name.includes(sel.cell.tenGod))?.text}이에요.
                   </p>
                 </>
               )}

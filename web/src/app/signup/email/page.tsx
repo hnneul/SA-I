@@ -26,8 +26,7 @@ export default function EmailSignupPage() {
   const pwError = password && !isPassword(password) ? "영문과 숫자를 섞어 8자 이상 입력해 주세요" : undefined;
   const confirmError = confirm && confirm !== password ? "비밀번호가 일치하지 않습니다" : undefined;
 
-  const valid =
-    isRealName(name) && isEmail(email) && isPassword(password) && confirm === password && agreedRequired(agree);
+  const valid = isRealName(name) && isEmail(email) && isPassword(password) && confirm === password && agreedRequired(agree);
 
   const onSubmit = async () => {
     if (!valid) return;

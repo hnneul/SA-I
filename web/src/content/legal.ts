@@ -3,10 +3,7 @@
 // 근거: 개인정보 보호법 제15·17·22·22조의2·28조의8·30·31·35~37조, 같은 법 시행령 제31조,
 //       개인정보보호위원회 「개인정보 처리방침 작성지침」(생성형 AI 부록 포함)
 
-export type LegalBlock =
-  | { p: string }
-  | { list: string[] }
-  | { table: { head: string[]; rows: string[][] } };
+export type LegalBlock = { p: string } | { list: string[] } | { table: { head: string[]; rows: string[][] } };
 
 export type LegalSection = { h: string; body: LegalBlock[] };
 
@@ -33,7 +30,11 @@ export const LEGAL: Record<"service" | "privacy" | "collect" | "marketing", Lega
     sections: [
       {
         h: "제1조 (목적)",
-        body: [{ p: `이 약관은 ${OPERATOR}(이하 "운영자")가 제공하는 ${SERVICE_NAME} 서비스(이하 "서비스")를 이용할 때 운영자와 회원 사이의 권리, 의무, 책임을 정합니다.` }],
+        body: [
+          {
+            p: `이 약관은 ${OPERATOR}(이하 "운영자")가 제공하는 ${SERVICE_NAME} 서비스(이하 "서비스")를 이용할 때 운영자와 회원 사이의 권리, 의무, 책임을 정합니다.`,
+          },
+        ],
       },
       {
         h: "제2조 (용어)",
@@ -66,14 +67,23 @@ export const LEGAL: Record<"service" | "privacy" | "collect" | "marketing", Lega
       {
         h: "제5조 (서비스 내용)",
         body: [
-          { list: ["사주 정보로 만든 캐릭터와 사주 맵", "하루 한 번 오늘의 부적과 나의 은하계 기록", "AI 캐릭터와의 대화와 대화 기록 보관", "알림 등 그 밖에 운영자가 정하는 기능"] },
+          {
+            list: [
+              "사주 정보로 만든 캐릭터와 사주 맵",
+              "하루 한 번 오늘의 부적과 나의 은하계 기록",
+              "AI 캐릭터와의 대화와 대화 기록 보관",
+              "알림 등 그 밖에 운영자가 정하는 기능",
+            ],
+          },
           { p: "서비스는 무료입니다. 운영 사정에 따라 기능을 바꾸거나 멈출 수 있고, 중요한 변경은 미리 알립니다." },
         ],
       },
       {
         h: "제6조 (사주 풀이와 AI 답변의 성격)",
         body: [
-          { p: "사주 풀이, 오늘의 부적, AI 대화 답변은 재미와 자기 이해를 돕는 참고 정보입니다. 의료, 법률, 금융, 심리 상담 등 전문적인 판단을 대신하지 않습니다." },
+          {
+            p: "사주 풀이, 오늘의 부적, AI 대화 답변은 재미와 자기 이해를 돕는 참고 정보입니다. 의료, 법률, 금융, 심리 상담 등 전문적인 판단을 대신하지 않습니다.",
+          },
           { p: "AI 답변은 틀리거나 적절하지 않을 수 있습니다. 중요한 결정은 회원 스스로 판단해 주세요. 부적절한 답변은 [마이 › 의견 보내기]로 알려 주세요." },
         ],
       },
@@ -133,7 +143,11 @@ export const LEGAL: Record<"service" | "privacy" | "collect" | "marketing", Lega
               rows: [
                 ["회원가입 (필수)", "이름, 이메일, 비밀번호(암호화 저장)", "회원 확인, 로그인, 공지 전달"],
                 ["사주 풀이 (필수)", "생년월일, 양력·음력, 태어난 시간(모르면 생략), 태어난 곳, 성별, 사주 경험", "사주 계산, 캐릭터·사주 맵·오늘의 부적 제공"],
-                ["서비스 이용 중", "캐릭터 이름, 부적 기록, 오늘의 조각(기분·메모), AI 대화 내용, 대화 폴더·제목, 알림 설정", "기록 보관과 보여 주기, AI 답변 만들기"],
+                [
+                  "서비스 이용 중",
+                  "캐릭터 이름, 부적 기록, 오늘의 조각(기분·메모), AI 대화 내용, 대화 폴더·제목, 알림 설정",
+                  "기록 보관과 보여 주기, AI 답변 만들기",
+                ],
                 ["맞춤 부적 (선택)", "메모와 대화의 주제", "켰을 때만 부적을 고를 때 참고 (원문은 보여 주지 않음)"],
                 ["의견 보내기 (선택)", "의견 내용, 답변 받을 이메일", "문의 답변, 서비스 개선"],
                 ["이벤트·소식 (선택)", "이메일", "이벤트와 새 기능 안내"],
@@ -141,7 +155,9 @@ export const LEGAL: Record<"service" | "privacy" | "collect" | "marketing", Lega
               ],
             },
           },
-          { p: "민감정보와 주민등록번호는 받지 않습니다. 다만 AI 대화에 회원이 직접 건강, 종교 등 민감한 내용을 적을 수 있으니, 꼭 필요한 것만 입력해 주세요." },
+          {
+            p: "민감정보와 주민등록번호는 받지 않습니다. 다만 AI 대화에 회원이 직접 건강, 종교 등 민감한 내용을 적을 수 있으니, 꼭 필요한 것만 입력해 주세요.",
+          },
         ],
       },
       {
@@ -180,7 +196,12 @@ export const LEGAL: Record<"service" | "privacy" | "collect" | "marketing", Lega
             table: {
               head: ["받는 곳 (나라)", "항목", "시기·방법", "보유 기간"],
               rows: [
-                ["OpenAI, L.L.C. (미국)", "AI 대화에 입력한 내용, 답변에 필요한 사주 요약", "대화할 때마다 암호화 통신으로 전송", "[OpenAI API 정책 확인 후 기재]"],
+                [
+                  "OpenAI, L.L.C. (미국)",
+                  "AI 대화에 입력한 내용, 답변에 필요한 사주 요약",
+                  "대화할 때마다 암호화 통신으로 전송",
+                  "[OpenAI API 정책 확인 후 기재]",
+                ],
                 ["Supabase, Inc. ([서버 지역 확인, 예: 미국/싱가포르/한국])", "1번의 회원·사주·기록 정보", "가입·이용 시 암호화 통신으로 저장", "탈퇴 시까지"],
               ],
             },
@@ -206,17 +227,32 @@ export const LEGAL: Record<"service" | "privacy" | "collect" | "marketing", Lega
       },
       {
         h: "7. 만 14세 미만 아동",
-        body: [{ p: "만 14세 미만은 가입할 수 없습니다. 가입할 때 만 14세 이상인지 확인하고, 사주 정보의 생년월일로 다시 확인합니다. 만 14세 미만의 정보가 수집된 것을 알게 되면 바로 파기합니다." }],
+        body: [
+          {
+            p: "만 14세 미만은 가입할 수 없습니다. 가입할 때 만 14세 이상인지 확인하고, 사주 정보의 생년월일로 다시 확인합니다. 만 14세 미만의 정보가 수집된 것을 알게 되면 바로 파기합니다.",
+          },
+        ],
       },
       {
         h: "8. 안전하게 지키는 방법",
-        body: [{ list: ["비밀번호는 복구할 수 없게 암호화해 저장", "모든 통신은 암호화(HTTPS)", "개인정보에 접근할 수 있는 사람을 최소한으로 제한하고 접속 기록 보관", "보안 업데이트 적용"] }],
+        body: [
+          {
+            list: [
+              "비밀번호는 복구할 수 없게 암호화해 저장",
+              "모든 통신은 암호화(HTTPS)",
+              "개인정보에 접근할 수 있는 사람을 최소한으로 제한하고 접속 기록 보관",
+              "보안 업데이트 적용",
+            ],
+          },
+        ],
       },
       {
         h: "9. 쿠키와 자동 수집",
         body: [
           { p: "로그인 상태를 유지하려고 쿠키와 브라우저 저장소를 씁니다. 광고용 추적은 하지 않습니다." },
-          { p: "브라우저 설정에서 쿠키를 막을 수 있지만, 그러면 로그인이 유지되지 않습니다. (크롬: 설정 › 개인정보 및 보안 › 서드 파티 쿠키 / 사파리: 설정 › 개인정보 보호)" },
+          {
+            p: "브라우저 설정에서 쿠키를 막을 수 있지만, 그러면 로그인이 유지되지 않습니다. (크롬: 설정 › 개인정보 및 보안 › 서드 파티 쿠키 / 사파리: 설정 › 개인정보 보호)",
+          },
         ],
       },
       {
@@ -299,18 +335,60 @@ export const LEGAL: Record<"service" | "privacy" | "collect" | "marketing", Lega
 
 /** 오픈소스 라이선스 — 사용자 화면(브라우저)으로 전달되는 코드와 글꼴만 (package-lock.json 기준) */
 export const OSS: { name: string; version: string; license: string; copyright: string; url: string }[] = [
-  { name: "React", version: "19.3.1", license: "MIT", copyright: "Copyright (c) Meta Platforms, Inc. and affiliates.", url: "https://github.com/facebook/react" },
-  { name: "React DOM", version: "19.3.1", license: "MIT", copyright: "Copyright (c) Meta Platforms, Inc. and affiliates.", url: "https://github.com/facebook/react" },
-  { name: "scheduler", version: "0.28.0", license: "MIT", copyright: "Copyright (c) Meta Platforms, Inc. and affiliates.", url: "https://github.com/facebook/react" },
+  {
+    name: "React",
+    version: "19.3.1",
+    license: "MIT",
+    copyright: "Copyright (c) Meta Platforms, Inc. and affiliates.",
+    url: "https://github.com/facebook/react",
+  },
+  {
+    name: "React DOM",
+    version: "19.3.1",
+    license: "MIT",
+    copyright: "Copyright (c) Meta Platforms, Inc. and affiliates.",
+    url: "https://github.com/facebook/react",
+  },
+  {
+    name: "scheduler",
+    version: "0.28.0",
+    license: "MIT",
+    copyright: "Copyright (c) Meta Platforms, Inc. and affiliates.",
+    url: "https://github.com/facebook/react",
+  },
   { name: "Next.js", version: "15.5.29", license: "MIT", copyright: "Copyright (c) Vercel, Inc.", url: "https://github.com/vercel/next.js" },
   { name: "styled-jsx", version: "5.1.6", license: "MIT", copyright: "Copyright (c) Vercel, Inc.", url: "https://github.com/vercel/styled-jsx" },
   { name: "@swc/helpers", version: "0.5.15", license: "Apache-2.0", copyright: "Copyright (c) SWC contributors", url: "https://github.com/swc-project/swc" },
-  { name: "Supabase JS (supabase-js, auth-js, postgrest-js, realtime-js, storage-js, functions-js)", version: "2.119.0", license: "MIT", copyright: "Copyright (c) Supabase", url: "https://github.com/supabase/supabase-js" },
+  {
+    name: "Supabase JS (supabase-js, auth-js, postgrest-js, realtime-js, storage-js, functions-js)",
+    version: "2.119.0",
+    license: "MIT",
+    copyright: "Copyright (c) Supabase",
+    url: "https://github.com/supabase/supabase-js",
+  },
   { name: "@supabase/ssr", version: "0.12.7", license: "MIT", copyright: "Copyright (c) Supabase", url: "https://github.com/supabase/ssr" },
-  { name: "cookie", version: "1.1.1", license: "MIT", copyright: "Copyright (c) Roman Shtylman, Douglas Christopher Wilson", url: "https://github.com/jshttp/cookie" },
+  {
+    name: "cookie",
+    version: "1.1.1",
+    license: "MIT",
+    copyright: "Copyright (c) Roman Shtylman, Douglas Christopher Wilson",
+    url: "https://github.com/jshttp/cookie",
+  },
   { name: "tslib", version: "2.8.1", license: "0BSD", copyright: "Copyright (c) Microsoft Corporation.", url: "https://github.com/microsoft/tslib" },
-  { name: "Rive (@rive-app/react-canvas, @rive-app/canvas)", version: "4.38.1 / 2.49.2", license: "MIT", copyright: "Copyright (c) Rive", url: "https://github.com/rive-app/rive-react" },
-  { name: "Pretendard (글꼴)", version: "1.3.9", license: "SIL Open Font License 1.1", copyright: "Copyright (c) 2021, Kil Hyung-jin, with Reserved Font Name Pretendard.", url: "https://github.com/orioncactus/pretendard" },
+  {
+    name: "Rive (@rive-app/react-canvas, @rive-app/canvas)",
+    version: "4.38.1 / 2.49.2",
+    license: "MIT",
+    copyright: "Copyright (c) Rive",
+    url: "https://github.com/rive-app/rive-react",
+  },
+  {
+    name: "Pretendard (글꼴)",
+    version: "1.3.9",
+    license: "SIL Open Font License 1.1",
+    copyright: "Copyright (c) 2021, Kil Hyung-jin, with Reserved Font Name Pretendard.",
+    url: "https://github.com/orioncactus/pretendard",
+  },
 ];
 
 export const LICENSE_TEXT: Record<string, string> = {

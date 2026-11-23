@@ -63,7 +63,10 @@ export default function SplashPage() {
   const move = `left 2.2s ${ease}, top 2.2s ${ease}, width 2.2s ${ease}, height 2.2s ${ease}, transform 2.2s ${ease}`;
 
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden px-6 pb-[74px]" style={{ background: "linear-gradient(to top, #fff 32.4%, #afecdf 100%)" }}>
+    <main
+      className="relative flex min-h-dvh flex-col overflow-hidden px-6 pb-[74px]"
+      style={{ background: "linear-gradient(to top, #fff 32.4%, #afecdf 100%)" }}
+    >
       {/* 01-B 로고 화면 배경 (서서히 사라짐) */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -72,7 +75,11 @@ export default function SplashPage() {
       />
 
       {/* 01-B 글자 */}
-      <div className="pointer-events-none absolute inset-x-0 top-[136px] flex flex-col items-center" style={{ opacity: ring ? 1 : 0, transition: `opacity .8s ${ease}` }} aria-hidden={!ring}>
+      <div
+        className="pointer-events-none absolute inset-x-0 top-[136px] flex flex-col items-center"
+        style={{ opacity: ring ? 1 : 0, transition: `opacity .8s ${ease}` }}
+        aria-hidden={!ring}
+      >
         <p className="text-[15px] leading-[1.4] font-bold text-logo">나를 닮은 작은 우주</p>
         <h1 className="mt-[289px] text-[44px] leading-[1.4] font-extrabold tracking-[0.04em] text-logo">SA : I</h1>
       </div>
@@ -83,14 +90,28 @@ export default function SplashPage() {
         <div className="absolute" style={ringStyle(moved, step)}>
           <Image src="/images/mascot/morph-ring.webp" alt="" fill sizes="402px" className="object-fill" />
         </div>
-        <div className="absolute" style={{ ...pct(moved ? BODY.to : BODY.from), opacity: moved ? (landed ? 0 : 1) : 0, transition: `${move}, opacity ${landed ? `1.2s ${ease} .5s` : `1s ${ease} .3s`}` }}>
+        <div
+          className="absolute"
+          style={{
+            ...pct(moved ? BODY.to : BODY.from),
+            opacity: moved ? (landed ? 0 : 1) : 0,
+            transition: `${move}, opacity ${landed ? `1.2s ${ease} .5s` : `1s ${ease} .3s`}`,
+          }}
+        >
           <Image src="/images/mascot/morph-body.webp" alt="" fill sizes="402px" className="object-fill" />
         </div>
         <div className="absolute" style={{ ...pct(moved ? ORB.to : ORB.from), opacity: ring ? 1 : 0, transition: `${move}, opacity 1.1s ${ease} .3s` }}>
           <Image src="/images/mascot/orb-ring.webp" alt="" fill priority sizes="180px" className="object-fill" />
         </div>
         {/* 링 앞쪽 (아래 반만 몸 앞으로) */}
-        <div className="absolute" style={{ ...ringStyle(moved, step), maskImage: "linear-gradient(to bottom, transparent 40%, #000 47%)", WebkitMaskImage: "linear-gradient(to bottom, transparent 40%, #000 47%)" }}>
+        <div
+          className="absolute"
+          style={{
+            ...ringStyle(moved, step),
+            maskImage: "linear-gradient(to bottom, transparent 40%, #000 47%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent 40%, #000 47%)",
+          }}
+        >
           <Image src="/images/mascot/morph-ring.webp" alt="" fill sizes="402px" className="object-fill" />
         </div>
       </div>
@@ -110,13 +131,45 @@ export default function SplashPage() {
       </div>
 
       {/* Figma 02-A 반짝이 두 개 · 물방울 두 개 + 글자 · 버튼 (마스코트 다음에 나타남) */}
-      <div className="pointer-events-none absolute inset-0 max-w-[402px]" style={{ opacity: shown ? 1 : 0, transition: `opacity .6s ${ease}` }} aria-hidden="true">
-        <Image src="/images/effects/star6.webp" alt="" width={276} height={300} className="absolute top-[178px] left-[50px] w-[42px] animate-[breathe_2.4s_ease-in-out_infinite]" />
-        <Image src="/images/effects/star6.webp" alt="" width={276} height={300} className="absolute top-[168px] left-[86px] w-[32px] animate-[breathe_2.4s_ease-in-out_.6s_infinite]" />
-        <Image src="/images/effects/bubble.webp" alt="" width={158} height={158} className="absolute top-[578px] right-[80px] w-[17px] animate-[float_3s_ease-in-out_infinite]" />
-        <Image src="/images/effects/bubble.webp" alt="" width={158} height={158} className="absolute top-[570px] right-[60px] w-[13px] animate-[float_3s_ease-in-out_.5s_infinite]" />
+      <div
+        className="pointer-events-none absolute inset-0 max-w-[402px]"
+        style={{ opacity: shown ? 1 : 0, transition: `opacity .6s ${ease}` }}
+        aria-hidden="true"
+      >
+        <Image
+          src="/images/effects/star6.webp"
+          alt=""
+          width={276}
+          height={300}
+          className="absolute top-[178px] left-[50px] w-[42px] animate-[breathe_2.4s_ease-in-out_infinite]"
+        />
+        <Image
+          src="/images/effects/star6.webp"
+          alt=""
+          width={276}
+          height={300}
+          className="absolute top-[168px] left-[86px] w-[32px] animate-[breathe_2.4s_ease-in-out_.6s_infinite]"
+        />
+        <Image
+          src="/images/effects/bubble.webp"
+          alt=""
+          width={158}
+          height={158}
+          className="absolute top-[578px] right-[80px] w-[17px] animate-[float_3s_ease-in-out_infinite]"
+        />
+        <Image
+          src="/images/effects/bubble.webp"
+          alt=""
+          width={158}
+          height={158}
+          className="absolute top-[570px] right-[60px] w-[13px] animate-[float_3s_ease-in-out_.5s_infinite]"
+        />
       </div>
-      <div className="relative mt-auto" style={{ opacity: shown ? 1 : 0, transform: shown ? "none" : "translateY(12px)", transition: `opacity .6s ${ease}, transform .6s ${ease}` }} aria-hidden={!shown}>
+      <div
+        className="relative mt-auto"
+        style={{ opacity: shown ? 1 : 0, transform: shown ? "none" : "translateY(12px)", transition: `opacity .6s ${ease}, transform .6s ${ease}` }}
+        aria-hidden={!shown}
+      >
         <h1 className="text-[28px] leading-[1.3] font-bold tracking-[-0.02em] text-logo">
           나만의
           <br />

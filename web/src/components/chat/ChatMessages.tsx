@@ -6,12 +6,10 @@ type Props = {
   messages: ChatMessage[];
   character: AppState["character"];
   name: string;
-  /** 날짜 구분선 색 (저장한 대화 보기는 민트) */
-  dividerTone?: "gray" | "mint";
 };
 
 // 대화 말풍선 목록 - 날짜가 바뀌면 구분선을 넣음
-export default function ChatMessages({ messages, character, name, dividerTone = "gray" }: Props) {
+export default function ChatMessages({ messages, character, name }: Props) {
   return (
     <div className="space-y-2">
       {messages.map((m, i) => {
@@ -22,9 +20,9 @@ export default function ChatMessages({ messages, character, name, dividerTone = 
           <div key={i}>
             {newDay && (
               <div className="my-3 flex items-center gap-3 text-[12px] text-ink-sub">
-                <span className={`h-px flex-1 ${dividerTone === "mint" ? "bg-primary/60" : "bg-line"}`} />
+                <span className="h-px flex-1 bg-line" />
                 {longDate(m.date)}
-                <span className={`h-px flex-1 ${dividerTone === "mint" ? "bg-primary/60" : "bg-line"}`} />
+                <span className="h-px flex-1 bg-line" />
               </div>
             )}
             {m.from === "me" ? (
@@ -34,7 +32,9 @@ export default function ChatMessages({ messages, character, name, dividerTone = 
             ) : (
               <div className={`flex gap-2 ${prevSame ? "" : "pt-3"}`}>
                 <div className="w-8 shrink-0">
-                  {!prevSame && character && <CharacterImage zodiac={character.zodiac} element={character.element} size={32} avatar className="h-8 w-8 rounded-full" />}
+                  {!prevSame && character && (
+                    <CharacterImage zodiac={character.zodiac} element={character.element} size={32} avatar className="h-8 w-8 rounded-full" />
+                  )}
                 </div>
                 <div className="max-w-[78%]">
                   {!prevSame && <p className="mb-1 text-[12px] text-ink-sub">{name}</p>}

@@ -6,7 +6,6 @@ import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import CodeInput from "@/components/CodeInput";
 import Header from "@/components/Header";
-import { CheckIcon } from "@/components/icons";
 import { completeLogin } from "@/lib/auth";
 import { useCountdown } from "@/lib/useCountdown";
 import { saveSignupProfile, sendEmailCode, verifyCode } from "@/mocks/auth";
@@ -101,9 +100,7 @@ function VerifyEmail() {
           />
         </div>
         {(error || timer.left === 0) && (
-          <p className="mt-2 text-center text-[13px] text-error">
-            {error || "입력 시간이 지났어요. 인증번호를 다시 받아 주세요."}
-          </p>
+          <p className="mt-2 text-center text-[13px] text-error">{error || "입력 시간이 지났어요. 인증번호를 다시 받아 주세요."}</p>
         )}
         <p className="mt-3 text-center text-[14px] text-ink-sub">
           남은 시간 <span className="text-error tabular-nums">{timer.label}</span>
@@ -113,15 +110,18 @@ function VerifyEmail() {
           <div className="mt-6 rounded-xl border border-line px-4 py-3">
             <p className="text-[14px] font-bold">인증번호 재전송</p>
             <p className="mt-0.5 text-[13px] text-ink-sub">
-              재전송은{" "}
-              <span className="text-error tabular-nums">{lock.label}</span>{" "}
-              후에 다시 할 수 있어요.
+              재전송은 <span className="text-error tabular-nums">{lock.label}</span> 후에 다시 할 수 있어요.
             </p>
           </div>
         ) : (
           <p className="mt-6 text-center text-[14px] text-ink-sub">
             메일을 받지 못했나요?{" "}
-            <button type="button" onClick={onResend} disabled={loading} className="font-semibold text-primary underline underline-offset-2 disabled:text-ink-muted">
+            <button
+              type="button"
+              onClick={onResend}
+              disabled={loading}
+              className="font-semibold text-primary underline underline-offset-2 disabled:text-ink-muted"
+            >
               인증번호 재전송
             </button>
           </p>

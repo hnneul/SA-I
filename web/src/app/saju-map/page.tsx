@@ -51,7 +51,10 @@ function SajuMap() {
         <Header />
         <div className="flex flex-1 flex-col items-center px-5">
           <div className="relative mt-[24dvh] flex flex-col items-center">
-            <div className="absolute -top-28 left-1/2 h-[320px] w-[320px] -translate-x-1/2 rounded-full" style={{ background: "radial-gradient(circle, rgba(120,235,180,0.5) 0%, rgba(185,239,227,0.3) 40%, rgba(255,255,255,0) 70%)" }} />
+            <div
+              className="absolute -top-28 left-1/2 h-[320px] w-[320px] -translate-x-1/2 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(120,235,180,0.5) 0%, rgba(185,239,227,0.3) 40%, rgba(255,255,255,0) 70%)" }}
+            />
             <Image src="/images/mascot/orb-star.webp" alt="" width={100} height={100} className="relative w-[92px] animate-[float_2s_ease-in-out_infinite]" />
             <Image src="/images/icons/hands.webp" alt="" width={80} height={36} className="relative -mt-1 w-[80px]" />
           </div>

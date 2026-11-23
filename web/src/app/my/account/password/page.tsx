@@ -20,7 +20,14 @@ export default function ChangePasswordPage() {
   const [loading, setLoading] = useState(false);
 
   const rules = passwordRules(pw, current);
-  const pwError = pw && current && !rules.different ? "현재 비밀번호와 같아요. 다른 비밀번호를 입력해 주세요." : pw && !rules.mix && rules.length ? "영문과 숫자를 섞어 입력해 주세요." : pw && rules.mix && !rules.length ? "8자 이상 입력해 주세요." : "";
+  const pwError =
+    pw && current && !rules.different
+      ? "현재 비밀번호와 같아요. 다른 비밀번호를 입력해 주세요."
+      : pw && !rules.mix && rules.length
+        ? "영문과 숫자를 섞어 입력해 주세요."
+        : pw && rules.mix && !rules.length
+          ? "8자 이상 입력해 주세요."
+          : "";
   const confirmError = confirm && confirm !== pw ? "비밀번호가 일치하지 않아요." : "";
   const valid = !!current && rules.mix && rules.length && rules.different && confirm === pw;
 

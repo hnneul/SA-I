@@ -43,11 +43,7 @@ export default function TextField({
   const [revealed, setRevealed] = useState(false);
 
   // 입력이 있거나 포커스면 민트 테두리, 에러면 빨간 테두리
-  const border = error
-    ? "border-error"
-    : focused || value
-      ? "border-primary"
-      : "border-line";
+  const border = error ? "border-error" : focused || value ? "border-primary" : "border-line";
 
   return (
     <div className={className}>
@@ -56,9 +52,7 @@ export default function TextField({
           {label}
         </label>
       )}
-      <div
-        className={`flex h-[52px] items-center rounded-[10px] border bg-white px-4 transition-colors ${border}`}
-      >
+      <div className={`flex h-[52px] items-center rounded-[10px] border bg-white px-4 transition-colors ${border}`}>
         <input
           id={id}
           value={value}
@@ -84,13 +78,11 @@ export default function TextField({
       </div>
       {error && <p className="mt-1.5 text-xs font-medium text-error">{error}</p>}
       {below}
-      {!error && !below && (
-        hint && (
-          <p className="mt-1.5 text-xs text-ink-muted">
-            {hint}
-            {hintOk && " ✓"}
-          </p>
-        )
+      {!error && !below && hint && (
+        <p className="mt-1.5 text-xs text-ink-muted">
+          {hint}
+          {hintOk && " ✓"}
+        </p>
       )}
     </div>
   );
