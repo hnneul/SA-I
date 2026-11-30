@@ -30,7 +30,7 @@ export async function GET(_: Request, { params }: Ctx) {
   return NextResponse.json({ ...s.data, messages: m.data });
 }
 
-// 이름 바꾸기 { title }
+// 이름 바꾸기 { title }, 폴더로 이동 { folder_id } (null이면 폴더에서 빼기)
 export async function PATCH(req: Request, { params }: Ctx) {
   const { id } = await params;
   const { supabase, user } = await auth();
@@ -38,13 +38,28 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (!UUID.test(id)) return notFound();
 
   const body = await req.json().catch(() => ({}));
-  const title = typeof body.title === "string" ? body.title.trim() : "";
-  if (!title || title.length > 30)
-    return NextResponse.json({ message: "대화 이름은 1~30자로 적어 주세요." }, { status: 400 });
+  const patch: { title?: string; folder_id?: string | null } = {};
+  if ("title" in body) {
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    if (!title || title.length > 30)
+      return NextResponse.json({ message: "대화 이름은 1~30자로 적어 주세요." }, { status: 400 });
+    patch.title = title;
+  }
+  if ("folder_id" in body) {
+    const folder = body.folder_id;
+    if (folder !== null) {
+      // 외래 키 검사는 RLS를 거치지 않아 남의 폴더 id도 통과함 → 내 폴더인지 직접 확인
+      const f = typeof folder === "string" && UUID.test(folder) ? await supabase.from("chat_folders").select("id").eq("id", folder).maybeSingle() : null;
+      if (f?.error) return fail(f.error);
+      if (!f?.data) return NextResponse.json({ message: "폴더를 찾을 수 없어요." }, { status: 404 });
+    }
+    patch.folder_id = folder;
+  }
+  if (!Object.keys(patch).length) return NextResponse.json({ message: "바꿀 내용이 없어요." }, { status: 400 });
 
   const { data, error } = await supabase
     .from("chat_sessions")
-    .update({ title })
+    .update(patch)
     .eq("id", id)
     .select("id, title, folder_id, updated_at")
     .maybeSingle();
