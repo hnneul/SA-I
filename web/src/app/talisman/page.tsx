@@ -2,25 +2,23 @@
 
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import { RefreshIcon } from "@/components/icons";
-import TalismanCardImage from "@/components/talisman/TalismanCardImage";
 import { callName, withSubject } from "@/lib/format";
 import { longDate, saveDraw } from "@/lib/records";
 import { getState, todayKey } from "@/lib/store";
-import { drawToday, fortuneFor, TALISMANS, type TodayFortune } from "@/mocks/talisman";
+import { drawToday, fortuneFor, TALISMANS, talismanSquare, type TodayFortune } from "@/mocks/talisman";
 
 // 06-D 오늘의 부적 뽑기 (하루 한 번)
 // 결과는 서버가 사주로 먼저 정하고, 뽑기 화면은 연출만 맡음
 type Step = "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
 
-// ?need=memo 이면 메모를 남기려다 들어온 것 (뽑기 전 안내 문구가 바뀜)
 function Talisman() {
   const router = useRouter();
-  const needMemo = useSearchParams().get("need") === "memo";
+  const params = useSearchParams();
   const s = getState();
   const name = callName(s.character?.name ?? "몽이");
   const key = todayKey();
@@ -28,16 +26,15 @@ function Talisman() {
   // 뽑고 은하계에 저장까지 했으면 "이미 뽑았어요" 화면
   const alreadySaved = alreadyDrawn && !!s.days[key]?.saved;
   const [step, setStep] = useState<Step>(alreadyDrawn ? "reveal" : "idle");
-  const [fortune, setFortune] = useState<TodayFortune | null>(alreadyDrawn ? fortuneFor(key, s.notifications.personalize) : null);
+  const [fortune, setFortune] = useState<TodayFortune | null>(alreadyDrawn ? fortuneFor(key) : null);
   const [reason, setReason] = useState(false);
-  const drag = useRef<number | null>(null);
 
   const start = async () => {
     if (step !== "idle") return;
     setStep("drawing");
     try {
       // 실제로는 API 응답을 받을 때까지 뽑는 동작을 반복
-      const [res] = await Promise.all([drawToday(key, s.notifications.personalize), new Promise((r) => setTimeout(r, 1200))]);
+      const [res] = await Promise.all([drawToday(key), new Promise((r) => setTimeout(r, 1200))]);
       setFortune(res);
       setStep("capsule");
     } catch {
@@ -54,8 +51,17 @@ function Talisman() {
     return () => clearTimeout(t);
   }, [step, fortune, key]);
 
-  // 저장하면 은하계로 가서 "저장하고 있어요 → 오늘의 별이 생겼어요"를 보여줌
-  const saveToGalaxy = () => router.push("/galaxy?saving=1");
+  // 이번 달 별자리를 아직 안 골랐으면 먼저 고르러 가게 안내 (Figma 02 · 부적 저장 / 별자리 선택 안내)
+  const [needPick, setNeedPick] = useState(false);
+  const picked = !!params.get("picked");
+  // 저장하면 은하계로 가서 점이 생기는 걸 보여줌
+  const saveToGalaxy = () => {
+    if (!s.constellations[key.slice(0, 7)]) {
+      setNeedPick(true);
+      return;
+    }
+    router.push("/galaxy?saving=1");
+  };
 
   if (step === "error") {
     return (
@@ -65,7 +71,10 @@ function Talisman() {
           <h1 className="mt-8 text-[20px] font-bold">부적을 불러오지 못했어요</h1>
           <p className="mt-2 text-[13px] text-ink-sub">인터넷 연결을 확인하고 다시 불러와 주세요.</p>
           <div className="relative mt-[62px] flex h-[376px] w-[376px] items-center justify-center">
-            <span className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }} />
+            <span
+              className="absolute inset-0 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }}
+            />
             <Image src="/images/talisman/capsule.webp" alt="" width={240} height={240} className="relative w-[240px] mix-blend-multiply" />
           </div>
           <div className="mt-auto w-full pt-8">
@@ -81,52 +90,76 @@ function Talisman() {
     return (
       <main className="flex min-h-dvh flex-col">
         <Header back onBack={() => router.push("/home")} title="오늘의 부적" />
-        <div className="flex flex-1 flex-col items-center px-5 pb-8">
-          <p className="mt-2 text-[13px] text-ink-sub">{longDate(key)}</p>
-          <div className="mt-4 origin-bottom animate-[unfold_.5s_ease-out]">
-            <TalismanCardImage id={t.id} width={220} glow priority />
+        <div className="flex flex-1 flex-col items-center px-5 pb-[43px]">
+          <p className="mt-5 text-[13px] text-ink-sub">{longDate(key)}</p>
+          <div className="relative mt-8 origin-bottom animate-[unfold_.5s_ease-out]">
+            <div
+              className="absolute -inset-14 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,230,170,0.3) 42%, rgba(255,255,255,0) 70%)" }}
+            />
+            <Image src={talismanSquare(t.id)} alt={`${t.name} 부적`} width={480} height={488} priority className="relative w-[268px]" />
           </div>
-          <h1 className="relative mt-8 text-[20px] font-bold" aria-live="polite">
+          <h1 className="relative mt-12 text-[20px] font-bold" aria-live="polite">
             {t.headline}
           </h1>
           <p className="relative mt-2 text-[13px] text-ink-sub">{t.tip}</p>
           {alreadySaved ? (
-            <p className="mt-4 flex items-center gap-1 text-[12px] text-ink-sub">
-              <Image src="/images/icons/galaxy.webp" alt="" width={14} height={14} className="w-3.5" />
-              오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요.
-            </p>
+            <p className="mt-4 text-[12px] text-ink-sub">오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요.</p>
           ) : (
-            <>
-              <p className="mt-4 flex items-center gap-1 text-[12px] text-ink-sub">
-                <Image src="/images/icons/galaxy.webp" alt="" width={14} height={14} className="w-3.5" />
-                오늘의 부적은 나의 은하계에 모여요
-              </p>
-              <button type="button" onClick={() => setReason(true)} className="mt-3 text-[13px] font-bold text-primary-dark">
-                이 부적이 나온 이유 보기 ›
-              </button>
-            </>
+            <button type="button" onClick={() => setReason(true)} className="mt-4 text-[13px] font-bold text-primary-dark">
+              이 부적이 나온 이유 보기 ›
+            </button>
           )}
           <div className="mt-auto w-full pt-8">
+            {!alreadySaved && (
+              <p className="mb-3 text-center text-[12px] text-ink-sub">
+                {picked ? "별자리를 골랐어요. 이제 부적을 저장할 수 있어요." : "오늘의 부적은 나의 은하계에 모여요"}
+              </p>
+            )}
             {alreadySaved ? (
-              <Button onClick={() => router.push("/fortune")}>오늘의 운세 보기</Button>
+              <Button onClick={() => router.push("/galaxy")}>나의 은하계 보러 가기</Button>
             ) : (
-              <Button onClick={saveToGalaxy}>오늘의 운세 은하계에 저장</Button>
+              <Button onClick={saveToGalaxy}>오늘의 부적 저장하기</Button>
             )}
           </div>
         </div>
 
+        {needPick && (
+          <div
+            className="fixed inset-0 z-50 mx-auto flex max-w-[393px] items-center justify-center px-6"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="pick-title"
+          >
+            <div className="absolute inset-0 bg-black/40 animate-[fade-in_.2s_ease-out]" onClick={() => setNeedPick(false)} />
+            <div className="relative w-full rounded-[24px] bg-white px-5 pt-6 pb-4 text-center animate-[pop-in_.2s_ease-out]">
+              <Image src="/images/mascot/orb-ring.webp" alt="" width={120} height={120} className="mx-auto h-10 w-auto" />
+              <h2 id="pick-title" className="mt-3 text-[20px] font-bold">
+                캐릭터를 먼저 선택해 주세요
+              </h2>
+              <p className="mt-2 text-[13px] leading-[1.6] text-ink-sub">
+                나의 은하계에서 이번 달 함께할
+                <br />
+                별자리 캐릭터를 골라 주세요
+              </p>
+              <Button className="mt-5" onClick={() => router.push("/galaxy?pick=1")}>
+                캐릭터 선택하러 가기
+              </Button>
+              <button type="button" onClick={() => setNeedPick(false)} className="mt-2 h-10 w-full text-[14px] font-bold text-primary-dark">
+                나중에
+              </button>
+            </div>
+          </div>
+        )}
+
         <BottomSheet open={reason} onClose={() => setReason(false)}>
           <h2 className="text-[18px] font-bold">이 부적이 나온 이유</h2>
           <div className="mt-3 flex gap-2">
-            <span className="rounded-full border border-line px-3 py-1.5 text-[13px]">나의 기운 · {fortune.myElement}</span>
-            <span className="rounded-full border border-line px-3 py-1.5 text-[13px]">오늘의 기운 · {fortune.todayElement}</span>
+            <span className="rounded-full border border-primary px-3 py-1.5 text-[13px] text-ink-sub">나의 기운 · {fortune.myElement}</span>
+            <span className="rounded-full border border-primary px-3 py-1.5 text-[13px] text-ink-sub">오늘의 기운 · {fortune.todayElement}</span>
           </div>
-          <p className="mt-4 text-[13px] leading-[1.65] whitespace-pre-line text-ink">{fortune.reason}</p>
-          <p className="mt-3 text-[13px] leading-[1.65] text-ink-sub">
-            {fortune.personalized
-              ? "메모와 저장한 대화의 주제만 참고하고, 원문은 보여 주지 않아요."
-              : "부적은 내 사주와 오늘의 기운으로 정해져서, 같은 날에도 사람마다 달라요."}
-          </p>
+          <p className="mt-4 text-[13px] leading-[1.65] whitespace-pre-line text-ink-sub">{fortune.reason}</p>
+          <p className="mt-3 text-[13px] leading-[1.65] text-ink-sub">부적은 내 사주와 오늘의 기운으로 정해져서, 같은 날에도 사람마다 달라요.</p>
           <Button
             className="mt-5"
             onClick={() => {
@@ -157,7 +190,10 @@ function Talisman() {
             disabled={step === "opening"}
             className="relative mt-[62px] flex h-[376px] w-[376px] items-center justify-center"
           >
-            <span className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }} />
+            <span
+              className="absolute inset-0 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }}
+            />
             <Image
               src={step === "opening" ? "/images/talisman/capsule-open.webp" : "/images/talisman/capsule.webp"}
               alt=""
@@ -166,7 +202,6 @@ function Talisman() {
               className="relative w-[240px] mix-blend-multiply animate-[drop-bounce_.6s_ease-out]"
             />
           </button>
-          <p className="-mt-[70px] rounded-full border border-line px-4 py-2 text-[12px] text-ink-sub">캡슐을 눌러도 열려요</p>
           <div className="mt-auto w-full pt-8">
             <Button disabled={step === "opening"} onClick={() => setStep("opening")}>
               캡슐 열기
@@ -177,42 +212,23 @@ function Talisman() {
     );
   }
 
+  // 06-D 뽑기 전 / 뽑는 중 (Figma 11.19): 뽑는 중에는 화면을 어둡게 덮고 가운데에 "부적 뽑는 중"
   const drawing = step === "drawing";
   return (
-    <main className="flex min-h-dvh flex-col">
+    <main className="relative flex min-h-dvh flex-col">
       <Header back title="오늘의 부적" />
       <div className="flex flex-1 flex-col items-center px-5 pb-8">
-        <h1 className="mt-8 text-[20px] font-bold" aria-live="polite">
-          {drawing ? `${withSubject(name)} 부적을 고르고 있어요` : needMemo ? "오늘의 부적을 먼저 뽑아 주세요" : "오늘의 부적을 뽑아 볼까요?"}
+        <h1 className="mt-4 text-[20px] font-bold" aria-live="polite">
+          {drawing ? `${withSubject(name)} 부적을 고르고 있어요` : "오늘의 부적을 뽑아 볼까요?"}
         </h1>
-        <p className="mt-2 text-center text-[13px] leading-[1.55] text-ink-sub">
-          {drawing ? (
-            "두근두근, 잠깐만 기다려 주세요"
-          ) : needMemo ? (
-            <>
-              부적을 뽑은 뒤, 오늘의 메모를
-              <br />
-              은하계에 남길 수 있어요
-            </>
-          ) : (
-            <>
-              손잡이를 돌리거나 아래 버튼을 누르면
-              <br />
-              {withSubject(name)} 내 사주에 맞는 부적을 골라 줘요
-            </>
-          )}
+        <p className="mt-1.5 text-center text-[13px] leading-[1.4] text-ink-sub">
+          {drawing ? "두근두근, 잠깐만 기다려 주세요" : "하루 한 번 · 부적은 내 사주와 오늘의 기운으로 정해져요"}
         </p>
-        {/* 기계를 오른쪽으로 끌면(손잡이 돌리기) 뽑기 시작 */}
-        <div
-          className="relative mt-6 flex touch-pan-y flex-col items-center select-none"
-          onPointerDown={(e) => (drag.current = e.clientX)}
-          onPointerUp={(e) => {
-            if (drag.current !== null && e.clientX - drag.current > 40) start();
-            drag.current = null;
-          }}
-          onPointerCancel={() => (drag.current = null)}
-        >
-          <span className="absolute inset-x-4 top-10 bottom-0 rounded-full" style={{ background: "radial-gradient(circle, rgba(185,239,227,0.8) 0%, rgba(255,255,255,0) 65%)" }} />
+        <div className="relative mt-6 flex flex-col items-center">
+          <span
+            className="absolute inset-x-4 top-10 bottom-0 rounded-full"
+            style={{ background: "radial-gradient(circle, rgba(185,239,227,0.8) 0%, rgba(255,255,255,0) 65%)" }}
+          />
           <Image
             src="/images/talisman/machine.webp"
             alt="부적 뽑기 기계"
@@ -223,27 +239,28 @@ function Talisman() {
             className={`relative w-[320px] mix-blend-multiply ${drawing ? "animate-[shake_.6s_ease-in-out_2]" : "animate-[breathe_2s_ease-in-out_infinite]"}`}
           />
           {drawing && (
-            <Image src="/images/talisman/capsule.webp" alt="" width={40} height={40} className="relative -mt-4 w-16 mix-blend-multiply animate-[drop-bounce_.6s_ease-out_.5s_both]" />
+            <Image
+              src="/images/talisman/capsule.webp"
+              alt=""
+              width={40}
+              height={40}
+              className="relative -mt-4 w-16 mix-blend-multiply animate-[drop-bounce_.6s_ease-out_.5s_both]"
+            />
           )}
         </div>
         {!drawing && (
-          <>
-            <p className="mt-7 rounded-full border border-line px-4 py-2 text-[12px] text-ink-sub">손잡이를 오른쪽으로 돌려도 돼요</p>
-            <p className="mt-4 text-[12px] text-ink-muted">하루 한 번 · 부적은 내 사주와 오늘의 기운으로 정해져요</p>
-          </>
+          <div className="mt-auto w-full pt-6">
+            <Button onClick={start}>부적 뽑기</Button>
+          </div>
         )}
-        <div className="mt-auto w-full pt-6">
-          <Button aria-disabled={drawing} onClick={drawing ? undefined : start} className={drawing ? "cursor-default" : ""}>
-            {drawing ? (
-              <>
-                <RefreshIcon className="h-4 w-4 animate-spin" /> 부적 뽑는 중
-              </>
-            ) : (
-              "부적 뽑기"
-            )}
-          </Button>
-        </div>
       </div>
+      {drawing && (
+        <div className="absolute inset-0 z-10 flex items-center bg-black/40 px-6 animate-[fade-in_.2s_ease-out]" role="status">
+          <div className="flex h-14 w-full items-center justify-center gap-1.5 rounded-[20px] bg-primary text-[19px] font-bold text-white">
+            <RefreshIcon className="h-4 w-4 animate-spin" /> 부적 뽑는 중
+          </div>
+        </div>
+      )}
     </main>
   );
 }

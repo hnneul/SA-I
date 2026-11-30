@@ -4,6 +4,15 @@
 // 날짜 숫자 위치 (전체 너비 대비 %) - 디자인에서 잰 값
 const POSITIONS = [13, 32, 47.6, 58.4, 69.3, 79, 88.9];
 
+// 물결 색 (민트 → 노랑)
+const STOPS = [
+  ["0", "#64d9c4"],
+  ["0.3", "#8ce2b1"],
+  ["0.5", "#b5e8a5"],
+  ["0.7", "#d5de83"],
+  ["1", "#f9d056"],
+] as const;
+
 export default function DateWave({ today = new Date() }: { today?: Date }) {
   const days = POSITIONS.map((_, i) => {
     const d = new Date(today);
@@ -16,10 +25,9 @@ export default function DateWave({ today = new Date() }: { today?: Date }) {
       <svg viewBox="0 0 361 60" className="block h-auto w-full" aria-hidden>
         <defs>
           <linearGradient id="date-wave" x1="0" x2="1">
-            <stop offset="0" stopColor="#b9a0c0" />
-            <stop offset="0.38" stopColor="#da997e" />
-            <stop offset="0.55" stopColor="#ec955a" />
-            <stop offset="1" stopColor="#f7c34d" />
+            {STOPS.map(([o, c]) => (
+              <stop key={o} offset={o} stopColor={c} />
+            ))}
           </linearGradient>
         </defs>
         <path
@@ -43,9 +51,9 @@ export default function DateWave({ today = new Date() }: { today?: Date }) {
             >
               {isToday ? (
                 <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ef8a4e]" />
-                  <span className="mt-0.5 text-[30px] leading-none font-extrabold text-[#ef8a4e]">{d}</span>
-                  <span className="mt-0.5 text-[11px] leading-none text-[#ef8a4e]">오늘</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#f5c445]" />
+                  <span className="mt-0.5 text-[30px] leading-none font-extrabold text-primary">{d}</span>
+                  <span className="mt-0.5 text-[11px] leading-none text-primary">오늘</span>
                 </>
               ) : (
                 <>

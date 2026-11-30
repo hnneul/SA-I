@@ -13,7 +13,14 @@ export default function SajuIntroPage() {
             className="absolute -top-28 left-1/2 h-[340px] w-[340px] -translate-x-1/2 rounded-full"
             style={{ background: "radial-gradient(circle, rgba(120,235,180,0.55) 0%, rgba(185,239,227,0.3) 40%, rgba(255,255,255,0) 70%)" }}
           />
-          <Image src="/images/mascot/orb-star.webp" alt="" width={120} height={120} priority className="relative w-[112px] animate-[float_3s_ease-in-out_infinite]" />
+          <Image
+            src="/images/mascot/orb-ring.webp"
+            alt=""
+            width={120}
+            height={120}
+            priority
+            className="relative w-[112px] animate-[float_3s_ease-in-out_infinite]"
+          />
           <Image src="/images/icons/hands.webp" alt="" width={92} height={40} className="relative -mt-1 w-[92px]" />
         </div>
 
@@ -28,7 +35,7 @@ export default function SajuIntroPage() {
 
         <Link
           href="/saju/input"
-          className="mt-auto flex h-[52px] items-center justify-center rounded-xl bg-primary text-base font-semibold text-white active:bg-primary-dark"
+          className="mt-auto flex h-14 items-center justify-center rounded-[20px] bg-primary text-[19px] font-bold text-white active:bg-primary-dark"
         >
           사주 정보 입력하기
         </Link>

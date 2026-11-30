@@ -8,19 +8,16 @@ import Dialog from "@/components/Dialog";
 import { ChevronRightIcon } from "@/components/icons";
 import MenuRow, { MenuSection } from "@/components/my/MenuRow";
 import TabBar from "@/components/TabBar";
-import { callName, formatShortDate } from "@/lib/format";
+import { callName } from "@/lib/format";
 import { setState, useAppState } from "@/lib/store";
-import { DAY_ELEMENT_CARD } from "@/mocks/saju";
 import { logout as logoutFromSupabase } from "@/mocks/auth";
 
 // F-18 마이 (15)
 export default function MyPage() {
   const router = useRouter();
-  const { user, character, saju } = useAppState();
+  const { user, character } = useAppState();
   const [logout, setLogout] = useState(false);
   const [logoutError, setLogoutError] = useState("");
-
-  const sajuShort = saju ? `${formatShortDate(saju)} · ${saju.time ?? "시간 모름"}` : "입력 전";
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -31,19 +28,14 @@ export default function MyPage() {
           <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-line bg-mint-50">
             {character && <CharacterImage zodiac={character.zodiac} element={character.element} size={56} avatar className="h-14 w-14" />}
           </span>
-          <span className="flex-1">
-            <span className="block text-[17px] font-bold">{user?.nickname || user?.name || "이름 없음"}</span>
-            {character && (
-              <span className="mt-0.5 block text-xs text-ink-sub">
-                {callName(character.name)} · {DAY_ELEMENT_CARD[character.element].title}
-              </span>
-            )}
-          </span>
+          {/* Figma 11.20: 내 이름 + 오른쪽에 캐릭터 이름 (누르면 캐릭터 이름 수정) */}
+          <span className="flex-1 text-[17px] font-bold">{user?.name || user?.nickname || "이름 없음"}</span>
+          {character && <span className="text-[13px] text-ink-sub">{callName(character.name)}</span>}
           <ChevronRightIcon className="h-5 w-5 text-ink-muted" />
         </Link>
 
         <MenuSection title="내 정보">
-          <MenuRow label="내 사주 정보" value={sajuShort} href="/my/saju" />
+          <MenuRow label="내 사주 정보" href="/my/saju" />
           <MenuRow label="계정" value="이메일 로그인" href="/my/account" />
         </MenuSection>
         <MenuSection title="앱 설정">
@@ -78,7 +70,7 @@ export default function MyPage() {
             return;
           }
           setState({ loggedIn: false });
-          router.replace("/onboarding");
+          router.replace("/login/email");
         }}
       />
     </main>

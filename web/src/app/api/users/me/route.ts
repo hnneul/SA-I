@@ -12,11 +12,7 @@ export async function GET() {
     return NextResponse.json({ message: "로그인이 필요해요." }, { status: 401 });
   }
 
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("name, progress")
-    .eq("id", user.id)
-    .single();
+  const { data: profile, error } = await supabase.from("profiles").select("name, progress").eq("id", user.id).single();
 
   if (error || !profile) {
     return NextResponse.json({ message: "프로필을 불러오지 못했어요." }, { status: 500 });

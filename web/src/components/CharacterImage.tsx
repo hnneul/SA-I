@@ -16,14 +16,7 @@ type CharacterImageProps = {
 // 캐릭터 정지 이미지 (움직이지 않아도 되는 곳: 프로필, 대화 아바타, 사주 맵 등)
 // 경로: /images/characters/{element}/{zodiac}.webp
 // 움직이는 캐릭터는 CharacterRive, 홈 방은 HomeRoom 사용
-export default function CharacterImage({
-  zodiac,
-  element,
-  size = 160,
-  className = "",
-  priority = false,
-  avatar = false,
-}: CharacterImageProps) {
+export default function CharacterImage({ zodiac, element, size = 160, className = "", priority = false, avatar = false }: CharacterImageProps) {
   const image = (
     <Image
       src={characterImagePath(element, zodiac)}

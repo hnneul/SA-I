@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
 import Header from "@/components/Header";
+import { isUnder14 } from "@/lib/validate";
 import { InfoIcon } from "@/components/icons";
 import BirthFields, { fieldLabel, type BirthFieldsValue } from "@/components/saju/BirthFields";
 import GenderChips, { ExperienceChips } from "@/components/saju/GenderChips";
@@ -41,7 +42,8 @@ function MySaju() {
         }
       : null;
   // 칸마다 비교 (저장된 순서와 상관없이)
-  const changed = !!next && (!saved || (Object.keys(next) as (keyof typeof next)[]).some((k) => (next[k] ?? null) !== (saved[k] ?? null)));
+  const under14 = !!birth.date && isUnder14(birth.date);
+  const changed = !under14 && !!next && (!saved || (Object.keys(next) as (keyof typeof next)[]).some((k) => (next[k] ?? null) !== (saved[k] ?? null)));
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -71,6 +73,11 @@ function MySaju() {
         </div>
 
         <div className="mt-auto pt-8">
+          {under14 && (
+            <p role="alert" className="mb-4 inline-block rounded-[10px] bg-[#fdeeee] px-3 py-2.5 text-[13px] text-error">
+              SA:I는 만 14세 이상만 이용할 수 있어요.
+            </p>
+          )}
           <Button disabled={!changed} onClick={() => setConfirm(true)}>
             저장하기
           </Button>

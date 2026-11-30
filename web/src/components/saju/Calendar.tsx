@@ -48,7 +48,15 @@ export default function Calendar({ year, month, day, leapMonth = false, onChange
         <div className="mt-4 rounded-[14px] border border-line p-3">
           <div className="flex gap-3">
             <WheelPicker label="연도" items={YEARS} value={year} onChange={(y) => onChangeMonth(y, month)} visible={5} itemHeight={36} />
-            <WheelPicker label="월" items={MONTHS} value={month} onChange={(m) => onChangeMonth(year, m)} format={(m) => `${m}월`} visible={5} itemHeight={36} />
+            <WheelPicker
+              label="월"
+              items={MONTHS}
+              value={month}
+              onChange={(m) => onChangeMonth(year, m)}
+              format={(m) => `${m}월`}
+              visible={5}
+              itemHeight={36}
+            />
           </div>
         </div>
       ) : (

@@ -15,13 +15,13 @@ export default function ChatTabPage() {
   return (
     <main className="flex min-h-dvh flex-col">
       <div className="relative flex flex-1 flex-col overflow-hidden">
-        <div className="px-6 pt-16">
-          <h1 className="text-[22px] leading-[1.4] font-bold">
+        <div className="px-8 pt-11">
+          <h1 className="text-[22px] leading-[1.35] font-bold tracking-[-0.01em]">
             {callName(name)}에게
             <br />
             마음을 털어놓아 보세요
           </h1>
-          <p className="mt-2 text-[13px] leading-[1.55] text-ink-sub">
+          <p className="mt-[7px] text-[14px] leading-[1.5] text-ink-sub">
             사주를 정답처럼 단정하지 않고,
             <br />
             지금의 감정과 선택을 함께 정리해 드려요.
@@ -29,23 +29,30 @@ export default function ChatTabPage() {
         </div>
 
         {/* 왼쪽 아래 큰 캐릭터 + 위에 말풍선 */}
-        <div className="relative mt-auto h-[496px]">
-          <SpeechBubble className="absolute top-0 left-[100px] w-[226px]">
+        {/* Figma 07-A 챗 · 처음: 말풍선 → 캐릭터 → 버튼 2개 (캐릭터 아래쪽은 버튼 뒤로) */}
+        <div className="relative mt-auto h-[507px]">
+          <SpeechBubble className="absolute top-0 left-[134px] w-[230px]">
             안녕! 오늘은 어떤 마음으로 왔어?
             <br />
             천천히 말해도 괜찮아
           </SpeechBubble>
           {character && (
-            <div className="absolute bottom-[36px] -left-[45px]">
-              <CharacterImage zodiac={character.zodiac} element={character.element} size={362} priority />
+            <div className="absolute top-[67px] -left-[35px]">
+              <CharacterImage zodiac={character.zodiac} element={character.element} size={345} priority />
             </div>
           )}
-          <div className="absolute inset-x-5 bottom-4">
+          <div className="absolute inset-x-6 bottom-[29px] space-y-4">
             <Link
               href="/chat/room"
-              className="flex h-[52px] items-center justify-center rounded-xl bg-primary text-base font-semibold text-white active:bg-primary-dark"
+              className="flex h-14 items-center justify-center rounded-[20px] bg-primary text-[19px] font-bold text-white active:bg-primary-dark"
             >
               대화 시작하기
+            </Link>
+            <Link
+              href="/chat/history"
+              className="flex h-14 items-center justify-center rounded-[20px] border border-[#cbd4d2] bg-white text-[19px] font-bold text-ink active:bg-gray-50"
+            >
+              기록 보기
             </Link>
           </div>
         </div>
