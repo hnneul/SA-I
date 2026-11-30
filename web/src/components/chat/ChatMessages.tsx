@@ -28,7 +28,7 @@ export default function ChatMessages({ messages, character, name }: Props) {
             )}
             {m.from === "me" ? (
               <div className="flex justify-end pt-2">
-                <p className="max-w-[78%] rounded-2xl rounded-tr-md bg-mint-200/80 px-4 py-2.5 text-[15px] leading-[1.55]">{m.text}</p>
+                <p className="max-w-[78%] rounded-2xl rounded-tr-md bg-mint-200/80 px-4 py-2.5 text-[15px] leading-[1.55] text-pretty">{m.text}</p>
               </div>
             ) : (
               <div className={`flex gap-2 ${prevSame ? "" : "pt-3"}`}>
@@ -39,7 +39,7 @@ export default function ChatMessages({ messages, character, name }: Props) {
                 </div>
                 <div className="max-w-[78%]">
                   {!prevSame && <p className="mb-1 text-[12px] text-ink-sub">{name}</p>}
-                  <p className="rounded-2xl rounded-tl-md border border-line/60 bg-white px-4 py-3 text-[15px] leading-[1.55] whitespace-pre-line">{m.text}</p>
+                  <p className="rounded-2xl rounded-tl-md border border-line/60 bg-white px-4 py-3 text-[15px] leading-[1.55] whitespace-pre-line text-pretty">{m.text}</p>
                 </div>
               </div>
             )}
