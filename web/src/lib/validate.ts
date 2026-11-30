@@ -32,7 +32,7 @@ export const isCharacterName = (v: string) => /^[가-힣0-9]{2,8}$/.test(v);
 export function characterNameError(v: string): string | null {
   if (!v) return null;
   if (!/^[가-힣ㄱ-ㅎㅏ-ㅣ0-9]+$/.test(v)) return "한글 또는 숫자만 입력해 주세요.";
-  if (v.length < 2) return "2자 이상 입력해 주세요.";
+  if (v.length < 2) return "2글자 이상으로 작성해주세요";
   if (v.length > 8) return "8자 이하로 입력해 주세요.";
   return null;
 }

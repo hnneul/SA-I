@@ -18,7 +18,7 @@ export default function Toast({ show, children, action, icon, bottom = 96 }: Toa
       role="status"
       aria-live="polite"
       style={{ bottom }}
-      className={`pointer-events-none fixed inset-x-0 z-30 mx-auto max-w-[393px] px-4 transition-all duration-300 ${
+      className={`pointer-events-none fixed inset-x-0 z-30 mx-auto max-w-app px-4 transition-all duration-300 ${
         show ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
       }`}
     >

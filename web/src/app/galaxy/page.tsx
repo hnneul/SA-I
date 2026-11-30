@@ -9,8 +9,8 @@ import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
 import { ZODIAC_LABEL, type Zodiac } from "@/lib/characters";
 import { CONSTELLATIONS } from "@/lib/constellations";
-import { allDays, parseKey, saveToGalaxy } from "@/lib/records";
-import { setState, todayKey, useAppState } from "@/lib/store";
+import { allDays, ConstellationRequired, fetchGalaxy, parseKey, saveToday, type GalaxyMonth } from "@/lib/records";
+import { todayKey, useAppState } from "@/lib/store";
 
 const ZODIACS: Zodiac[] = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"];
 
@@ -26,17 +26,35 @@ type Mode = "view" | "saving" | "saved" | "select" | "chosen";
 // 나의 은하계 (Figma v4): 달마다 십이지신 별자리 하나를 골라, 부적을 저장한 날마다 점을 이어 감
 // 오늘의 조각(기분·기록)을 남기면 그 자리에 별이 뜸
 // ?saving=1 부적 저장하고 들어옴 · ?lit=1 오늘의 조각을 막 남김 · ?records=1 기록 모아보기 열기
+// ?pick=1 별자리만 고르고 돌아감 (&next=돌아갈 곳, 없으면 부적 화면)
+// 기록·별자리는 서버(/api/galaxy)에서 받고, 받은 날 기록은 이 기기 상태(s.days)에 합쳐짐
 function Galaxy() {
   const router = useRouter();
   const params = useSearchParams();
   const s = useAppState();
   const today = todayKey();
   const month = today.slice(0, 7);
-  const current = s.constellations[month];
-  const pastMonths = Object.keys(s.constellations)
-    .filter((m) => m < month)
-    .sort();
   const days = allDays(s);
+
+  const [galaxy, setGalaxy] = useState<GalaxyMonth | null>(null);
+  const [failed, setFailed] = useState(false);
+  // 이번 달 별자리를 아직 안 골랐을 때 보여 줄 지난 두 달 별자리
+  const [past, setPast] = useState<Record<string, Zodiac>>({});
+  const current = galaxy?.constellation ?? undefined;
+  const pastMonths = Object.keys(past).sort();
+
+  useEffect(() => {
+    fetchGalaxy()
+      .then(async (g) => {
+        setGalaxy(g);
+        if (g.constellation) return;
+        const d = parseKey(`${g.month}-01`);
+        const prev = [1, 2].map((n) => todayKey(new Date(d.getFullYear(), d.getMonth() - n, 1)).slice(0, 7));
+        const olds = await Promise.all(prev.map((m) => fetchGalaxy(m).catch(() => null)));
+        setPast(Object.fromEntries(olds.flatMap((o) => (o?.constellation ? [[o.month, o.constellation]] : []))));
+      })
+      .catch(() => setFailed(true));
+  }, []);
 
   const [mode, setMode] = useState<Mode>(params.get("saving") ? "saving" : params.get("pick") ? "select" : "view");
   // 저장하러 왔는데 이번 달 별자리가 없으면 먼저 고르고, 고르면 저장 완료로
@@ -56,18 +74,17 @@ function Galaxy() {
   }, [params, router]);
 
   useEffect(() => {
-    if (mode !== "saving") return;
-    if (!current) {
-      setPendingSave(true);
-      setMode("select");
-      return;
-    }
-    const t = setTimeout(() => {
-      saveToGalaxy(today);
-      setMode("saved");
-    }, 900);
-    return () => clearTimeout(t);
-  }, [mode, current, today]);
+    if (mode !== "saving" || !galaxy) return;
+    const toSelect = () => (setPendingSave(true), setMode("select"));
+    if (!current) return toSelect();
+    let alive = true;
+    saveToday()
+      .then(() => alive && setMode("saved"))
+      .catch((e) => alive && (e instanceof ConstellationRequired ? toSelect() : (setMode("view"), setFailed(true))));
+    return () => {
+      alive = false;
+    };
+  }, [mode, current, galaxy]);
 
   // 이번 달 진행: 부적을 저장한 날마다 점이 이어지고, 조각을 남긴 만큼 큰 별이 켜짐
   const zodiac = current ?? (pickIdx !== null ? ZODIACS[pickIdx] : null);
@@ -93,21 +110,41 @@ function Galaxy() {
     return () => clearTimeout(t);
   }, [mode]);
 
-  const choose = () => {
-    if (pickIdx === null) return;
-    setState((p) => ({ constellations: { ...p.constellations, [month]: ZODIACS[pickIdx] } }));
-    setMode("chosen");
+  const [choosing, setChoosing] = useState(false);
+  const [chooseError, setChooseError] = useState("");
+  const choose = async () => {
+    if (pickIdx === null || choosing || !galaxy) return;
+    setChoosing(true);
+    setChooseError("");
+    try {
+      const res = await fetch("/api/galaxy/constellation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zodiac: ZODIACS[pickIdx] }),
+      });
+      const body = await res.json().catch(() => ({}));
+      // 409 = 다른 기기에서 이미 고름 → 그 별자리로 이어 감
+      if (!res.ok && res.status !== 409) throw new Error(body.message);
+      const zodiac = (body.zodiac as Zodiac | undefined) ?? ZODIACS[pickIdx];
+      setPickIdx(ZODIACS.indexOf(zodiac));
+      setGalaxy({ ...galaxy, constellation: zodiac });
+      setMode("chosen");
+    } catch (e) {
+      setChooseError((e as Error).message || "별자리를 저장하지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      setChoosing(false);
+    }
   };
   const afterChosen = () => {
-    // 부적 화면에서 "캐릭터 선택하러 가기"로 왔으면 다시 부적 화면으로 (이제 저장할 수 있어요)
+    // 부적·조각 화면에서 별자리만 고르러 왔으면 돌아감 (이제 저장할 수 있어요)
     if (params.get("pick")) {
-      leave(() => router.replace("/talisman?picked=1"));
+      const next = params.get("next");
+      leave(() => router.replace(next?.startsWith("/") ? next : "/talisman?picked=1"));
       return;
     }
     if (pendingSave) {
       setPendingSave(false);
-      saveToGalaxy(today);
-      setMode("saved");
+      setMode("saving");
     } else setMode("view");
   };
 
@@ -139,8 +176,16 @@ function Galaxy() {
         </header>
         {subtitle && <p className="text-center text-[13px] text-white/85">{subtitle}</p>}
 
-        {selecting ? (
-          <Select idx={pickIdx} onIdx={setPickIdx} onChoose={choose} />
+        {failed ? (
+          <div className="mt-[30dvh] flex flex-col items-center px-6 text-center" role="alert">
+            <p className="text-[17px] font-bold">은하계를 불러오지 못했어요</p>
+            <p className="mt-1.5 text-[13px] text-white/75">인터넷 연결을 확인하고 다시 불러와 주세요.</p>
+            <GlassButton className="mt-6" onClick={() => location.reload()}>
+              다시 불러오기
+            </GlassButton>
+          </div>
+        ) : !galaxy ? null : selecting ? (
+          <Select idx={pickIdx} onIdx={setPickIdx} onChoose={choose} busy={choosing} error={chooseError} />
         ) : current ? (
           <>
             <div className="mt-[14dvh] flex justify-center">
@@ -150,7 +195,7 @@ function Galaxy() {
         ) : pastMonths.length > 0 ? (
           <Overview
             months={pastMonths}
-            constellations={s.constellations}
+            constellations={past}
             thisMonth={d.getMonth() + 1}
             year={d.getFullYear()}
             onPick={() => setMode("select")}
@@ -219,7 +264,7 @@ function Galaxy() {
 
       {mode === "chosen" && zodiac && (
         <div
-          className="fixed inset-0 z-40 mx-auto flex max-w-[393px] items-center justify-center bg-black/80 px-5 animate-[fade-in_.2s_ease-out]"
+          className="fixed inset-0 z-40 mx-auto flex max-w-app items-center justify-center bg-black/80 px-5 animate-[fade-in_.2s_ease-out]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="chosen-title"
@@ -246,7 +291,7 @@ function Galaxy() {
 
       {/* 화면 전환 막 (흰색) */}
       {/* 화면 전환 막: 흰 하늘이 아래로 걷히며 밤이 위에서부터 내려옴 (나갈 때는 아래에서 다시 밝아짐) */}
-      <div className="pointer-events-none fixed inset-0 z-[60] mx-auto max-w-[393px] overflow-hidden" aria-hidden="true">
+      <div className="pointer-events-none fixed inset-0 z-[60] mx-auto max-w-app overflow-hidden" aria-hidden="true">
         <div
           className={`absolute inset-x-0 top-0 h-[200%] ${leaving ? "animate-[dawn_1.6s_cubic-bezier(.45,0,.2,1)_forwards]" : "animate-[dusk_1.6s_cubic-bezier(.45,0,.2,1)_forwards]"}`}
           style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 18%, #fff 32%, #fff 100%)" }}
@@ -265,12 +310,13 @@ function Sparkle({ className = "" }: { className?: string }) {
   );
 }
 
-function GlassButton({ children, onClick, className = "" }: { children: React.ReactNode; onClick: () => void; className?: string }) {
+function GlassButton({ children, onClick, className = "", disabled = false }: { children: React.ReactNode; onClick: () => void; className?: string; disabled?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-14 w-full items-center justify-center rounded-[20px] border border-white/45 bg-white/10 text-[19px] font-bold text-white backdrop-blur ${className}`}
+      disabled={disabled}
+      className={`flex h-14 w-full items-center justify-center rounded-[20px] border border-white/45 bg-white/10 text-[19px] font-bold text-white backdrop-blur disabled:opacity-50 ${className}`}
     >
       {children}
     </button>
@@ -278,7 +324,19 @@ function GlassButton({ children, onClick, className = "" }: { children: React.Re
 }
 
 // 별자리 고르기: 위 미리보기(01/12, 좌우 화살표) + 아래 십이지신 그리드
-function Select({ idx, onIdx, onChoose }: { idx: number | null; onIdx: (i: number) => void; onChoose: () => void }) {
+function Select({
+  idx,
+  onIdx,
+  onChoose,
+  busy,
+  error,
+}: {
+  idx: number | null;
+  onIdx: (i: number) => void;
+  onChoose: () => void;
+  busy: boolean;
+  error: string;
+}) {
   const step = (dir: number) => onIdx(((idx ?? (dir > 0 ? -1 : 0)) + dir + 12) % 12);
   return (
     <div className="flex flex-1 flex-col px-5 pb-[43px]">
@@ -325,7 +383,12 @@ function Select({ idx, onIdx, onChoose }: { idx: number | null; onIdx: (i: numbe
           ))}
         </div>
       </section>
-      <GlassButton className="mt-4" onClick={onChoose}>
+      {error && (
+        <p role="alert" className="mt-3 text-center text-[13px] text-[#ffb4b4]">
+          {error}
+        </p>
+      )}
+      <GlassButton className="mt-4" onClick={onChoose} disabled={busy || idx === null}>
         이 별자리 선택하기
       </GlassButton>
     </div>

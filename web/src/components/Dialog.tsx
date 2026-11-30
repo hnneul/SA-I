@@ -1,6 +1,6 @@
 "use client";
 
-import type React from "react";
+import type { ReactNode } from "react";
 
 type DialogProps = {
   open: boolean;
@@ -15,7 +15,7 @@ type DialogProps = {
   /** 확인 버튼 막기 (입력이 비었을 때) */
   confirmDisabled?: boolean;
   /** 제목 아래 입력칸 등 */
-  children?: React.ReactNode;
+  children?: ReactNode;
   /** 제목 왼쪽 정렬 (이름 바꾸기·폴더 만들기처럼 입력칸이 있는 대화상자) */
   pill?: boolean;
 };
@@ -36,7 +36,7 @@ export default function Dialog({
 }: DialogProps) {
   if (!open) return null;
   return (
-    <div className={`fixed inset-0 z-50 mx-auto flex max-w-[393px] items-center justify-center ${pill ? "px-4" : "px-9"}`}>
+    <div className={`fixed inset-0 z-50 mx-auto flex max-w-app items-center justify-center ${pill ? "px-4" : "px-9"}`}>
       <div className="absolute inset-0 bg-black/40 animate-[fade-in_.2s_ease-out]" onClick={onCancel} />
       <div
         role="alertdialog"

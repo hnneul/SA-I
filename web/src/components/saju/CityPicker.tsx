@@ -22,7 +22,7 @@ export default function CityPicker({ initial, headerTitle, onBack, onDone }: Cit
   const results = searchPlaces(q);
 
   return (
-    <div className="fixed inset-0 z-30 mx-auto flex max-w-[393px] flex-col bg-white">
+    <div className="fixed inset-0 z-30 mx-auto flex max-w-app flex-col bg-white">
       <Header back onBack={onBack} title={headerTitle} />
       <div className="flex min-h-0 flex-1 flex-col px-5 pt-2">
         <h2 className="text-[20px] font-bold">태어난 도시를 알려주세요</h2>

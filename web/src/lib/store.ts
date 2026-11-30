@@ -1,10 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { Fortune } from "@/lib/server/fortune";
+import type { ElementKey } from "./sajuMap";
 import { characterFromSaju } from "@/mocks/saju";
 import type { Element } from "./characterAssets";
 import type { TalismanId } from "@/mocks/talisman";
 import type { Zodiac } from "./characters";
+import type { SajuResult } from "./server/saju";
 
 // 백엔드 연동 전까지 쓰는 임시 저장소 (브라우저 localStorage)
 // 나중에 API가 생기면 이 파일의 함수들을 API 호출로 바꾸면 됨
@@ -39,10 +42,7 @@ export type DayRecord = {
   memo?: { text: string; mood?: Mood; at: string };
 };
 
-export type ChatMessage = { from: "bot" | "me"; text: string; date: string; /** 위기 표현 감지 → 아래에 상담 연결 카드 */ crisis?: boolean };
-
-/** 대화 (자동 저장 · 대화 기록에서 보기) */
-export type SavedChat = { id: string; title: string; date: string; messages: ChatMessage[]; folder?: string; updatedAt?: string };
+export type ChatMessage = { from: "bot" | "me"; text: string; date: string; crisis?: boolean };
 
 export type AppState = {
   loggedIn: boolean;
@@ -55,17 +55,14 @@ export type AppState = {
     joinedAt: string;
   } | null;
   saju: SajuInfo | null;
+  /** 서버가 계산한 사주 결과 (POST /api/saju 응답) */
+  sajuResult: SajuResult | null;
   /** 캐릭터 = 띠(zodiac) + 오행(element). 이 두 값으로 riv·이미지 경로가 정해짐 */
   character: { zodiac: Zodiac; element: Element; name: string } | null;
   /** 부적을 마지막으로 뽑은 날 (YYYY-MM-DD) */
   talismanDate: string | null;
   /** 날짜(YYYY-MM-DD)별 부적·메모 기록 */
   days: Record<string, DayRecord>;
-  chats: SavedChat[];
-  /** 대화 폴더 이름들 */
-  folders: string[];
-  /** 달(YYYY-MM)마다 고른 십이지신 별자리 */
-  constellations: Record<string, Zodiac>;
   notifications: {
     fortune: boolean;
     fortuneTime: string; // "08:00"
@@ -83,12 +80,10 @@ const initialState: AppState = {
   loginMethod: null,
   user: null,
   saju: null,
+  sajuResult: null,
   character: null,
   talismanDate: null,
   days: {},
-  chats: [],
-  folders: [],
-  constellations: {},
   notifications: {
     fortune: true,
     fortuneTime: "08:00",
@@ -155,6 +150,51 @@ function subscribe(listener: () => void) {
 /** 화면에서 상태를 읽을 때 사용 */
 export function useAppState(): AppState {
   return useSyncExternalStore(subscribe, getState, () => initialState);
+}
+
+/**
+ * F-01 사주 계산 요청 → 성공하면 입력값과 결과를 저장
+ * 실패하거나 캐릭터 값이 없으면 아무것도 저장하지 않고 throw (화면은 입력값을 그대로 두고 실패 문구를 보여줌)
+ */
+export async function submitSaju(saju: SajuInfo): Promise<SajuResult> {
+  const res = await fetch("/api/saju", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...saju, birthPlace: saju.place }),
+  });
+  if (!res.ok) throw new Error(`saju ${res.status}`);
+  const result = (await res.json()) as SajuResult;
+  if (!result.character?.zodiac || !result.character?.element) throw new Error("no character");
+  setState({ saju, sajuResult: result });
+  return result;
+}
+
+/** F-02 캐릭터 생성 요청 → 서버가 정한 캐릭터(띠·오행)와 이름을 저장. 실패하면 throw */
+export async function submitCharacter(name: string) {
+  const res = await fetch("/api/characters", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`characters ${res.status}`);
+  const character = (await res.json()) as NonNullable<AppState["character"]>;
+  setState({ character });
+}
+
+export type TodayTalisman = { date: string; iljin: string; talisman: TalismanId; myElement: ElementKey; todayElement: ElementKey };
+
+/** 오늘 뽑은 부적 (안 뽑았으면 null). method POST 면 뽑기, 이미 뽑았으면 같은 결과 */
+export async function todayTalisman(method: "GET" | "POST" = "GET"): Promise<TodayTalisman | null> {
+  const res = await fetch("/api/talismans/today", { method });
+  if (!res.ok) throw new Error(`talismans ${res.status}`);
+  return res.json();
+}
+
+/** 오늘의 운세 상세 (부적을 뽑은 뒤). 처음 한 번은 서버가 AI로 만들어서 몇 초 걸리고 크레딧을 씀 */
+export async function todayFortune(): Promise<Fortune> {
+  const res = await fetch("/api/fortunes/today");
+  if (!res.ok) throw new Error(`fortunes ${res.status}`);
+  return res.json();
 }
 
 /** 오늘 날짜 YYYY-MM-DD */

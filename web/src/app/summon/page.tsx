@@ -6,9 +6,8 @@ import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import CharacterRive from "@/components/CharacterRive";
 import Header from "@/components/Header";
-import { getState, setState } from "@/lib/store";
+import { getState, submitCharacter } from "@/lib/store";
 import { characterNameError, isCharacterName } from "@/lib/validate";
-import { characterFromSaju } from "@/mocks/saju";
 
 // F-02 사주 캐릭터 생성 (Figma v4 · 캐릭터 소환): 두근두근 → 반가워요 → 이름 짓기 → 홈
 type Step = "loading" | "born" | "name";
@@ -19,9 +18,13 @@ export default function SummonPage() {
   const router = useRouter();
   const [step, setStep] = useState<Step>("loading");
   const [name, setName] = useState("");
-  const saju = getState().saju;
-  // 실제로는 사주 API가 돌려준 { zodiac, element } 를 씀
-  const born = characterFromSaju(saju ?? { year: 2004 });
+  // 사주 API가 돌려준 { zodiac, element } (사주 입력 화면에서 저장)
+  const born = getState().sajuResult?.character;
+
+  // 사주 결과 없이 들어오면 입력 화면으로
+  useEffect(() => {
+    if (!born) router.replace("/saju/input");
+  }, [born, router]);
 
   // 두근두근 화면은 잠깐 보여주고 결과로 (실제로는 API 응답을 받으면 넘어감)
   useEffect(() => {
@@ -31,13 +34,25 @@ export default function SummonPage() {
   }, [step]);
 
   const [tried, setTried] = useState(false);
-  const onMeet = () => {
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const onMeet = async () => {
     // Figma: 버튼은 늘 눌리고, 조건에 안 맞으면 아래에 빨간 안내
     setTried(true);
-    if (!isCharacterName(name)) return;
-    setState({ character: { ...born, name } });
-    router.replace("/home");
+    if (!isCharacterName(name) || saving) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      await submitCharacter(name);
+      router.replace("/home");
+    } catch {
+      // ponytail: 실패 화면·문구는 명세 [미정], 정해지면 교체
+      setFailed(true);
+      setSaving(false);
+    }
   };
+
+  if (!born) return null;
 
   if (step === "loading") {
     return (
@@ -126,7 +141,14 @@ export default function SummonPage() {
         </p>
       </div>
       <div className="relative mt-auto px-6 pb-[43px]">
-        <Button onClick={onMeet}>캐릭터 만나러 가기</Button>
+        {failed && (
+          <p role="alert" className="mb-3 text-center text-[13px] text-error">
+            캐릭터를 만들지 못했어요. 다시 시도해 주세요.
+          </p>
+        )}
+        <Button disabled={saving} onClick={onMeet}>
+          캐릭터 만나러 가기
+        </Button>
       </div>
     </main>
   );

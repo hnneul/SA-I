@@ -61,7 +61,7 @@ export default function RecordsDrawer({ open, onClose, days, onNavigate }: Props
     .reverse();
 
   return (
-    <div className="fixed inset-0 z-40 mx-auto max-w-[393px]">
+    <div className="fixed inset-0 z-40 mx-auto max-w-app">
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-black/45 animate-[fade-in_.2s_ease-out]" />
       <aside
         role="dialog"

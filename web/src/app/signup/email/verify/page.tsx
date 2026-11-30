@@ -19,7 +19,7 @@ function VerifyEmail() {
   const [loading, setLoading] = useState(false);
   const timer = useCountdown(180);
   // 재전송은 1분에 한 번
-  const lock = useCountdown(60);
+  const lock = useCountdown(0);
   const [resent, setResent] = useState(false);
   const lockLeft = lock.left;
 

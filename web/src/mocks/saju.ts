@@ -27,15 +27,3 @@ export function elementFromYear(year: number): ElementKey {
 export function characterFromSaju(saju: { year: number }): { zodiac: Zodiac; element: ElementKey } {
   return { zodiac: zodiacFromYear(saju.year), element: elementFromYear(saju.year) };
 }
-/**
- * 임시: 사주 계산 요청 (실제로는 POST /api/saju)
- * 인터넷이 끊겨 있으면 실패로 돌려줘서 "결과를 불러오지 못했어요" 화면을 확인할 수 있음
- */
-export function requestSaju(saju: { year: number }): Promise<{ zodiac: Zodiac; element: ElementKey }> {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (typeof navigator !== "undefined" && !navigator.onLine) reject(new Error("offline"));
-      else resolve(characterFromSaju(saju));
-    }, 400);
-  });
-}

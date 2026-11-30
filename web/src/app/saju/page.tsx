@@ -13,14 +13,7 @@ export default function SajuIntroPage() {
             className="absolute -top-28 left-1/2 h-[340px] w-[340px] -translate-x-1/2 rounded-full"
             style={{ background: "radial-gradient(circle, rgba(120,235,180,0.55) 0%, rgba(185,239,227,0.3) 40%, rgba(255,255,255,0) 70%)" }}
           />
-          <Image
-            src="/images/mascot/orb-ring.webp"
-            alt=""
-            width={120}
-            height={120}
-            priority
-            className="relative w-[112px] animate-[float_3s_ease-in-out_infinite]"
-          />
+          <Image src="/images/mascot/orb-ring.webp" alt="" width={120} height={120} priority className="relative w-[96px] animate-[float_3s_ease-in-out_infinite]" />
           <Image src="/images/icons/hands.webp" alt="" width={92} height={40} className="relative -mt-1 w-[92px]" />
         </div>
 
@@ -30,7 +23,7 @@ export default function SajuIntroPage() {
         <p className="mt-3 text-center text-[13px] leading-[1.6] text-ink-sub">
           태어난 정보를 알려주시면
           <br />
-          나의 성향과 오늘의 부적의 소개해드릴게요.
+          나의 성향과 오늘의 부적의 소개해 드릴게요.
         </p>
 
         <Link

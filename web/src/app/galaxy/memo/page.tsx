@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
-import { dayRecord, saveMemo } from "@/lib/records";
+import { ConstellationRequired, dayRecord, saveToday } from "@/lib/records";
 import { todayKey, type Mood } from "@/lib/store";
 import { TALISMANS } from "@/mocks/talisman";
 
@@ -19,16 +19,28 @@ export default function PiecePage() {
   const [mood, setMood] = useState<Mood | undefined>(r?.memo?.mood);
   const [text, setText] = useState(r?.memo?.text ?? "");
   const [done, setDone] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
 
   // 부적을 아직 안 뽑았으면 먼저 뽑기로
   useEffect(() => {
     if (!r) router.replace("/talisman");
   }, [r, router]);
 
-  const save = () => {
-    if (!text.trim()) return;
-    saveMemo(date, text.trim(), mood);
-    setDone(true);
+  const save = async () => {
+    if (!text.trim() || saving) return;
+    setSaving(true);
+    setError(false);
+    try {
+      await saveToday({ mood: mood ?? null, memo: text.trim() });
+      setDone(true);
+    } catch (e) {
+      // 이번 달 별자리부터 고르고 다시 쓰러 돌아옴
+      if (e instanceof ConstellationRequired) return router.push(`/galaxy?pick=1&next=${encodeURIComponent("/galaxy/memo")}`);
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (done) {
@@ -97,8 +109,13 @@ export default function PiecePage() {
           className="mt-3 h-[186px] resize-none rounded-[16px] border border-line px-4 py-4 text-[15px] leading-[1.6] outline-none placeholder:text-ink-muted focus:border-primary"
         />
         <p className="mt-2 text-[12px] text-ink-muted tabular-nums">{text.length}/100</p>
+        {error && (
+          <p role="alert" className="mt-4 text-[13px] text-error">
+            저장하지 못했어요. 다시 시도해 주세요.
+          </p>
+        )}
         <div className="mt-auto pt-6">
-          <Button disabled={!text.trim()} onClick={save}>
+          <Button disabled={!text.trim() || saving} onClick={save}>
             저장하기
           </Button>
         </div>

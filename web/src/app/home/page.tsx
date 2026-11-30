@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import Header from "@/components/Header";
 import DateWave from "@/components/home/DateWave";
 import HomeRoom from "@/components/home/HomeRoom";
@@ -13,10 +15,17 @@ import { todayKey, useAppState } from "@/lib/store";
 
 // F-10 오늘 홈 (06)
 export default function HomePage() {
+  const router = useRouter();
   const s = useAppState();
   const { character, talismanDate, saju } = s;
   const key = todayKey();
-  const drawn = talismanDate === key;
+  // 뽑기만 하고 저장 안 했으면 '뽑기 전' 카드 (피그마 06-D 메모)
+  const drawn = talismanDate === key && !!s.days[key]?.saved;
+
+  // 사주는 있는데 캐릭터가 없으면 소환 화면으로 (F-02: 홈을 거치지 않음)
+  useEffect(() => {
+    if (saju && !character) router.replace("/summon");
+  }, [saju, character, router]);
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -37,12 +46,12 @@ export default function HomePage() {
         ) : (
           <section className="relative h-[343px] overflow-hidden rounded-3xl bg-mint-100">
             <Image src="/images/backgrounds/home-room.webp" alt="" fill priority className="object-cover object-[center_30%]" />
-            {/* 사주 입력 전 (06-H) / 사주는 있는데 캐릭터를 아직 안 만든 경우 */}
+            {/* 사주 입력 전 (06-H) */}
             <SpeechBubble className="absolute top-[70px] left-1/2 w-[230px] -translate-x-1/2">
               아직 캐릭터가 없어요.
-              {!saju && <span className="block">사주를 알려 주면 만날 수 있어요</span>}
-              <Link href={saju ? "/summon" : "/saju"} className="mt-0.5 flex items-center gap-0.5 font-semibold whitespace-nowrap text-primary">
-                {saju ? "우리 함께 만들러 가볼까요?" : "사주 입력하기"} <ArrowRightIcon className="h-3.5 w-3.5" />
+              <span className="block">사주를 알려 주면 만날 수 있어요</span>
+              <Link href="/saju" className="mt-0.5 flex items-center gap-0.5 font-semibold whitespace-nowrap text-primary">
+                사주 입력하기 <ArrowRightIcon className="h-3.5 w-3.5" />
               </Link>
             </SpeechBubble>
           </section>

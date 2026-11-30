@@ -1,108 +1,106 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import ChatMessages from "@/components/chat/ChatMessages";
 import Header from "@/components/Header";
 import { MenuIcon, SendIcon } from "@/components/icons";
+import Toast from "@/components/Toast";
 import { callName, withSubject } from "@/lib/format";
-import { findChat, upsertChat } from "@/lib/records";
 import { todayKey, useAppState, type ChatMessage } from "@/lib/store";
-import { askOracle, followUp, GREETING, isCrisis, RECOMMENDED } from "@/mocks/chat";
+import { GREETING, RECOMMENDED } from "@/mocks/chat";
 
-// F-03 AI 오라클 챗 (07-B, Figma v4 자동 저장)
-// 첫 메시지를 보내면 대화가 생기고, 같은 대화에 자동으로 이어 저장 (입력 없이 나가면 빈 대화를 만들지 않음)
-// 오른쪽 위 ≡ → 대화 기록
-// ?q=질문 다른 화면에서 질문을 들고 들어옴 · ?continue=대화id 지난 대화 이어서 하기
+// F-03 챗 대화방 (07-B). 첫 메시지를 보내는 순간 서버에 대화가 생기고 자동 저장됨 (저장 버튼 없음)
+// ?id=대화id 이어서 이야기하기 · ?q=질문 다른 화면에서 질문을 들고 들어옴
+type Row = { sender: "bot" | "me"; content: string; crisis: boolean; created_at: string };
+const toMessage = (r: Row): ChatMessage => ({
+  from: r.sender,
+  text: r.content,
+  date: todayKey(new Date(r.created_at)),
+  crisis: r.crisis,
+});
+
 function ChatRoom() {
+  const router = useRouter();
   const params = useSearchParams();
   const q = params.get("q");
-  const continueId = params.get("continue");
   const { character } = useAppState();
   const name = callName(character?.name ?? "몽이");
-  const today = todayKey();
 
-  const [chatId] = useState(() => continueId ?? `chat-${Date.now()}`);
-  const [prev] = useState(() => (continueId ? findChat(continueId) : undefined));
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    if (prev) return [...prev.messages, { from: "bot", text: followUp(prev.title, prev.date), date: today }];
-    return [{ from: "bot", text: GREETING, date: today }];
-  });
+  const [id, setId] = useState(params.get("id"));
+  const [title, setTitle] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>(() =>
+    params.get("id") ? [] : [{ from: "bot", text: GREETING, date: todayKey() }],
+  );
+  const [loading, setLoading] = useState(!!params.get("id"));
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
 
-  const talkedToday = messages.some((m) => m.from === "me" && m.date === today);
   const talked = messages.some((m) => m.from === "me");
+
+  // 이어서 이야기하기: 지난 대화 불러오기
+  useEffect(() => {
+    const first = params.get("id");
+    if (!first) return;
+    fetch(`/api/chats/${first}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error((await r.json()).message);
+        const chat = await r.json();
+        setTitle(chat.title);
+        setMessages(chat.messages.map(toMessage));
+      })
+      .catch((e) => setError(e.message || "대화를 불러오지 못했어요."))
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, typing]);
 
-  // 자동 저장: 내가 한 마디라도 했으면 저장 (제목 = 첫 질문, 폴더·이름은 그대로)
-  const persist = (list: ChatMessage[]) => {
-    const first = list.find((m) => m.from === "me");
-    if (!first) return;
-    const cur = findChat(chatId);
-    upsertChat({
-      id: chatId,
-      title: cur?.title ?? prev?.title ?? first.text,
-      folder: cur?.folder ?? prev?.folder,
-      date: cur?.date ?? prev?.date ?? first.date,
-      messages: list,
-      updatedAt: new Date().toISOString(),
-    });
-  };
-
-  // 답장 말풍선들 · 위험한 말이었으면 마지막 답장 아래에 상담 연결 카드
-  const toBot = (replies: string[], asked: string): ChatMessage[] =>
-    replies.map((r, i) => ({ from: "bot", text: r, date: today, ...(i === replies.length - 1 && isCrisis(asked) ? { crisis: true } : {}) }));
+  useEffect(() => {
+    if (!error) return;
+    const t = setTimeout(() => setError(""), 3000);
+    return () => clearTimeout(t);
+  }, [error]);
 
   const send = async (text: string) => {
     const t = text.trim();
-    if (!t || typing) return;
+    if (!t || typing || loading) return;
     setInput("");
-    setFailed(null);
-    const withMe = [...messages, { from: "me" as const, text: t, date: today }];
-    setMessages(withMe);
-    persist(withMe);
+    setMessages((m) => [...m, { from: "me", text: t, date: todayKey() }]);
     setTyping(true);
     try {
-      const replies = await askOracle(t);
-      const next = [...withMe, ...toBot(replies, t)];
-      setMessages(next);
-      persist(next);
-    } catch {
-      // 실패하면 질문은 남겨 두고 다시 시도할 수 있게
-      setFailed(t);
-    } finally {
-      setTyping(false);
-    }
-  };
-
-  const retry = async () => {
-    if (!failed) return;
-    const t = failed;
-    setFailed(null);
-    setTyping(true);
-    try {
-      const replies = await askOracle(t);
-      setMessages((m) => {
-        const next = [...m, ...toBot(replies, t)];
-        persist(next);
-        return next;
+      const r = await fetch("/api/chats/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: id, content: t }),
       });
-    } catch {
-      setFailed(t);
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.message);
+      const rows: Row[] = body.messages;
+      // 서버 기록으로 교체: 새 대화면 첫 인사부터, 이어서면 내 메시지부터 돌아옴
+      setMessages((m) => (id ? [...m.slice(0, -1), ...rows.map(toMessage)] : rows.map(toMessage)));
+      if (!id) {
+        setId(body.session.id);
+        setTitle(body.session.title);
+        router.replace(`/chat/room?id=${body.session.id}`); // 새로고침해도 같은 대화
+      }
+    } catch (e) {
+      // 서버가 이번 메시지를 되돌렸으니 화면에서도 빼고 입력창에 돌려놓음
+      setMessages((m) => m.slice(0, -1));
+      setInput(t);
+      setError((e as Error).message || "답을 받지 못했어요. 다시 보내 주세요.");
     } finally {
       setTyping(false);
     }
   };
 
-  // 다른 화면에서 질문을 들고 들어온 경우 (예: 오늘 운세 물어보기)
+  // 다른 화면에서 질문을 들고 들어온 경우 (예: 사주 맵에서 더 물어보기)
   useEffect(() => {
     if (q && !asked.current) {
       asked.current = true;
@@ -115,9 +113,9 @@ function ChatRoom() {
     <main className="flex h-dvh flex-col bg-gradient-to-b from-mint-100 via-mint-50 to-white">
       <Header
         back
-        title={talked ? roomTitle(findChat(chatId)?.title ?? messages.find((m) => m.from === "me")?.text ?? name) : name}
+        title={title ? roomTitle(title) : name}
         right={
-          <Link href="/chat/history" aria-label="대화 기록" className="-mr-1 flex h-9 w-9 items-center justify-center">
+          <Link href={id ? `/chat/history?current=${id}` : "/chat/history"} aria-label="대화 기록" className="p-1">
             <MenuIcon className="h-6 w-6" />
           </Link>
         }
@@ -134,17 +132,10 @@ function ChatRoom() {
             </span>
           </div>
         )}
-        {failed && (
-          <div className="flex justify-end pt-2" role="alert">
-            <button type="button" onClick={retry} className="text-[12px] font-bold text-error">
-              답을 받지 못했어요 · 다시 보내기
-            </button>
-          </div>
-        )}
         <div ref={endRef} />
       </div>
 
-      {!talked && (
+      {!talked && !id && (
         <div className="px-4 pb-3">
           <p className="mb-2 text-[13px] text-ink-sub">추천 질문</p>
           <div className="space-y-2">
@@ -172,19 +163,24 @@ function ChatRoom() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={talkedToday ? "이어서 이야기하기" : "하고 싶은 말을 적어 줘"}
+          maxLength={500}
+          placeholder={talked ? "이어서 이야기하기" : "하고 싶은 말을 적어 줘"}
           aria-label="메시지 입력"
           className="h-11 min-w-0 flex-1 rounded-xl border border-line px-4 text-[15px] outline-none focus:border-primary"
         />
         <button
           type="submit"
           aria-label="보내기"
-          disabled={!input.trim() || typing}
+          disabled={!input.trim() || typing || loading}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:bg-disabled"
         >
           <SendIcon className="h-5 w-5" />
         </button>
       </form>
+
+      <Toast show={!!error} bottom={80}>
+        {error}
+      </Toast>
     </main>
   );
 }

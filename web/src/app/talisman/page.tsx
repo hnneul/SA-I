@@ -8,13 +8,28 @@ import Button from "@/components/Button";
 import Header from "@/components/Header";
 import { RefreshIcon } from "@/components/icons";
 import { callName, withSubject } from "@/lib/format";
-import { longDate, saveDraw } from "@/lib/records";
-import { getState, todayKey } from "@/lib/store";
-import { drawToday, fortuneFor, TALISMANS, talismanSquare, type TodayFortune } from "@/mocks/talisman";
+import { fetchGalaxy, longDate, saveDraw } from "@/lib/records";
+import { getState, todayFortune, todayKey, todayTalisman, type TodayTalisman } from "@/lib/store";
+import { ELEMENT_STYLE } from "@/lib/sajuMap";
+import { fortuneFor, TALISMANS, talismanSquare, type TodayFortune } from "@/mocks/talisman";
 
 // 06-D 오늘의 부적 뽑기 (하루 한 번)
 // 결과는 서버가 사주로 먼저 정하고, 뽑기 화면은 연출만 맡음
-type Step = "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
+// "loading" = 이미 뽑았는지 서버에 묻는 중
+type Step = "loading" | "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
+
+// 부적·기운은 서버 값. 이유 설명은 시트를 열 때 AI 운세(GET /fortunes/today)로 바꾸고, 그 전·실패 시엔 이 템플릿
+function toFortune(r: TodayTalisman, name: string): TodayFortune {
+  const my = ELEMENT_STYLE[r.myElement].name;
+  const today = ELEMENT_STYLE[r.todayElement].name;
+  return {
+    ...fortuneFor(r.date),
+    talisman: r.talisman,
+    myElement: my,
+    todayElement: today,
+    reason: `오늘은 ${today} 기운이 들어오는 날이라, 내 ${my} 기운과 어떻게 만나는지 봤어요.\n그래서 ${withSubject(name)} ${TALISMANS[r.talisman].name} 부적을 골랐어요.`,
+  };
+}
 
 function Talisman() {
   const router = useRouter();
@@ -25,17 +40,30 @@ function Talisman() {
   const alreadyDrawn = s.talismanDate === key;
   // 뽑고 은하계에 저장까지 했으면 "이미 뽑았어요" 화면
   const alreadySaved = alreadyDrawn && !!s.days[key]?.saved;
-  const [step, setStep] = useState<Step>(alreadyDrawn ? "reveal" : "idle");
-  const [fortune, setFortune] = useState<TodayFortune | null>(alreadyDrawn ? fortuneFor(key) : null);
+  const [step, setStep] = useState<Step>("loading");
+  const [fortune, setFortune] = useState<TodayFortune | null>(null);
   const [reason, setReason] = useState(false);
+  const [aiLoaded, setAiLoaded] = useState(false);
+
+  // 이미 뽑고 저장까지 했으면 연출 없이 결과
+  useEffect(() => {
+    todayTalisman()
+      .then((r) => {
+        // 저장 안 하고 나갔던 날은 뽑기 전부터. 다시 뽑아도 서버가 같은 부적을 돌려줌
+        if (!r || !getState().days[key]?.saved) return setStep("idle");
+        saveDraw(key, r.talisman);
+        setFortune(toFortune(r, name));
+        setStep("reveal");
+      })
+      .catch(() => setStep("error"));
+  }, [key, name]);
 
   const start = async () => {
     if (step !== "idle") return;
     setStep("drawing");
     try {
-      // 실제로는 API 응답을 받을 때까지 뽑는 동작을 반복
-      const [res] = await Promise.all([drawToday(key), new Promise((r) => setTimeout(r, 1200))]);
-      setFortune(res);
+      const [r] = await Promise.all([todayTalisman("POST"), new Promise((r) => setTimeout(r, 1200))]);
+      setFortune(toFortune(r!, name));
       setStep("capsule");
     } catch {
       setStep("error");
@@ -51,17 +79,28 @@ function Talisman() {
     return () => clearTimeout(t);
   }, [step, fortune, key]);
 
+  // AI 운세는 이유 시트를 처음 열 때만 부름 (안 여는 사람은 크레딧을 안 씀)
+  const openReason = () => {
+    setReason(true);
+    if (aiLoaded) return;
+    setAiLoaded(true);
+    todayFortune()
+      .then((f) => setFortune((p) => p && { ...p, ...f }))
+      .catch(() => setAiLoaded(false));
+  };
+
   // 이번 달 별자리를 아직 안 골랐으면 먼저 고르러 가게 안내 (Figma 02 · 부적 저장 / 별자리 선택 안내)
   const [needPick, setNeedPick] = useState(false);
   const picked = !!params.get("picked");
   // 저장하면 은하계로 가서 점이 생기는 걸 보여줌
-  const saveToGalaxy = () => {
-    if (!s.constellations[key.slice(0, 7)]) {
-      setNeedPick(true);
-      return;
-    }
+  // 별자리는 서버에 있음. 못 물어보면 은하계 화면이 저장할 때 다시 확인함
+  const saveToGalaxy = async () => {
+    const g = await fetchGalaxy().catch(() => null);
+    if (g && !g.constellation) return setNeedPick(true);
     router.push("/galaxy?saving=1");
   };
+
+  if (step === "loading") return <main className="min-h-dvh" />;
 
   if (step === "error") {
     return (
@@ -106,7 +145,7 @@ function Talisman() {
           {alreadySaved ? (
             <p className="mt-4 text-[12px] text-ink-sub">오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요.</p>
           ) : (
-            <button type="button" onClick={() => setReason(true)} className="mt-4 text-[13px] font-bold text-primary-dark">
+            <button type="button" onClick={openReason} className="mt-4 text-[13px] font-bold text-primary-dark">
               이 부적이 나온 이유 보기 ›
             </button>
           )}
@@ -126,7 +165,7 @@ function Talisman() {
 
         {needPick && (
           <div
-            className="fixed inset-0 z-50 mx-auto flex max-w-[393px] items-center justify-center px-6"
+            className="fixed inset-0 z-50 mx-auto flex max-w-app items-center justify-center px-6"
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="pick-title"

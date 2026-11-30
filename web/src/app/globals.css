@@ -3,6 +3,9 @@
 
 /* SA:I 디자인 토큰 - 와이어프레임 PDF에서 뽑은 색상 */
 @theme {
+  /* 앱 화면 폭: 피그마 기준 iPhone 16 Pro·17 (402pt), max-w-app으로 씀 */
+  --container-app: 402px;
+
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
   /* 메인 민트 (버튼·선택 상태) */
@@ -196,12 +199,19 @@ body {
 /* 데스크톱에서 볼 때도 폰 화면 폭으로 고정 */
 .app-frame {
   width: 100%;
-  max-width: 393px;
+  max-width: var(--container-app);
   min-height: 100dvh;
   margin: 0 auto;
   background: #ffffff;
   position: relative;
   overflow-x: hidden;
+}
+
+/* 폰 폭에선 바깥 회색이 상태바 영역에만 비쳐 보여서 흰색으로 */
+@media (max-width: 499px) {
+  body {
+    background: #ffffff;
+  }
 }
 
 /* 은하계: 오늘 생긴 점 — 아래에서 떠오르며 잠깐 밝게 */
