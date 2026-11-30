@@ -76,6 +76,23 @@ export function parseSajuInput(body: unknown): SajuInput {
   return input;
 }
 
+/** saju 테이블 한 줄 → 계산 입력 */
+export function sajuInputOf(row: {
+  birth_year: number; birth_month: number; birth_day: number; calendar: "solar" | "lunar"; leap_month: boolean;
+  birth_time: string | null; birth_place: string | null; gender: "female" | "male";
+}): SajuInput {
+  return {
+    year: row.birth_year,
+    month: row.birth_month,
+    day: row.birth_day,
+    calendar: row.calendar,
+    leapMonth: row.leap_month,
+    time: row.birth_time?.slice(0, 5) ?? null, // DB는 "HH:MM:SS"
+    birthPlace: row.birth_place,
+    gender: row.gender,
+  };
+}
+
 /** 오늘 날짜 (한국 기준) YYYY-MM-DD */
 export function today() {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });

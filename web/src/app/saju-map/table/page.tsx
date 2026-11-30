@@ -195,7 +195,7 @@ export default function SajuTablePage() {
                   <span className="text-[12px] text-ink-sub">{s.note}</span>
                 </div>
                 <div className="mt-2">
-                  <LuckStrip columns={s.columns} current={s.current} />
+                  <LuckStrip columns={s.columns} current={s.current} scroll />
                 </div>
               </section>
             ))}

@@ -16,8 +16,8 @@ import { fourPillarsOf, type SajuInput, type SajuResult } from "./saju";
 // F-11 사주 맵 쉬운 버전 01 내 사주 표 · 02 내 사주 속 기운 · 03 대운 구간 (서버 전용)
 // 템플릿이라 저장하지 않고 열 때마다 계산 (문구를 고치면 바로 반영). 02 규칙: docs/saju-map-relations.md
 
-const KEY: Record<FiveElement, ElementKey> = { 목: "wood", 화: "fire", 토: "earth", 금: "metal", 수: "water" };
-const NAME: Record<ElementKey, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "물" };
+export const KEY: Record<FiveElement, ElementKey> = { 목: "wood", 화: "fire", 토: "earth", 금: "metal", 수: "water" };
+export const NAME: Record<ElementKey, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "물" };
 
 type Pos = "hour" | "day" | "month" | "year";
 type Row = "stem" | "branch";
@@ -44,7 +44,7 @@ const SLOT_MEANING: Record<Exclude<Slot, "day.stem">, string> = {
 };
 
 // 01 십성 설명: "나와는 {…}"
-const TEN_GOD_DESC: Record<TenGod, string> = {
+export const TEN_GOD_DESC: Record<TenGod, string> = {
   비견: "어깨를 나란히 하는 친구 같은 사이예요.",
   겁재: "힘을 겨루며 함께 크는 경쟁자 같은 사이예요.",
   식신: "내가 즐겁게 키워 내는 재능 같은 사이예요.",
@@ -76,7 +76,7 @@ const SUPPORTS: Record<ElementKey, ElementKey> = { wood: "water", fire: "wood", 
 const MANAGES: Record<ElementKey, ElementKey> = { wood: "earth", fire: "metal", earth: "water", metal: "wood", water: "fire" };
 
 // 02 1줄 비유: "출발→도착"
-const METAPHOR: Record<string, string> = {
+export const METAPHOR: Record<string, string> = {
   "water→wood": "물을 머금은 나무가 자라듯,",
   "wood→fire": "장작이 불을 살리듯,",
   "fire→earth": "타고 남은 재가 흙에 섞이듯,",
@@ -113,7 +113,7 @@ const TIE_ORDER: Slot[] = ["month.branch", "day.branch", "month.stem", "year.ste
 type Glyph = { slot: Slot; ko: string; hanja: string; element: ElementKey };
 
 /** 받침 있으면 a, 없으면 b ("은"/"는"). 로/으로는 ㄹ받침도 b */
-function josa(word: string, a: string, b: string) {
+export function josa(word: string, a: string, b: string) {
   const c = word.charCodeAt(word.length - 1) - 0xac00;
   const jong = c >= 0 && c < 11172 ? c % 28 : 0;
   return jong === 0 || (a === "으로" && jong === 8) ? b : a;
@@ -217,8 +217,18 @@ export function easyTableAndEnergy(pillars: SajuResult["pillars"]): Pick<EasyMap
   };
 }
 
+/** 나이 = 올해 − 양력 출생 연도 */
+export function ageOf(input: SajuInput, thisYear: number) {
+  return thisYear - (input.calendar === "solar" ? input.year : lunarToSolar(input.year, input.month, input.day, input.leapMonth).year);
+}
+
+/** 나이가 든 대운 칸. ponytail: 첫 대운 전이면 첫 칸을 지금 칸으로 표시 (아직 시작 전이라는 표시는 없음) */
+export function luckIndexOf(luck: { age: number }[], age: number) {
+  return Math.max(0, luck.findLastIndex((l) => l.age <= age));
+}
+
 /** "기사" → "기사(己巳)" */
-function withHanja(ganji: string) {
+export function withHanja(ganji: string) {
   return `${ganji}(${HEAVENLY_STEMS_HANJA[HEAVENLY_STEMS.indexOf(ganji[0] as HeavenlyStem)]}${EARTHLY_BRANCHES_HANJA[EARTHLY_BRANCHES.indexOf(ganji[1] as EarthlyBranch)]})`;
 }
 
@@ -228,10 +238,7 @@ function withHanja(ganji: string) {
  */
 export function decadeOf(input: SajuInput, thisYear: number): EasyMap["flow"]["decade"] {
   const luck = fourPillarsOf(input).luckPillars!.pillars;
-  const birthYear = input.calendar === "solar" ? input.year : lunarToSolar(input.year, input.month, input.day, input.leapMonth).year;
-  const age = thisYear - birthYear;
-  // ponytail: 첫 대운 전이면 첫 구간을 지금 구간으로 표시 (아직 시작 전이라는 표시는 없음)
-  const now = Math.max(0, luck.findLastIndex((l) => l.age <= age));
+  const now = luckIndexOf(luck, ageOf(input, thisYear));
   const start = Math.min(Math.max(now - 1, 0), luck.length - 3);
   return {
     label: `${luck[now].age}세 구간`,
@@ -261,7 +268,7 @@ function ganjiOf(me: HeavenlyStem, ganji: string, unit: "때" | "해" | "달") {
 }
 
 /** 그 해 7월 1일 정오의 연주(세운), 그 달 15일 정오의 월주(월운) */
-function yearMonthGanji(year: number, month: number) {
+export function yearMonthGanji(year: number, month: number) {
   const at = (m: number, d: number) =>
     fourPillarsOf({ year, month: m, day: d, calendar: "solar", leapMonth: false, time: "12:00", birthPlace: null, gender: "female" }).toObject();
   return { year: at(7, 1).year, month: at(month, 15).month };

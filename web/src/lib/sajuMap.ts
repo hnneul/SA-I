@@ -55,9 +55,10 @@ export type EasyMap = {
 export type TraditionalPillar = {
   /** 시주·일주·월주·연주 */
   name: string;
-  stem: Glyph;
+  /** null: 시간 모름으로 비운 칸 (회색 "?") */
+  stem: Glyph | null;
   stemGod: string;
-  branch: Glyph;
+  branch: Glyph | null;
   branchGod: string;
   hidden: string;
   twelve: string;

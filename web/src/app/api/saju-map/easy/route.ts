@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { today, type SajuInput, type SajuResult } from "@/lib/server/saju";
+import { sajuInputOf, today, type SajuResult } from "@/lib/server/saju";
 import { easyMapOf } from "@/lib/server/sajuMap";
 import { generateMapText, withText, type MapText } from "@/lib/server/sajuMapAi";
 import { createClient } from "@/lib/supabase/server";
@@ -17,16 +17,7 @@ export async function GET() {
   if (error) return NextResponse.json({ message: "사주 정보를 불러오지 못했어요." }, { status: 500 });
   if (!data?.result) return NextResponse.json({ message: "아직 사주 정보가 없어요." }, { status: 404 });
 
-  const input: SajuInput = {
-    year: data.birth_year,
-    month: data.birth_month,
-    day: data.birth_day,
-    calendar: data.calendar,
-    leapMonth: data.leap_month,
-    time: data.birth_time?.slice(0, 5) ?? null, // DB는 "HH:MM:SS"
-    birthPlace: data.birth_place,
-    gender: data.gender,
-  };
+  const input = sajuInputOf(data);
   const date = today();
   const month = date.slice(0, 7);
   const { map, hints } = easyMapOf(input, (data.result as SajuResult).pillars, date);
