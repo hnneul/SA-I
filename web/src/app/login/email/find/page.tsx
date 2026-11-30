@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
+import StepBar from "@/components/StepBar";
 import TextField from "@/components/TextField";
 import { InfoIcon } from "@/components/icons";
 import { useCountdown } from "@/lib/useCountdown";
@@ -63,16 +64,14 @@ function FindPassword() {
 
   return (
     <main className="flex min-h-dvh flex-col">
+      {/* 로그인에서: 뒤로 + 로고 (E4-M1) · 마이에서: "비밀번호 찾기" 제목 (15-C2a) */}
       <Header back title={fromMy ? "비밀번호 찾기" : undefined} />
-      <div className="flex flex-1 flex-col px-5 pt-2 pb-8">
-        {!fromMy && (
-          <>
-            <h2 className="text-[20px] font-bold">비밀번호 찾기</h2>
-            <p className="mt-1.5 text-[13px] text-ink-sub">가입한 이메일로 인증번호를 보내 드려요.</p>
-          </>
-        )}
+      <StepBar step={1} />
+      <div className="flex flex-1 flex-col px-5 pt-5 pb-8">
+        <h2 className="text-[20px] font-bold">{fromMy ? "이메일로 본인을 확인해 주세요" : "비밀번호 찾기"}</h2>
+        <p className="mt-1.5 text-[13px] text-ink-sub">{fromMy ? "가입한 이메일로 인증번호를 보내드려요." : "가입한 이메일로 인증번호를 보내 드려요."}</p>
 
-        <div className={`${fromMy ? "mt-2" : "mt-7"} space-y-5`}>
+        <div className="mt-7 space-y-5">
           <TextField
             label="이메일"
             type="email"
@@ -95,7 +94,7 @@ function FindPassword() {
                 type="button"
                 onClick={onSend}
                 disabled={!email || loading || !!emailError || resendLock.left > 0}
-                className={`-mr-4 ml-2 h-full shrink-0 border-l border-line px-4 text-[13px] ${sent ? "text-ink-muted" : "font-semibold text-ink disabled:font-normal disabled:text-ink-muted"}`}
+                className={`-mr-4 ml-2 h-full shrink-0 border-l border-line px-4 text-[13px] ${sent ? "text-ink-muted" : "text-ink underline underline-offset-2 disabled:text-ink-muted"}`}
               >
                 {sent ? "전송 완료" : "인증번호 받기"}
               </button>
@@ -134,7 +133,7 @@ function FindPassword() {
                 <div className="mt-6 flex gap-2 rounded-[12px] border border-line px-4 py-3">
                   <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <p className="text-[12px] leading-5 text-ink-sub">
-                    메일이 오지 않았나요?
+                    {fromMy ? "메일이 오지 않았나요?" : "이메일이 수신되지 않은 경우"}
                     <br />
                     스팸 메일함을 살펴보시거나
                     <br />
@@ -148,7 +147,7 @@ function FindPassword() {
 
         <div className="mt-auto pt-8">
           <Button disabled={!sent || code.length < 6 || loading || !!codeError} onClick={onVerify}>
-            인증 완료
+            {fromMy ? "다음" : "인증 완료"}
           </Button>
         </div>
       </div>

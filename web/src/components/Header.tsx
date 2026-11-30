@@ -19,27 +19,14 @@ type HeaderProps = {
   className?: string;
 };
 
-export default function Header({
-  back = false,
-  onBack,
-  title,
-  hideLogo = false,
-  right,
-  tone = "light",
-  className = "",
-}: HeaderProps) {
+export default function Header({ back = false, onBack, title, hideLogo = false, right, tone = "light", className = "" }: HeaderProps) {
   const router = useRouter();
   const color = tone === "dark" ? "text-white" : "text-ink";
 
   return (
     <header className={`relative flex h-14 shrink-0 items-center gap-2 px-4 ${color} ${className}`}>
       {back && (
-        <button
-          type="button"
-          aria-label="뒤로 가기"
-          onClick={onBack ?? (() => router.back())}
-          className="-ml-1 flex h-9 w-9 items-center justify-center"
-        >
+        <button type="button" aria-label="뒤로 가기" onClick={onBack ?? (() => router.back())} className="-ml-1 flex h-9 w-9 items-center justify-center">
           <ChevronLeftIcon className="h-6 w-6" />
         </button>
       )}

@@ -10,7 +10,19 @@ import { setState, useAppState, type AppState } from "@/lib/store";
 
 type Key = keyof AppState["notifications"];
 
-function Row({ title, desc, checked, onChange, disabled }: { title: string; desc: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function Row({
+  title,
+  desc,
+  checked,
+  onChange,
+  disabled,
+}: {
+  title: string;
+  desc: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) {
   return (
     <div className={`flex items-center gap-3 py-3 ${disabled ? "opacity-40" : ""}`}>
       <div className="flex-1">
@@ -43,7 +55,7 @@ export default function NotificationsPage() {
           <div className="mt-2 flex gap-2 rounded-xl border border-primary/30 bg-mint-50 px-4 py-3">
             <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <div className="text-xs leading-5 text-ink-sub">
-              휴대폰 설정에서 SA:I 알림이 꺼져 있어요. 켜야 아래 알림을 받을 수 있어요.
+              휴대폰 설정에서 SA:I 알림이 꺼져 있어요. 설정을 켜야 아래 알림을 받을 수 있어요.
               <p className="mt-1 font-semibold text-ink">휴대폰 설정 열기 ›</p>
             </div>
           </div>
@@ -65,17 +77,35 @@ export default function NotificationsPage() {
 
         <section className="mt-5">
           <h2 className="text-xs text-ink-sub">대화</h2>
-          <Row title={`${name}의 한마디`} desc={`${withSubject(name)} 가끔 먼저 말을 걸어요`} checked={n.characterTalk} onChange={(v) => set("characterTalk", v)} disabled={osBlocked} />
+          <Row
+            title={`${name}의 한마디`}
+            desc={`${withSubject(name)} 가끔 먼저 말을 걸어요`}
+            checked={n.characterTalk}
+            onChange={(v) => set("characterTalk", v)}
+            disabled={osBlocked}
+          />
         </section>
 
         <section className="mt-5">
           <h2 className="text-xs text-ink-sub">방해 금지</h2>
-          <Row title="밤에는 조용히" desc="오후 9시부터 오전 8시까지는 알림을 보내지 않아요" checked={n.quietNight} onChange={(v) => set("quietNight", v)} disabled={osBlocked} />
+          <Row
+            title="밤에는 조용히"
+            desc="오후 9시부터 오전 8시까지는 알림을 보내지 않아요"
+            checked={n.quietNight}
+            onChange={(v) => set("quietNight", v)}
+            disabled={osBlocked}
+          />
         </section>
 
         <section className="mt-5">
           <h2 className="text-xs text-ink-sub">혜택 · 소식</h2>
-          <Row title="이벤트 · 혜택 알림" desc="새 기능과 이벤트 소식이에요 (광고성 정보)" checked={n.marketing} onChange={(v) => set("marketing", v)} disabled={osBlocked} />
+          <Row
+            title="이벤트 · 혜택 알림"
+            desc="새 기능과 이벤트 소식이에요 (광고성 정보)"
+            checked={n.marketing}
+            onChange={(v) => set("marketing", v)}
+            disabled={osBlocked}
+          />
         </section>
       </div>
     </main>

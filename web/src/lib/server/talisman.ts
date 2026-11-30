@@ -1,6 +1,6 @@
 import { calculateFourPillars, getHeavenlyStemElement, getTenGod } from "manseryeok";
 import type { EarthlyBranch, HeavenlyStem, TenGod } from "manseryeok";
-import type { ElementKey } from "@/mocks/saju";
+import type { ElementKey } from "@/lib/sajuMap";
 import type { TalismanId } from "@/mocks/talisman";
 
 // F-18 오늘의 부적: 오늘 날짜(한국) → 일진 → 내 일간 × 오늘 천간 = 십성 → 기본 부적

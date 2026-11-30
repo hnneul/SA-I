@@ -28,7 +28,7 @@ export default function SajuIntroPage() {
 
         <Link
           href="/saju/input"
-          className="mt-auto flex h-[52px] items-center justify-center rounded-xl bg-primary text-base font-semibold text-white active:bg-primary-dark"
+          className="mt-auto flex h-14 items-center justify-center rounded-[20px] bg-primary text-[19px] font-bold text-white active:bg-primary-dark"
         >
           사주 정보 입력하기
         </Link>

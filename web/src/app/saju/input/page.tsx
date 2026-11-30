@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import BirthFields, { fieldLabel, type BirthFieldsValue } from "@/components/saju/BirthFields";
 import GenderChips, { ExperienceChips } from "@/components/saju/GenderChips";
 import { getState, submitSaju, type Gender, type SajuExperience } from "@/lib/store";
+import { isUnder14 } from "@/lib/validate";
 
 // F-01 나의 사주를 알려주세요 (03) - 생년월일 · 태어난 시간 · 태어난 곳 · 성별 · 사주 경험
 export default function SajuInputPage() {
@@ -24,7 +25,8 @@ export default function SajuInputPage() {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const ready = !!birth.date && (!!birth.time || birth.unknownTime) && !!birth.place && !!gender && !!experience;
+  const under14 = !!birth.date && isUnder14(birth.date);
+  const ready = !!birth.date && !under14 && (!!birth.time || birth.unknownTime) && !!birth.place && !!gender && !!experience;
 
   const onSubmit = async () => {
     if (!ready || !birth.date || !gender) return;
@@ -80,14 +82,19 @@ export default function SajuInputPage() {
         <ExperienceChips value={experience} onChange={setExperience} />
 
         <div className="mt-auto pt-8">
-          <Button disabled={!ready || loading} onClick={onSubmit}>
-            {failed ? "다시 시도하기" : ready ? "나의 사주 캐릭터 만나기" : "결과 보기"}
-          </Button>
+          {under14 && (
+            <p role="alert" className="mb-4 inline-block rounded-[10px] bg-[#fdeeee] px-3 py-2.5 text-[13px] text-error">
+              SA:I는 만 14세 이상만 이용할 수 있어요.
+            </p>
+          )}
           {failed && (
             <p role="alert" className="mt-3 text-center text-[12px] text-error">
               결과를 불러오지 못했어요. 다시 시도해 주세요.
             </p>
           )}
+          <Button disabled={!ready || loading} onClick={onSubmit}>
+            {failed ? "다시 시도하기" : ready ? "나의 사주 캐릭터 만나기" : "결과 보기"}
+          </Button>
         </div>
       </div>
     </main>

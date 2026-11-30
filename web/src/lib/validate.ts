@@ -25,8 +25,6 @@ export function passwordRules(pw: string, old?: string) {
   };
 }
 
-export const onlyDigits = (v: string, max: number) => v.replace(/\D/g, "").slice(0, max);
-
 /** 캐릭터 닉네임: 2~8자 한글 또는 숫자 */
 export const isCharacterName = (v: string) => /^[가-힣0-9]{2,8}$/.test(v);
 
@@ -39,5 +37,12 @@ export function characterNameError(v: string): string | null {
   return null;
 }
 
-/** 프로필 닉네임: 한글 8자까지 */
-export const isNickname = (v: string) => /^[가-힣a-zA-Z0-9]{1,8}$/.test(v);
+/** 만 나이 (생일이 지났는지까지 봄). 음력 생일은 양력으로 보고 대략 계산 */
+export function ageOn(birth: { year: number; month: number; day: number }, today = new Date()) {
+  const y = today.getFullYear() - birth.year;
+  const passed = today.getMonth() + 1 > birth.month || (today.getMonth() + 1 === birth.month && today.getDate() >= birth.day);
+  return passed ? y : y - 1;
+}
+
+/** 만 14세 미만은 가입·이용 불가 (개인정보 보호법 제22조의2 — 법정대리인 동의 절차를 두지 않음) */
+export const isUnder14 = (birth: { year: number; month: number; day: number }) => ageOn(birth) < 14;

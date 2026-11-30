@@ -1,159 +1,135 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import type React from "react";
+import { useEffect, useState } from "react";
 import Button from "@/components/Button";
-import { useEffect, useState, type ReactNode } from "react";
-import { ChatIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, ScrollIcon } from "@/components/icons";
-import { fetchChats, parseKey, shortDate, type ChatSummary } from "@/lib/records";
-import { todayKey, type DayRecord } from "@/lib/store";
-import { callName } from "@/lib/format";
+import { CloseIcon, ScrollIcon } from "@/components/icons";
+import { parseKey } from "@/lib/records";
+import type { DayRecord } from "@/lib/store";
+import { TALISMANS, talismanSquare } from "@/mocks/talisman";
 
 type Props = {
   open: boolean;
   onClose: () => void;
   days: Record<string, DayRecord>;
-  characterName: string;
+  /** 흰 화면으로 넘어갈 때 은하계가 서서히 바뀌도록 이동을 맡김 */
+  onNavigate?: (href: string) => void;
 };
 
-/** 월별로 묶기 ("11월" → 항목들) */
-function byMonth<T>(items: T[], keyOf: (t: T) => string) {
-  const out: { month: string; items: T[] }[] = [];
-  for (const it of items) {
-    const m = `${parseKey(keyOf(it)).getMonth() + 1}월`;
+/** "2026년 12월"로 묶기 */
+function byMonth(keys: string[]) {
+  const out: { month: string; keys: string[] }[] = [];
+  for (const k of keys) {
+    const d = parseKey(k);
+    const m = `${d.getFullYear()}년 ${d.getMonth() + 1}월`;
     const last = out[out.length - 1];
-    if (last?.month === m) last.items.push(it);
-    else out.push({ month: m, items: [it] });
+    if (last?.month === m) last.keys.push(k);
+    else out.push({ month: m, keys: [k] });
   }
   return out;
 }
 
-// 기록 모아보기: 은하계 오른쪽에서 열리는 목록 (부적 / 챗 대화)
-export default function RecordsDrawer({ open, onClose, days, characterName }: Props) {
-  const [openTalisman, setOpenTalisman] = useState(false);
-  const [openChat, setOpenChat] = useState(false);
+// 기록 모아보기 (Figma v4): 은하계 오른쪽에서 열림. 오늘의 조각(부적을 저장한 날) 목록
+export default function RecordsDrawer({ open, onClose, days, onNavigate }: Props) {
+  const go = (href: string) => (e: React.MouseEvent) => {
+    if (!onNavigate) return;
+    e.preventDefault();
+    onNavigate(href);
+  };
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [chats, setChats] = useState<ChatSummary[]>([]);
 
   useEffect(() => {
     if (!open) return;
-    // 대화 목록을 불러오는 동안 회색 칸, 실패하면 다시 불러오기 화면 (부적 기록은 은하계 화면이 이미 받아 둠)
-    let alive = true;
+    // 실제로는 기록 API를 불러오는 동안 회색 칸을 보여줌. 인터넷이 끊겨 있으면 실패 화면
     setLoading(true);
     setFailed(false);
-    fetchChats()
-      .then((list) => alive && setChats(list))
-      .catch(() => alive && setFailed(true))
-      .finally(() => alive && setLoading(false));
-    return () => {
-      alive = false;
-    };
+    const t = setTimeout(() => {
+      setLoading(false);
+      setFailed(typeof navigator !== "undefined" && !navigator.onLine);
+    }, 350);
+    return () => clearTimeout(t);
   }, [open, retry]);
 
   if (!open) return null;
-  const talismanKeys = Object.keys(days).filter((k) => days[k].saved).sort().reverse();
+  const keys = Object.keys(days)
+    .filter((k) => days[k].saved)
+    .sort()
+    .reverse();
 
   return (
     <div className="fixed inset-0 z-40 mx-auto max-w-app">
-      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-black/50 animate-[fade-in_.2s_ease-out]" />
+      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-black/45 animate-[fade-in_.2s_ease-out]" />
       <aside
         role="dialog"
         aria-modal="true"
         aria-label="기록 모아보기"
-        className="absolute inset-y-0 right-0 flex w-[85%] flex-col overflow-y-auto bg-[#262727] px-5 pt-5 pb-10 text-white animate-[fade-in_.2s_ease-out]"
+        className="absolute inset-y-0 right-0 flex w-[80%] flex-col overflow-y-auto rounded-l-[16px] border-l border-white/10 bg-[#13212b]/95 px-4 pt-[18px] pb-10 text-white backdrop-blur animate-[fade-in_.2s_ease-out]"
       >
-        <div className="flex items-start">
+        <div className="flex items-start px-1">
           <div className="flex-1">
             <h2 className="text-[18px] font-bold text-logo">기록 모아보기</h2>
-            <p className="mt-0.5 text-[12px] text-white/80">메모를 남기면 별이 밝게 빛나요</p>
+            <p className="mt-0.5 text-[12px] text-white/85">하루하루가 모여 나만의 밤하늘이 돼요</p>
           </div>
           <button type="button" onClick={onClose} aria-label="닫기" className="-mr-1 p-1">
             <CloseIcon className="h-6 w-6" />
           </button>
         </div>
 
-        {loading ? (
-          <div className="mt-6 space-y-2" aria-busy="true">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="h-11 animate-pulse rounded-[10px] bg-white/10" />
-            ))}
-          </div>
-        ) : failed ? (
-          <div className="mt-8" role="alert">
-            <p className="text-[16px] font-bold">기록을 불러오지 못했어요</p>
-            <p className="mt-1.5 text-[13px] text-white/75">잠시 후 다시 불러와 주세요.</p>
-            <Button className="mt-4" onClick={() => setRetry((n) => n + 1)}>
-              다시 불러오기
-            </Button>
-          </div>
-        ) : (
-          <>
-            <Section icon={<ScrollIcon className="h-5 w-5" />} title="부적" count={talismanKeys.length} open={openTalisman} onToggle={() => setOpenTalisman((v) => !v)}>
-              {talismanKeys.length === 0 ? (
-                <Empty text="아직 뽑은 부적이 없어요" link={{ href: "/talisman", label: "오늘의 부적 뽑기 →" }} />
-              ) : (
-                byMonth(talismanKeys, (k) => k).map((g) => (
-                  <div key={g.month}>
-                    <p className="mt-4 text-[12px] text-white/60">{g.month}</p>
-                    {g.items.map((k) => (
-                      <Link key={k} href={`/galaxy/day?date=${k}`} className="block py-2.5">
-                        <p className="text-[14px] font-bold">{shortDate(k)}</p>
-                        <p className="mt-0.5 truncate text-[12px] text-white/70">{days[k].memo?.text ?? "메모 전"}</p>
-                      </Link>
-                    ))}
-                  </div>
-                ))
-              )}
-            </Section>
+        <div className="mt-3 flex items-center gap-2.5 rounded-[12px] border border-white/20 px-3.5 py-3">
+          <ScrollIcon className="h-5 w-5" />
+          <span className="text-[15px] font-bold">오늘의 조각</span>
+          <span className="text-[12px] text-white/60 tabular-nums">{loading ? "" : keys.length}</span>
+        </div>
 
-            <Section icon={<ChatIcon className="h-5 w-5" />} title="챗 대화" count={chats.length} open={openChat} onToggle={() => setOpenChat((v) => !v)}>
-              {chats.length === 0 ? (
-                <Empty text="아직 나눈 대화가 없어요" link={{ href: "/chat/room", label: `${callName(characterName)}와 이야기하기 →` }} />
-              ) : (
-                byMonth(chats, (c) => todayKey(new Date(c.updated_at))).map((g) => (
-                  <div key={g.month}>
-                    <p className="mt-4 text-[12px] text-white/60">{g.month}</p>
-                    {g.items.map((c) => (
-                      <Link key={c.id} href={`/chat/room?id=${c.id}`} className="block py-2.5">
-                        <p className="truncate text-[14px] font-bold">{c.title}</p>
-                        <p className="mt-0.5 text-[12px] text-white/70">
-                          {shortDate(todayKey(new Date(c.updated_at)))}
-                        </p>
-                      </Link>
-                    ))}
-                  </div>
-                ))
-              )}
-            </Section>
-          </>
-        )}
+        <div className="ml-3 flex-1 border-l border-white/15 pl-5">
+          {loading ? (
+            <div className="mt-4 space-y-2" aria-busy="true">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-11 animate-pulse rounded-[10px] bg-white/10" />
+              ))}
+            </div>
+          ) : failed ? (
+            <div className="mt-6" role="alert">
+              <p className="text-[15px] font-bold">기록을 불러오지 못했어요</p>
+              <p className="mt-1.5 text-[13px] text-white/75">잠시 후 다시 불러와 주세요.</p>
+              <Button className="mt-4" onClick={() => setRetry((n) => n + 1)}>
+                다시 불러오기
+              </Button>
+            </div>
+          ) : keys.length === 0 ? (
+            <div className="mt-4">
+              <p className="text-[13px] text-white/85">아직 빛나는 별이 없어요</p>
+              <Link href="/talisman" onClick={go("/talisman")} className="mt-2 inline-block text-[13px] font-bold text-logo">
+                오늘의 별 띄우러 가기 →
+              </Link>
+            </div>
+          ) : (
+            byMonth(keys).map((g) => (
+              <div key={g.month}>
+                <p className="mt-4 text-[12px] text-white/70">{g.month}</p>
+                {g.keys.map((k) => {
+                  const r = days[k];
+                  return (
+                    <div key={k} className="flex items-center gap-3 py-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[14px] font-bold">{parseKey(k).getDate()}일</p>
+                        <p className="truncate text-[12px] text-white/75">{r.memo?.text ?? `${TALISMANS[r.talisman].name} 부적`}</p>
+                      </div>
+                      {r.memo && (
+                        <Image src={talismanSquare(r.talisman)} alt="" width={72} height={72} className="h-9 w-9 shrink-0 rounded-[4px] object-cover" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))
+          )}
+        </div>
       </aside>
-    </div>
-  );
-}
-
-function Section({ icon, title, count, open, onToggle, children }: { icon: ReactNode; title: string; count: number; open: boolean; onToggle: () => void; children: ReactNode }) {
-  return (
-    <section className="mt-6">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2 py-1">
-        {icon}
-        <span className="text-[15px] font-bold">{title}</span>
-        <span className="text-[12px] text-white/60">{count}</span>
-        {open ? <ChevronDownIcon className="ml-auto h-5 w-5 text-white/70" /> : <ChevronRightIcon className="ml-auto h-5 w-5 text-white/70" />}
-      </button>
-      {open && <div className="pl-7">{children}</div>}
-    </section>
-  );
-}
-
-function Empty({ text, link }: { text: string; link: { href: string; label: string } }) {
-  return (
-    <div className="py-3">
-      <p className="text-[13px] text-white/80">{text}</p>
-      <Link href={link.href} className="mt-3 inline-block text-[13px] font-bold text-logo">
-        {link.label}
-      </Link>
     </div>
   );
 }

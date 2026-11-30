@@ -113,7 +113,7 @@ function ChatRoom() {
     <main className="flex h-dvh flex-col bg-gradient-to-b from-mint-100 via-mint-50 to-white">
       <Header
         back
-        title={title || name}
+        title={title ? roomTitle(title) : name}
         right={
           <Link href={id ? `/chat/history?current=${id}` : "/chat/history"} aria-label="대화 기록" className="p-1">
             <MenuIcon className="h-6 w-6" />
@@ -140,7 +140,12 @@ function ChatRoom() {
           <p className="mb-2 text-[13px] text-ink-sub">추천 질문</p>
           <div className="space-y-2">
             {RECOMMENDED.map((r) => (
-              <button key={r} type="button" onClick={() => send(r)} className="block w-full rounded-xl bg-black/[0.04] px-4 py-3 text-left text-[14px] font-medium active:bg-black/[0.08]">
+              <button
+                key={r}
+                type="button"
+                onClick={() => send(r)}
+                className="block w-full rounded-xl bg-black/[0.04] px-4 py-3 text-left text-[14px] font-medium active:bg-black/[0.08]"
+              >
                 {r}
               </button>
             ))}
@@ -178,6 +183,19 @@ function ChatRoom() {
       </Toast>
     </main>
   );
+}
+
+// 대화방 이름: 처음엔 캐릭터 이름, 말을 보내면 그 말의 앞 8자 (띄어쓰기 빼고 셈, 더 있으면 …)
+function roomTitle(text: string) {
+  let count = 0;
+  let cut = 0;
+  for (const ch of text) {
+    cut += ch.length;
+    if (/\S/.test(ch) && ++count === 8) break;
+  }
+  const head = text.slice(0, cut).trim();
+  const rest = text.slice(cut).replace(/[\s?？!.~…]+/g, "");
+  return rest ? `${head}…` : head;
 }
 
 export default function ChatRoomPage() {

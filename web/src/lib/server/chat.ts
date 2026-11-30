@@ -1,4 +1,4 @@
-import type { ElementKey } from "@/mocks/saju";
+import type { ElementKey } from "@/lib/sajuMap";
 
 // 07-B 대화방: 캐릭터가 사주를 바탕으로 고민을 들어 주는 대화
 // 직접 위기 표현은 AI를 부르지 않고 고정 답변 + 상담 기관 카드 (07-B · 직접 위기 표현 · 상담 연결)

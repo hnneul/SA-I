@@ -67,7 +67,14 @@ export default function HomeRoom({ zodiac, element, greetDelay = 400, onGreetEnd
               className="pointer-events-auto absolute"
               style={{ left: 19, top: 54, width: 232, height: 290 }}
             >
-              <CharacterRive zodiac={zodiac} element={element} greetDelay={greetDelay} replayKey={replayKey} onGreetEnd={onGreetEnd} className="h-full w-full" />
+              <CharacterRive
+                zodiac={zodiac}
+                element={element}
+                greetDelay={greetDelay}
+                replayKey={replayKey}
+                onGreetEnd={onGreetEnd}
+                className="h-full w-full"
+              />
             </button>
             <svg className="absolute overflow-visible" style={{ left: 35, top: 297, width: 200, height: 72 }} viewBox="0 0 200 72" aria-hidden="true">
               <defs>

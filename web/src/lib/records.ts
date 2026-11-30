@@ -2,7 +2,7 @@
 
 import type { Zodiac } from "./characters";
 import { talismanForDate } from "@/mocks/talisman";
-import { getState, setState, todayKey, type AppState, type DayRecord, type Feedback, type Mood } from "./store";
+import { getState, setState, todayKey, type AppState, type DayRecord, type Mood } from "./store";
 
 /** 모든 날의 기록 */
 export function allDays(s: AppState = getState()): Record<string, DayRecord> {
@@ -89,10 +89,6 @@ function patchDay(key: string, patch: Partial<DayRecord>) {
 
 export function saveMemo(key: string, text: string, mood?: Mood) {
   patchDay(key, { saved: true, memo: { text, mood, at: new Date().toISOString() } });
-}
-
-export function saveFeedback(key: string, feedback: Feedback) {
-  patchDay(key, { feedback });
 }
 
 

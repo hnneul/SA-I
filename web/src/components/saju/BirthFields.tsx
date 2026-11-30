@@ -80,7 +80,11 @@ export default function BirthFields({
           >
             {unknownTime ? "시간 모름" : (time ?? "시간 선택")}
           </button>
-          <Checkbox checked={unknownTime} onChange={(c) => onChange({ ...value, unknownTime: c })} className="[&>span:last-child]:text-[15px] [&>span:last-child]:text-ink">
+          <Checkbox
+            checked={unknownTime}
+            onChange={(c) => onChange({ ...value, unknownTime: c })}
+            className="[&>span:last-child]:text-[15px] [&>span:last-child]:text-ink"
+          >
             시간 모름
           </Checkbox>
         </div>

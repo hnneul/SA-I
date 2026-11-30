@@ -1,5 +1,5 @@
 import type { TenGod } from "manseryeok";
-import type { ElementKey } from "@/mocks/saju";
+import type { ElementKey } from "@/lib/sajuMap";
 import { TALISMANS, type TalismanId } from "@/mocks/talisman";
 
 // F-18 오늘의 운세 상세: 서버가 계산한 값(십성·오행·부적)을 AI가 짧은 문장으로 풀어 씀

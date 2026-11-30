@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import type { Fortune } from "@/lib/server/fortune";
-import { characterFromSaju, type ElementKey } from "@/mocks/saju";
+import type { ElementKey } from "./sajuMap";
+import { characterFromSaju } from "@/mocks/saju";
 import type { Element } from "./characterAssets";
 import type { TalismanId } from "@/mocks/talisman";
 import type { Zodiac } from "./characters";
@@ -31,7 +32,6 @@ export type SajuInfo = {
 };
 
 export type Mood = "차분함" | "기쁨" | "설렘" | "불안" | "지침";
-export type Feedback = "잘 맞았어요" | "조금 달랐어요" | "전혀 달랐어요";
 
 /** 하루 기록 (은하계의 별 하나) */
 export type DayRecord = {
@@ -40,7 +40,6 @@ export type DayRecord = {
   saved: boolean;
   /** 메모를 남기면 별이 밝게 빛남 */
   memo?: { text: string; mood?: Mood; at: string };
-  feedback?: Feedback;
 };
 
 export type ChatMessage = { from: "bot" | "me"; text: string; date: string; crisis?: boolean };
@@ -70,11 +69,7 @@ export type AppState = {
     characterTalk: boolean;
     quietNight: boolean;
     marketing: boolean;
-    /** 맞춤: 메모와 저장한 대화의 주제로 부적과 캐릭터의 말을 맞춤 (원문은 보내지 않음) */
-    personalize: boolean;
   };
-  /** "최근 기록도 함께 볼까요?" 안내에 답했는지 */
-  personalizeAsked: boolean;
 };
 
 const KEY = "sai-state-v1";
@@ -95,9 +90,7 @@ const initialState: AppState = {
     characterTalk: false,
     quietNight: true,
     marketing: false,
-    personalize: false,
   },
-  personalizeAsked: false,
 };
 
 let state: AppState = initialState;

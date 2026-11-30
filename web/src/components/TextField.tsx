@@ -17,6 +17,8 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & 
   right?: ReactNode;
   /** 비밀번호 보기/접기 버튼 */
   revealable?: boolean;
+  /** 보기 버튼 모양: 눈 아이콘(로그인) 또는 "보기" 글자(비밀번호 바꾸기) */
+  revealStyle?: "icon" | "text";
   /** 안내 문구 대신 칸 아래에 넣을 내용 (비밀번호 조건 목록 등) */
   below?: ReactNode;
 };
@@ -30,6 +32,7 @@ export default function TextField({
   hintOk,
   right,
   revealable,
+  revealStyle = "text",
   below,
   type = "text",
   className = "",
@@ -40,11 +43,7 @@ export default function TextField({
   const [revealed, setRevealed] = useState(false);
 
   // 입력이 있거나 포커스면 민트 테두리, 에러면 빨간 테두리
-  const border = error
-    ? "border-error"
-    : focused || value
-      ? "border-primary"
-      : "border-line";
+  const border = error ? "border-error" : focused || value ? "border-primary" : "border-line";
 
   return (
     <div className={className}>
@@ -53,9 +52,7 @@ export default function TextField({
           {label}
         </label>
       )}
-      <div
-        className={`flex h-[52px] items-center rounded-[10px] border bg-white px-4 transition-colors ${border}`}
-      >
+      <div className={`flex h-[52px] items-center rounded-[10px] border bg-white px-4 transition-colors ${border}`}>
         <input
           id={id}
           value={value}
@@ -67,29 +64,27 @@ export default function TextField({
           className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-muted"
           {...rest}
         />
-        {/* 비밀번호 표시 규칙: 미입력 회색 사선 눈(누를 수 없음) · 숨김 청록 사선 눈 · 공개 청록 열린 눈 */}
+        {/* 눈 아이콘: 미입력 회색 사선 눈(누를 수 없음) · 숨김 청록 사선 눈 · 공개 청록 열린 눈 */}
         {revealable && (
           <button
             type="button"
-            disabled={!value}
+            disabled={revealStyle === "icon" && !value}
             onClick={() => setRevealed((v) => !v)}
             aria-label={revealed ? "비밀번호 숨기기" : "비밀번호 보기"}
-            className="-mr-3 ml-1 flex h-11 w-11 shrink-0 items-center justify-center text-primary disabled:text-ink-muted"
+            className={`ml-2 shrink-0 ${revealStyle === "icon" ? "text-primary disabled:text-ink-muted" : "text-[13px] font-semibold text-ink"}`}
           >
-            <EyeIcon className="h-5 w-5" off={!value || !revealed} />
+            {revealStyle === "icon" ? <EyeIcon className="h-5 w-5" off={!value || !revealed} /> : "보기"}
           </button>
         )}
         {right}
       </div>
       {error && <p className="mt-1.5 text-xs font-medium text-error">{error}</p>}
       {below}
-      {!error && !below && (
-        hint && (
-          <p className="mt-1.5 text-xs text-ink-muted">
-            {hint}
-            {hintOk && " ✓"}
-          </p>
-        )
+      {!error && !below && hint && (
+        <p className="mt-1.5 text-xs text-ink-muted">
+          {hint}
+          {hintOk && " ✓"}
+        </p>
       )}
     </div>
   );

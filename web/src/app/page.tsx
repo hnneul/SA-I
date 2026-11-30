@@ -2,132 +2,180 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import type React from "react";
 import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import { getState } from "@/lib/store";
 
-// F-13 앱 진입 연출: 로고(01-B) → 캐릭터 인트로(02-A)
+// F-13 앱 진입: 로고 화면(01-B, 링 구슬) → 구슬은 몸통 자리로 · 링은 몸을 감싸는 자리로 → 마스코트 → 캐릭터 인트로(02-A)
+type Step = "ring" | "move" | "land" | "intro";
+
+// 마스코트(intro.webp 402×515) 좌표계에서 잡은 자리. 앞은 로고 화면의 구슬 자리, 뒤는 마스코트 자리
+type Box = { x: number; y: number; w: number; h: number };
+const pct = (b: Box) => ({ left: `${(b.x / 402) * 100}%`, top: `${(b.y / 515) * 100}%`, width: `${(b.w / 402) * 100}%`, height: `${(b.h / 515) * 100}%` });
+// 링 구슬 그림 (구슬 몸통과 함께 움직이다 서서히 사라짐)
+const ORB = { from: { x: 112.5, y: 136, w: 177, h: 173.9 }, to: { x: 75.4, y: 62.8, w: 302.9, h: 297.6 } };
+// 팔다리 달린 몸통 (구슬 크기 → 마스코트 몸통 크기)
+const BODY = { from: { x: 85.1, y: 139.6, w: 221.4, h: 196.6 }, to: { x: 28.4, y: 69.3, w: 378.9, h: 336.4 } };
+// 구슬 안 링 → 마스코트를 감싸는 기울어진 링
+const RING = { from: { x: 127.5, y: 190.3, w: 156, h: 66.7 }, to: { x: -9.1, y: 142.6, w: 533.9, h: 221.1 } };
+
+/** 이동하는 링 (연하게 · 처음엔 구슬 안 링과 겹쳐 있다가 빠져나옴) */
+function ringStyle(moved: boolean, step: Step): React.CSSProperties {
+  const ease = "cubic-bezier(.55,0,.25,1)";
+  return {
+    ...pct(moved ? RING.to : RING.from),
+    transform: moved ? "rotate(-25deg)" : "none",
+    transformOrigin: "49.1% 42.3%",
+    opacity: step === "move" ? 0.7 : 0,
+    transition: `left 2.2s ${ease}, top 2.2s ${ease}, width 2.2s ${ease}, height 2.2s ${ease}, transform 2.2s ${ease}, opacity ${step === "land" ? "1.4s" : ".6s"} ${ease}`,
+  };
+}
+
 export default function SplashPage() {
   const router = useRouter();
-  const [intro, setIntro] = useState(false);
+  const [step, setStep] = useState<Step>("ring");
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    const t1 = setTimeout(() => {
       // 로그인 상태 유지를 켜고 로그인한 사용자는 인트로 없이 바로 홈으로
       const s = getState();
       if (s.loggedIn && s.keepLogin) {
         router.replace(s.character ? "/home" : "/saju");
         return;
       }
-      setIntro(true);
-    }, 1200);
-    return () => clearTimeout(t);
+      setStep("move");
+    }, 2000);
+    const t2 = setTimeout(() => setStep((v) => (v === "move" ? "land" : v)), 4100);
+    const t3 = setTimeout(() => setStep((v) => (v === "land" ? "intro" : v)), 5900);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
   }, [router]);
 
-  if (!intro) {
-    return (
-      <main className="flex min-h-dvh flex-col items-center bg-gradient-to-b from-white from-30% to-mint-200 pt-[22dvh]">
-        <p className="text-[13px] font-bold text-primary">나를 닮은 작은 우주</p>
-        <div className="relative mt-8 h-[170px] w-[170px]">
-          <Image src="/images/mascot/orb-ring.webp" alt="" fill priority className="object-contain" />
-        </div>
-        <h1 className="mt-8 text-[44px] font-extrabold tracking-[0.08em] text-logo">SA : I</h1>
-      </main>
-    );
-  }
+  const ring = step === "ring";
+  const moved = step !== "ring"; // 구슬·링이 마스코트 자리로 감
+  const landed = step === "land" || step === "intro"; // 진짜 마스코트 그림으로 바뀜
+  const shown = step === "intro";
+  const ease = "cubic-bezier(.55,0,.25,1)";
+  const move = `left 2.2s ${ease}, top 2.2s ${ease}, width 2.2s ${ease}, height 2.2s ${ease}, transform 2.2s ${ease}`;
 
-  const I = "/images/intro";
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-gradient-to-t from-white from-[32.4%] to-[#afecdf] px-6 pb-[74px] animate-[fade-in_.5s_ease-out]">
-      {/* 02-A 캐릭터 인트로: 행성 고리 캐릭터 (Figma 842:5995 좌표 그대로, 402×874 기준) */}
-      {/* 피그마처럼 아래 제목과의 간격을 유지하려고 화면 아래 기준으로 배치 (화면이 874보다 짧으면 그만큼 위로) */}
-      {/* ponytail: 최대 200px까지만 올림, iPhone SE처럼 아주 짧은 화면은 캐릭터가 제목과 겹칠 수 있음 */}
-      <div aria-hidden className="pointer-events-none absolute top-[max(-200px,calc(100dvh-874px))] left-1/2 h-[700px] w-[402px] -translate-x-1/2 [&_img]:max-w-none">
-        {/* 왼쪽 위 반짝이 두 개 */}
-        <div className="absolute top-[162.81px] left-[73.23px] flex h-[74.764px] w-[69.553px] items-center justify-center">
-          <div className="relative h-[56.529px] w-[63.525px] rotate-[103.21deg] overflow-hidden">
-            <img alt="" src={`${I}/sparkle-sheet.webp`} className="absolute top-[-199.74%] left-[-111.56%] h-[371.53%] w-[330.61%]" />
-          </div>
-        </div>
-        <div className="absolute top-[172.51px] left-[26.73px] flex h-[84.366px] w-[92.582px] items-center justify-center">
-          <div className="relative h-[75.329px] w-[84.651px] rotate-[6.45deg] overflow-hidden">
-            <img alt="" src={`${I}/sparkle-sheet.webp`} className="absolute top-[-199.74%] left-[-111.56%] h-[371.53%] w-[330.61%]" />
-          </div>
-        </div>
+    <main
+      className="relative flex min-h-dvh flex-col overflow-hidden px-6 pb-[74px]"
+      style={{ background: "linear-gradient(to top, #fff 32.4%, #afecdf 100%)" }}
+    >
+      {/* 01-B 로고 화면 배경 (서서히 사라짐) */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "linear-gradient(to bottom, #fff 33.6%, #afecdf 100%)", opacity: ring ? 1 : 0, transition: `opacity 2s ${ease}` }}
+        aria-hidden="true"
+      />
 
-        <div className="absolute inset-0 animate-[float_3s_ease-in-out_infinite]">
-          {/* 고리 뒤쪽 */}
-          <div className="absolute top-[146px] left-[-48px] flex h-[513.293px] w-[634.51px] items-center justify-center">
-            <img alt="" src={`${I}/ring-back.webp`} className="h-[282.358px] w-[568.364px] rotate-[-27.56deg]" />
-          </div>
-          {/* 몸 */}
-          <div className="absolute top-[185.39px] left-[7.76px] flex h-[417.345px] w-[459.915px] items-center justify-center">
-            <img alt="SA:I 마스코트" src={`${I}/body.webp`} className="h-[375.583px] w-[423.348px] rotate-[-5.94deg] object-cover" />
-          </div>
-          {/* 몸 안쪽 빛 */}
-          <div className="absolute top-[294.64px] left-[128.87px] flex h-[203.063px] w-[260.349px] items-center justify-center">
-            <div className="relative h-[139.245px] w-[228.494px] rotate-[-18.01deg]">
-              <img alt="" src={`${I}/glow.svg`} className="absolute inset-[-48.26%_-29.41%] block" style={{ width: "158.82%", height: "196.52%" }} />
-            </div>
-          </div>
-          <div className="absolute top-[260.25px] left-[94.32px] flex h-[197.501px] w-[287.073px] items-center justify-center">
-            <div className="relative h-[160.778px] w-[266.704px] rotate-[-8.28deg]">
-              <img alt="" src={`${I}/shine.svg`} className="absolute inset-[-30.28%_-28.63%_-30.28%_-25.09%] block" style={{ width: "153.72%", height: "160.56%" }} />
-            </div>
-          </div>
-          {/* 얼굴: 입 · 눈 두 개 */}
-          <div className="absolute top-[332.49px] left-[210.66px] flex h-[47.16px] w-[59.298px] items-center justify-center">
-            <div className="relative h-[27.213px] w-[52.724px] rotate-[-25.34deg] overflow-hidden">
-              <img alt="" src={`${I}/face-sheet.webp`} className="absolute top-[-463.75%] left-[-194.19%] h-[1280%] w-[990.97%]" />
-            </div>
-          </div>
-          {[
-            "top-[340.65px] left-[154px]",
-            "top-[294.96px] left-[258.51px]",
-          ].map((pos) => (
-            <div key={pos} className={`absolute ${pos} flex h-[54.897px] w-[51.823px] items-center justify-center`}>
-              <div className="relative h-[42.404px] w-[35.528px] rotate-[-30.92deg] skew-x-[-0.7deg] overflow-hidden">
-                <img alt="" src={`${I}/face-sheet.webp`} className="absolute top-[-235.94%] left-[-123.44%] h-[800%] w-[1200%]" />
-              </div>
-            </div>
-          ))}
-          {/* 볼터치 */}
-          <div className="absolute top-[377.29px] left-[157.24px] flex h-[44.627px] w-[60.154px] items-center justify-center">
-            <div className="relative h-[30.502px] w-[53.654px] rotate-[-16.69deg] overflow-hidden">
-              <img alt="" src={`${I}/blush-sheet.webp`} className="absolute top-[-667.47%] left-[-79.45%] h-[1233.74%] w-[1052.05%]" />
-            </div>
-          </div>
-          <div className="absolute top-[311.66px] left-[283.79px] flex h-[56.475px] w-[61.261px] items-center justify-center">
-            <div className="relative h-[30.502px] w-[53.654px] rotate-[143.4deg] -scale-y-100 overflow-hidden">
-              <img alt="" src={`${I}/blush-sheet.webp`} className="absolute top-[-667.47%] left-[-79.45%] h-[1233.74%] w-[1052.05%]" />
-            </div>
-          </div>
-          {/* 고리 앞쪽 (아래로 갈수록 흐려지는 마스크) */}
-          <div className="absolute top-[259.15px] left-[12.53px] flex h-[401.143px] w-[575.977px] items-center justify-center">
-            <img
-              alt=""
-              src={`${I}/ring-front.webp`}
-              className="h-[155.852px] w-[568.364px] rotate-[-27.56deg]"
-              style={{ maskImage: `url(${I}/ring-front-mask.svg)`, maskSize: "100% 100%", WebkitMaskImage: `url(${I}/ring-front-mask.svg)`, WebkitMaskSize: "100% 100%" }}
-            />
-          </div>
-        </div>
+      {/* 01-B 글자 */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-[136px] flex flex-col items-center"
+        style={{ opacity: ring ? 1 : 0, transition: `opacity .8s ${ease}` }}
+        aria-hidden={!ring}
+      >
+        <p className="text-[15px] leading-[1.4] font-bold text-logo">나를 닮은 작은 우주</p>
+        <h1 className="mt-[289px] text-[44px] leading-[1.4] font-extrabold tracking-[0.04em] text-logo">SA : I</h1>
+      </div>
 
-        {/* 오른쪽 아래 작은 반짝이 */}
-        <div className="absolute top-[569px] left-[269.34px] flex h-[64.236px] w-[83.658px] items-center justify-center">
-          <div className="relative h-[33.325px] w-[76.875px] rotate-[-26.62deg] overflow-hidden">
-            <img alt="" src={`${I}/sparkle-sheet.webp`} className="absolute top-[-440.34%] left-[-208.87%] h-[712.5%] w-[308.87%]" />
-          </div>
+      {/* 로고 구슬이 마스코트로: 구슬은 몸통 자리로, 안의 링은 연하게 빠져나와 몸을 감싸는 자리로 */}
+      <div className="pointer-events-none absolute top-[83px] left-0 aspect-[402/515] w-full max-w-[402px]" aria-hidden="true">
+        {/* 링 뒤쪽 (몸 뒤로 지나감) */}
+        <div className="absolute" style={ringStyle(moved, step)}>
+          <Image src="/images/mascot/morph-ring.webp" alt="" fill sizes="402px" className="object-fill" />
+        </div>
+        <div
+          className="absolute"
+          style={{
+            ...pct(moved ? BODY.to : BODY.from),
+            opacity: moved ? (landed ? 0 : 1) : 0,
+            transition: `${move}, opacity ${landed ? `1.2s ${ease} .5s` : `1s ${ease} .3s`}`,
+          }}
+        >
+          <Image src="/images/mascot/morph-body.webp" alt="" fill sizes="402px" className="object-fill" />
+        </div>
+        <div className="absolute" style={{ ...pct(moved ? ORB.to : ORB.from), opacity: ring ? 1 : 0, transition: `${move}, opacity 1.1s ${ease} .3s` }}>
+          <Image src="/images/mascot/orb-ring.webp" alt="" fill priority sizes="180px" className="object-fill" />
+        </div>
+        {/* 링 앞쪽 (아래 반만 몸 앞으로) */}
+        <div
+          className="absolute"
+          style={{
+            ...ringStyle(moved, step),
+            maskImage: "linear-gradient(to bottom, transparent 40%, #000 47%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent 40%, #000 47%)",
+          }}
+        >
+          <Image src="/images/mascot/morph-ring.webp" alt="" fill sizes="402px" className="object-fill" />
         </div>
       </div>
 
-      <div className="relative mt-auto">
+      {/* 02-A 마스코트: 흐릿하고 연한 상태에서 천천히 또렷해지며 얼굴이 떠오름 */}
+      <div
+        className="absolute top-[83px] left-0 w-full max-w-[402px]"
+        style={{
+          opacity: landed ? 1 : 0,
+          filter: landed ? "blur(0) saturate(1) brightness(1)" : "blur(6px) saturate(.4) brightness(1.25)",
+          transition: `opacity 1.6s ${ease}, filter 1.8s ${ease}`,
+        }}
+      >
+        <div className={shown ? "animate-[float_3s_ease-in-out_infinite]" : ""}>
+          <Image src="/images/mascot/intro.webp" alt="SA:I 마스코트" width={402} height={515} priority className="w-full" />
+        </div>
+      </div>
+
+      {/* Figma 02-A 반짝이 두 개 · 물방울 두 개 + 글자 · 버튼 (마스코트 다음에 나타남) */}
+      <div
+        className="pointer-events-none absolute inset-0 max-w-[402px]"
+        style={{ opacity: shown ? 1 : 0, transition: `opacity .6s ${ease}` }}
+        aria-hidden="true"
+      >
+        <Image
+          src="/images/effects/star6.webp"
+          alt=""
+          width={276}
+          height={300}
+          className="absolute top-[178px] left-[50px] w-[42px] animate-[breathe_2.4s_ease-in-out_infinite]"
+        />
+        <Image
+          src="/images/effects/star6.webp"
+          alt=""
+          width={276}
+          height={300}
+          className="absolute top-[168px] left-[86px] w-[32px] animate-[breathe_2.4s_ease-in-out_.6s_infinite]"
+        />
+        <Image
+          src="/images/effects/bubble.webp"
+          alt=""
+          width={158}
+          height={158}
+          className="absolute top-[578px] right-[80px] w-[17px] animate-[float_3s_ease-in-out_infinite]"
+        />
+        <Image
+          src="/images/effects/bubble.webp"
+          alt=""
+          width={158}
+          height={158}
+          className="absolute top-[570px] right-[60px] w-[13px] animate-[float_3s_ease-in-out_.5s_infinite]"
+        />
+      </div>
+      <div
+        className="relative mt-auto"
+        style={{ opacity: shown ? 1 : 0, transform: shown ? "none" : "translateY(12px)", transition: `opacity .6s ${ease}, transform .6s ${ease}` }}
+        aria-hidden={!shown}
+      >
         <h1 className="text-[28px] leading-[1.3] font-bold tracking-[-0.02em] text-logo">
           나만의
           <br />
           작은 우주로 떠나볼까요?
         </h1>
-        <Button className="mt-12" onClick={() => router.push("/login/email")}>
+        <Button className="mt-12" disabled={!shown} onClick={() => router.push("/login/email")}>
           시작하기
         </Button>
       </div>

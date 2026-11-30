@@ -9,18 +9,6 @@ export function formatBirthDate(d: Pick<SajuInfo, "year" | "month" | "day" | "ca
   return d.leapMonth ? `${base} · 음력 · 윤달` : `${base} · 음력`;
 }
 
-/** "2003.07.21" (마이 목록처럼 짧게 쓸 때) */
-export function formatShortDate(d: Pick<SajuInfo, "year" | "month" | "day">) {
-  return `${d.year}.${pad(d.month)}.${pad(d.day)}`;
-}
-
-const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
-
-/** "11월 4일 화요일" */
-export function formatKoreanDate(date = new Date()) {
-  return `${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEKDAYS[date.getDay()]}`;
-}
-
 /** 이름 끝 글자 받침에 따라 "이가"/"가" ("행운이가", "몽이가") */
 export function withSubject(name: string) {
   const last = name.charCodeAt(name.length - 1);

@@ -14,12 +14,7 @@ type CheckboxProps = {
 export default function Checkbox({ checked, onChange, children, bold, className = "" }: CheckboxProps) {
   return (
     <label className={`flex cursor-pointer items-center gap-2 ${className}`}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="peer sr-only"
-      />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
       <span
         aria-hidden
         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40 ${

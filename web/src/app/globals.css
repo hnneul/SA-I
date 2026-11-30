@@ -49,52 +49,147 @@ body {
 
 /* 공통 애니메이션 */
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 은하계 들어갈 때: 흰 막(높이 200%)이 아래로 빠져나가며 위에서부터 어두워짐 */
+@keyframes dusk {
+  from {
+    transform: translateY(-32%);
+  }
+  to {
+    transform: translateY(50%);
+  }
+}
+/* 은하계에서 나갈 때: 아래에서 흰 막이 다시 올라옴 */
+@keyframes dawn {
+  from {
+    transform: translateY(50%);
+  }
+  to {
+    transform: translateY(-32%);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 @keyframes sheet-up {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 @keyframes pop-in {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 @keyframes breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.02); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
 }
 @keyframes spin-slow {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 /* 부적 뽑기: 기계 좌우 흔들림 · 캡슐 떨어짐 · 부적 펼쳐짐 */
 @keyframes shake {
-  0%, 100% { transform: rotate(0); }
-  20% { transform: rotate(-3deg); }
-  40% { transform: rotate(3deg); }
-  60% { transform: rotate(-3deg); }
-  80% { transform: rotate(3deg); }
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-3deg);
+  }
+  40% {
+    transform: rotate(3deg);
+  }
+  60% {
+    transform: rotate(-3deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
 }
 @keyframes drop-bounce {
-  0% { transform: translateY(-40px); opacity: 0; }
-  50% { transform: translateY(0); opacity: 1; }
-  70% { transform: translateY(-12px); }
-  85% { transform: translateY(0); }
-  93% { transform: translateY(-4px); }
-  100% { transform: translateY(0); }
+  0% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-12px);
+  }
+  85% {
+    transform: translateY(0);
+  }
+  93% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
 }
 @keyframes unfold {
-  from { transform: scaleY(0.2); opacity: 0; }
-  to { transform: scaleY(1); opacity: 1; }
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
 }
 
 /* 동작 줄이기 설정을 켠 사용자는 애니메이션 최소화 */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -116,5 +211,56 @@ body {
 @media (max-width: 499px) {
   body {
     background: #ffffff;
+  }
+}
+
+/* 은하계: 오늘 생긴 점 — 아래에서 떠오르며 잠깐 밝게 */
+@keyframes dot-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.2);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.9);
+    fill: #fff;
+  }
+  100% {
+    opacity: 0.6;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 은하계: 새 점·별 자리에서 퍼지는 빛 고리 */
+@keyframes ring-out {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* 은하계: 오늘 켜진 별 — 떠오르며 크게 반짝 */
+@keyframes star-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.2);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(0) scale(1.6);
+  }
+  75% {
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
   }
 }

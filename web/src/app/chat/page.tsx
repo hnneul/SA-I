@@ -1,7 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import CharacterImage from "@/components/CharacterImage";
+import SpeechBubble from "@/components/SpeechBubble";
 import TabBar from "@/components/TabBar";
 import { callName } from "@/lib/format";
 import { useAppState } from "@/lib/store";
@@ -20,21 +21,37 @@ export default function ChatTabPage() {
             <br />
             마음을 털어놓아 보세요
           </h1>
-          <p className="mt-2 text-[14px] leading-[1.5] text-ink-sub">
+          <p className="mt-[7px] text-[14px] leading-[1.5] text-ink-sub">
             사주를 정답처럼 단정하지 않고,
             <br />
             지금의 감정과 선택을 함께 정리해 드려요.
           </p>
         </div>
 
-        {/* 바위 위 캐릭터 (아래 탭 바에 붙음) + 위에 겹친 버튼 */}
-        <div className="relative mt-auto h-[501px]">
-          <Image src="/images/mascot/on-rock.webp" alt="" width={393} height={490} priority className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-x-6 bottom-[32px] space-y-2">
-            <Link href="/chat/room" className="flex h-14 items-center justify-center rounded-xl bg-ink text-[19px] font-bold text-white active:bg-black">
-              새 대화 시작하기
+        {/* 왼쪽 아래 큰 캐릭터 + 위에 말풍선 */}
+        {/* Figma 07-A 챗 · 처음: 말풍선 → 캐릭터 → 버튼 2개 (캐릭터 아래쪽은 버튼 뒤로) */}
+        <div className="relative mt-auto h-[507px]">
+          <SpeechBubble className="absolute top-0 left-[134px] w-[230px]">
+            안녕! 오늘은 어떤 마음으로 왔어?
+            <br />
+            천천히 말해도 괜찮아
+          </SpeechBubble>
+          {character && (
+            <div className="absolute top-[67px] -left-[35px]">
+              <CharacterImage zodiac={character.zodiac} element={character.element} size={345} priority />
+            </div>
+          )}
+          <div className="absolute inset-x-6 bottom-[29px] space-y-4">
+            <Link
+              href="/chat/room"
+              className="flex h-14 items-center justify-center rounded-[20px] bg-primary text-[19px] font-bold text-white active:bg-primary-dark"
+            >
+              대화 시작하기
             </Link>
-            <Link href="/chat/history" className="flex h-12 items-center justify-center rounded-xl bg-white/90 text-[16px] font-semibold active:bg-white">
+            <Link
+              href="/chat/history"
+              className="flex h-14 items-center justify-center rounded-[20px] border border-[#cbd4d2] bg-white text-[19px] font-bold text-ink active:bg-gray-50"
+            >
               기록 보기
             </Link>
           </div>

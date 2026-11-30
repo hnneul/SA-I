@@ -2,7 +2,7 @@ import { calculateFourPillars, getEarthlyBranchElement, getHeavenlyStemElement, 
 import type { EarthlyBranch, FiveElement } from "manseryeok";
 import { ALL_PLACES } from "../cities"; // 상대 경로: saju.check.ts 를 jiti로 바로 돌리려고
 import type { Zodiac } from "@/lib/characters";
-import type { ElementKey } from "@/mocks/saju";
+import type { ElementKey } from "@/lib/sajuMap";
 
 // F-01 사주 계산 (서버 전용). 결과는 saju.result 에 저장해 F-02·F-03·F-10·F-11 이 다시 씀
 

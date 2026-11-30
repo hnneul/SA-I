@@ -6,7 +6,6 @@ import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import CodeInput from "@/components/CodeInput";
 import Header from "@/components/Header";
-import { CheckIcon } from "@/components/icons";
 import { completeLogin } from "@/lib/auth";
 import { useCountdown } from "@/lib/useCountdown";
 import { saveSignupProfile, sendEmailCode, verifyCode } from "@/mocks/auth";
@@ -72,11 +71,6 @@ function VerifyEmail() {
     <main className="flex min-h-dvh flex-col">
       <Header back />
       <div className="relative flex flex-1 flex-col px-5 pb-8">
-        {resent && lockLeft > 0 && (
-          <div className="absolute top-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-primary/30 bg-mint-50 px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-ink animate-[fade-in_.3s]">
-            <CheckIcon className="h-3.5 w-3.5 text-primary" strokeWidth={3} />새 인증번호를 전송했어요
-          </div>
-        )}
         <Image src="/images/mascot/letter.webp" alt="" width={120} height={120} className="mx-auto mt-14 w-[150px]" priority />
         <h2 className="mt-5 text-center text-[22px] font-bold">이메일을 확인해주세요</h2>
         <p className="mt-2 text-center text-[14px] leading-[1.55] text-ink-sub">
@@ -106,27 +100,28 @@ function VerifyEmail() {
           />
         </div>
         {(error || timer.left === 0) && (
-          <p className="mt-2 text-center text-[13px] text-error">
-            {error || "입력 시간이 지났어요. 인증번호를 다시 받아 주세요."}
-          </p>
+          <p className="mt-2 text-center text-[13px] text-error">{error || "입력 시간이 지났어요. 인증번호를 다시 받아 주세요."}</p>
         )}
         <p className="mt-3 text-center text-[14px] text-ink-sub">
           남은 시간 <span className="text-error tabular-nums">{timer.label}</span>
         </p>
 
-        {lockLeft > 0 ? (
+        {resent && lockLeft > 0 ? (
           <div className="mt-6 rounded-xl border border-line px-4 py-3">
             <p className="text-[14px] font-bold">인증번호 재전송</p>
             <p className="mt-0.5 text-[13px] text-ink-sub">
-              재전송은{" "}
-              <span className="text-error tabular-nums">{lock.label}</span>{" "}
-              후에 다시 할 수 있어요.
+              재전송은 <span className="text-error tabular-nums">{lock.label}</span> 후에 다시 할 수 있어요.
             </p>
           </div>
         ) : (
           <p className="mt-6 text-center text-[14px] text-ink-sub">
             메일을 받지 못했나요?{" "}
-            <button type="button" onClick={onResend} disabled={loading} className="font-semibold text-primary underline underline-offset-2 disabled:text-ink-muted">
+            <button
+              type="button"
+              onClick={onResend}
+              disabled={loading}
+              className="font-semibold text-primary underline underline-offset-2 disabled:text-ink-muted"
+            >
               인증번호 재전송
             </button>
           </p>
