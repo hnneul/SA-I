@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     birth_place: input.birthPlace,
     experience,
     result,
+    map: null, // 사주가 바뀌면 사주 맵 AI 문구도 다시 만듦
     updated_at: new Date().toISOString(),
   });
   if (error) return fail();

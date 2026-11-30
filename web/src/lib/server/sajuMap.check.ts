@@ -1,7 +1,8 @@
 // 사주 맵 01·02 확인: npx jiti src/lib/server/sajuMap.check.ts (예시는 docs/saju-map-relations.md 5장)
 import assert from "node:assert/strict";
 import { calculateSaju, parseSajuInput } from "./saju";
-import { decadeOf, easyTableAndEnergy } from "./sajuMap";
+import { decadeOf, easyMapOf, easyTableAndEnergy } from "./sajuMap";
+import { withText } from "./sajuMapAi";
 
 type P = { year: string; month: string; day: string; hour: string | null };
 const energy = (p: P) => easyTableAndEnergy(p).energy.map((e) => `${e.title}:${(e.from.me ? e.to : e.from).glyph}@${(e.from.me ? e.to : e.from).caption}`);
@@ -62,5 +63,24 @@ assert.deepEqual(ranges(2110), ["98세 구간", "78–87세 기미(己未) / 88�
 assert.deepEqual(decadeOf({ ...her, gender: "male" }, 2026).options.map((o) => `${o.range} ${o.ganji}`), ["12–21세 기사(己巳)", "22–31세 경오(庚午)", "32–41세 신미(辛未)"]);
 // 음력 입력은 양력 연도로 나이 계산 (음력 2003-12-20 = 양력 2004-02-10)
 assert.equal(decadeOf({ ...her, calendar: "lunar", year: 2003, month: 12, day: 20 }, 2026).options.length, 3);
+
+// 03 올해·이번 달 (피그마: 2026 병오, 11월 기해) · 달이 바뀌면 월운도 바뀜 (12월 경자)
+const full = easyMapOf(her, r.pillars, "2026-11-30");
+assert.deepEqual([full.map.flow.year.label, full.map.flow.year.ko, full.map.flow.year.hanja, full.map.flow.year.element], ["2026년", "병오", "丙午", "fire"]);
+assert.deepEqual([full.map.flow.month.label, full.map.flow.month.ko, full.map.flow.month.element], ["11월", "기해", "earth"]);
+assert.equal(easyMapOf(her, r.pillars, "2026-12-01").map.flow.month.ko, "경자");
+// AI 없이도 ③·④ 문구가 다 차 있음, 04 태그
+assert.equal(full.map.flow.decade.options.every((o) => o.title && o.body), true);
+assert.deepEqual(full.map.life.rows.map((x) => x.tag), ["묘(卯) → 병(丙)", "기해(己亥)"]);
+assert.doesNotMatch(JSON.stringify(full), /undefined/);
+assert.match(full.hints.decade[1], /^18–27세 을축\(乙丑\) \(지금\)/);
+// 시간 모름: AI에 시간 글자를 넘기지 않음 / 돕는 쪽이 없으면 「나」 글자를 태그로
+assert.doesNotMatch(easyMapOf(her, { ...r.pillars, hour: null }, "2026-11-30").hints.pillars, /태어난 시간/);
+assert.equal(easyMapOf(her, { hour: "병오", day: "병오", month: "병오", year: "병오" }, "2026-11-30").map.life.rows[0].tag, "병(丙)");
+// AI 문구 덮어쓰기: 글자·태그는 그대로
+const tb = { title: "T", body: "B" };
+const w = withText(full.map, { decade: [tb, tb, tb], year: tb, month: tb, life: { headline: "H", table: "a", month: "b", todo: "c" } });
+assert.deepEqual([w.flow.decade.options[1].ganji, w.flow.decade.options[1].title, w.flow.month.ko, w.flow.month.body], ["을축(乙丑)", "T", "기해", "B"]);
+assert.deepEqual([w.life.headline, w.life.rows[1].tag, w.life.rows[1].text, w.life.todo.title, w.life.todo.body], ["H", "기해(己亥)", "b", "이번 달 해볼 일", "c"]);
 
 console.log("ok");

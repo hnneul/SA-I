@@ -242,3 +242,80 @@ export function decadeOf(input: SajuInput, thisYear: number): EasyMap["flow"]["d
     current: now - start,
   };
 }
+
+/** 간지 "경자" → 윗글자 오행 + AI에 넘길 관계 풀이 + AI 실패 때 쓸 문구 */
+function ganjiOf(me: HeavenlyStem, ganji: string, unit: "때" | "해" | "달") {
+  const s = ganji[0] as HeavenlyStem;
+  const b = ganji[1] as EarthlyBranch;
+  const se = KEY[getHeavenlyStemElement(s)];
+  const be = KEY[getEarthlyBranchElement(b)];
+  const sGod = TEN_GOD_DESC[getTenGod(me, s)];
+  return {
+    ko: ganji,
+    hanja: withHanja(ganji).slice(3, 5),
+    element: se,
+    hint: `윗글자 ${s}(${NAME[se]}): 나와는 ${sGod} 아랫글자 ${b}(${NAME[be]}): 나와는 ${TEN_GOD_DESC[getBranchTenGod(me, b)]}`,
+    title: `${NAME[se]} 기운이 들어오는 ${unit}`,
+    body: `윗글자 ‘${s}’${josa(s, "은", "는")} ${NAME[se]}이고,\n나와는 ${sGod}`,
+  };
+}
+
+/** 그 해 7월 1일 정오의 연주(세운), 그 달 15일 정오의 월주(월운) */
+function yearMonthGanji(year: number, month: number) {
+  const at = (m: number, d: number) =>
+    fourPillarsOf({ year, month: m, day: d, calendar: "solar", leapMonth: false, time: "12:00", birthPlace: null, gender: "female" }).toObject();
+  return { year: at(7, 1).year, month: at(month, 15).month };
+}
+
+/** AI에 넘길 해석 (서버가 정한 것만) */
+export type MapHints = { me: string; pillars: string; energy: string[]; decade: string[]; year: string; month: string };
+
+/**
+ * 쉬운 버전 전체. ③·④ 문구는 템플릿으로 채워 두고, AI 문구가 있으면 그 위에 덮어씀 (sajuMapAi.withText).
+ * date: 한국 날짜 YYYY-MM-DD
+ */
+export function easyMapOf(input: SajuInput, pillars: SajuResult["pillars"], date: string): { map: EasyMap; hints: MapHints } {
+  const y = Number(date.slice(0, 4));
+  const m = Number(date.slice(5, 7));
+  const me = glyphOf(pillars, "day.stem")!;
+  const { table, energy } = easyTableAndEnergy(pillars);
+  const decade = decadeOf(input, y);
+  const decades = decade.options.map((o) => ganjiOf(me.ko as HeavenlyStem, o.ganji!, "때"));
+  const g = yearMonthGanji(y, m);
+  const year = ganjiOf(me.ko as HeavenlyStem, g.year, "해");
+  const month = ganjiOf(me.ko as HeavenlyStem, g.month, "달");
+  const flow = (label: string, x: typeof year) => ({ label, hanja: x.hanja, ko: x.ko, element: x.element, title: x.title, body: x.body });
+  const support = energy.find((e) => e.title === "나를 돕는 쪽");
+
+  return {
+    map: {
+      table,
+      energy,
+      flow: {
+        decade: { ...decade, options: decade.options.map((o, i) => ({ ...o, title: decades[i].title, body: decades[i].body })) },
+        year: flow(`${y}년`, year),
+        month: flow(`${m}월`, month),
+      },
+      life: {
+        headline: "이번 달도\n내 속도로 가는 달",
+        rows: [
+          {
+            label: "내 사주 표",
+            tag: support ? `${support.from.glyph} → ${support.to.glyph}` : `${me.ko}(${me.hanja})`,
+            text: support ? support.text.split("\n").at(-1)! : `내 기본 기운은 ${NAME[me.element]}이에요.`,
+          },
+          { label: `${m}월 흐름`, tag: withHanja(g.month), text: `${month.title}이에요.` },
+        ],
+        todo: { title: "이번 달 해볼 일", body: "이번 달 해보고 싶은 일 하나를 적어 보고,\n언제 해볼지 날짜를 정해봐요." },
+      },
+    },
+    hints: {
+      me: `${me.ko}(${me.hanja}), ${NAME[me.element]} — ${DAY_MASTER[me.ko as HeavenlyStem][0]}`,
+      pillars: COLUMNS.filter((c) => pillars[c.pos]).map((c) => `${c.label} ${pillars[c.pos]}`).join(", "),
+      energy: energy.map((e) => `${e.title}: ${e.from.glyph} → ${e.to.glyph}. ${e.text.replace("\n", " ")}`),
+      decade: decade.options.map((o, i) => `${o.range} ${o.ganji}${i === decade.current ? " (지금)" : ""}. ${decades[i].hint}`),
+      year: `${y}년 ${withHanja(g.year)}. ${year.hint}`,
+      month: `${m}월 ${withHanja(g.month)}. ${month.hint}`,
+    },
+  };
+}

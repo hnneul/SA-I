@@ -1,97 +1,10 @@
 import type { EasyMap, ElementKey, Glyph, LuckColumn, TraditionalMap } from "@/lib/sajuMap";
 
-// 사주 맵 임시 응답 (Figma 예시 문구 그대로)
-// 백엔드 연동 시 fetchEasyMap / fetchTraditionalMap 안을 API 호출로 바꾸면 됨. 화면은 이 모양만 보고 그림
+// 사주 맵 응답. 쉬운 버전은 API, 전통표는 아직 임시 응답 (Figma 예시 문구 그대로)
+// 전통표도 백엔드 연동 시 fetchTraditionalMap 안을 API 호출로 바꾸면 됨. 화면은 이 모양만 보고 그림
 
 const g = (ko: string, hanja: string, element: ElementKey, yinYang: "양" | "음"): Glyph => ({ ko, hanja, element, yinYang });
 const col = (label: string, stemGod: string, stem: Glyph, branch: Glyph, branchGod: string): LuckColumn => ({ label, stem, stemGod, branch, branchGod });
-
-const EASY: EasyMap = {
-  table: {
-    columns: [
-      { label: "태어난 시간", sub: "속마음·앞날", top: { element: "fire", ko: "병" }, bottom: { element: "metal", ko: "신" } },
-      {
-        label: "태어난 날",
-        sub: "진짜 나",
-        top: {
-          element: "fire",
-          ko: "병",
-          detail: {
-            title: "이 칸이 바로 ‘나’예요",
-            sub: "태어난 날 · 윗칸 | 병(丙)",
-            paragraphs: [
-              ["사주에서 이 칸은 ‘나 자신’을 대표해요.\n태어난 날의 윗글자인 ‘병(丙)’을\n나를 읽는 기준으로 삼아요."],
-              [
-                "병은 ",
-                "햇빛처럼 넓게 퍼지고 크게 타오르는 불",
-                "이에요.\n그래서 좋아하는 일에 에너지를 쏟거나,\n사람들 앞에서 따뜻하게 이끌 때 강점이 드러날 수 있어요.",
-              ],
-              ["한마디로, 내 기본 기운은 ‘", "불", "’로 읽어요."],
-            ],
-          },
-        },
-        bottom: { element: "fire", ko: "오" },
-      },
-      { label: "태어난 달", sub: "사람들 속의 나", top: { element: "fire", ko: "정" }, bottom: { element: "wood", ko: "묘" } },
-      { label: "태어난 해", sub: "나의 뿌리", top: { element: "wood", ko: "갑" }, bottom: { element: "metal", ko: "신" } },
-    ],
-    me: { column: 1, row: "top" },
-  },
-  energy: [
-    {
-      title: "나를 돕는 쪽",
-      from: { glyph: "묘(卯)", element: "wood", caption: "태어난 날 아랫칸" },
-      to: { glyph: "병(丙)", element: "fire", caption: "태어난 날 윗칸", me: true },
-      text: "장작이 불을 살리듯,\n배운 것과 주변의 조언이 내 힘이 돼요.",
-    },
-    {
-      title: "내가 힘을 쓰는 쪽",
-      from: { glyph: "병(丙)", element: "fire", caption: "태어난 날 윗칸", me: true },
-      to: { glyph: "신(申)", element: "metal", caption: "태어난 해 아랫칸" },
-      text: "불에 달군 쇠로 도구를 만들듯,\n찾아온 기회를 내 손으로 성과로 바꿔요.",
-    },
-  ],
-  flow: {
-    decade: {
-      label: "26세 구간",
-      options: [
-        { range: "16–25세" },
-        {
-          range: "26–35세",
-          ganji: "경오(庚午)",
-          title: "해본 일을 성과로 쌓는 때",
-          body: "하고 싶은 일을 직접 해보고,\n작은 결과를 하나씩 쌓아가는 흐름이에요.",
-        },
-        { range: "36–45세" },
-      ],
-      current: 1,
-    },
-    year: {
-      label: "2026년",
-      hanja: "丙午",
-      ko: "병오",
-      element: "fire",
-      title: "익숙한 일에 다시 힘이 실리는 해",
-      body: "태어난 날과 글자가 같아요.\n다시 해보고 싶은 일 하나에 힘을 모아봐요.",
-    },
-    month: {
-      label: "11월",
-      hanja: "己亥",
-      ko: "기해",
-      element: "earth",
-      title: "생각을 꺼내고 속도를 조절하는 달",
-      body: "아이디어를 말이나 글로 꺼내보고,\n약속이나 기한은 한 번 더 확인해요.",
-    },
-  },
-  life: {
-    headline: "배운 걸\n직접 써보는 달",
-    rows: [
-      { label: "내 사주 표", tag: "묘(卯) → 병(丙)", text: "배운 걸 내 방식으로 써보는 편이에요." },
-      { label: "11월 흐름", tag: "기해(己亥)", text: "생각을 글로 꺼내고, 해볼 날을 정해요." },
-    ],
-    todo: { title: "이번 달 해볼 일", body: "최근 배운 것 하나를 내 언어로 세 줄 적어보고,\n언제 써볼지 날짜를 정해봐요." },
-  },
-};
 
 const TRADITIONAL: TraditionalMap = {
   table: {
@@ -258,12 +171,11 @@ const TRADITIONAL: TraditionalMap = {
 
 const wait = () => new Promise((r) => setTimeout(r, 900));
 
-/** 쉬운 버전: ①·②·③ 대운 구간은 서버 계산, ③·④ 나머지는 아직 고정 예시 (AI 단계에서 서버로 옮김) */
+/** 쉬운 버전: 서버가 다 만들어 줌 (api/saju-map/easy) */
 export async function fetchEasyMap(): Promise<EasyMap> {
   const res = await fetch("/api/saju-map/easy", { cache: "no-store" });
   if (!res.ok) throw new Error(String(res.status));
-  const { table, energy, decade } = await res.json();
-  return { ...EASY, table, energy, flow: { ...EASY.flow, decade } };
+  return res.json();
 }
 
 /** 전통표 (실제로는 사주 정보를 보내고 받아 옴) */
