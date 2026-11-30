@@ -9,7 +9,7 @@ import { MenuIcon, SendIcon } from "@/components/icons";
 import { callName, withSubject } from "@/lib/format";
 import { findChat, upsertChat } from "@/lib/records";
 import { todayKey, useAppState, type ChatMessage } from "@/lib/store";
-import { askOracle, followUp, GREETING, RECOMMENDED } from "@/mocks/chat";
+import { askOracle, followUp, GREETING, isCrisis, RECOMMENDED } from "@/mocks/chat";
 
 // F-03 AI 오라클 챗 (07-B, Figma v4 자동 저장)
 // 첫 메시지를 보내면 대화가 생기고, 같은 대화에 자동으로 이어 저장 (입력 없이 나가면 빈 대화를 만들지 않음)
@@ -57,6 +57,10 @@ function ChatRoom() {
     });
   };
 
+  // 답장 말풍선들 · 위험한 말이었으면 마지막 답장 아래에 상담 연결 카드
+  const toBot = (replies: string[], asked: string): ChatMessage[] =>
+    replies.map((r, i) => ({ from: "bot", text: r, date: today, ...(i === replies.length - 1 && isCrisis(asked) ? { crisis: true } : {}) }));
+
   const send = async (text: string) => {
     const t = text.trim();
     if (!t || typing) return;
@@ -68,7 +72,7 @@ function ChatRoom() {
     setTyping(true);
     try {
       const replies = await askOracle(t);
-      const next = [...withMe, ...replies.map((r) => ({ from: "bot" as const, text: r, date: today }))];
+      const next = [...withMe, ...toBot(replies, t)];
       setMessages(next);
       persist(next);
     } catch {
@@ -87,7 +91,7 @@ function ChatRoom() {
     try {
       const replies = await askOracle(t);
       setMessages((m) => {
-        const next = [...m, ...replies.map((r) => ({ from: "bot" as const, text: r, date: today }))];
+        const next = [...m, ...toBot(replies, t)];
         persist(next);
         return next;
       });
@@ -111,7 +115,7 @@ function ChatRoom() {
     <main className="flex h-dvh flex-col bg-gradient-to-b from-mint-100 via-mint-50 to-white">
       <Header
         back
-        title={name}
+        title={talked ? roomTitle(findChat(chatId)?.title ?? messages.find((m) => m.from === "me")?.text ?? name) : name}
         right={
           <Link href="/chat/history" aria-label="대화 기록" className="-mr-1 flex h-9 w-9 items-center justify-center">
             <MenuIcon className="h-6 w-6" />
@@ -133,7 +137,7 @@ function ChatRoom() {
         {failed && (
           <div className="flex justify-end pt-2" role="alert">
             <button type="button" onClick={retry} className="text-[12px] font-bold text-error">
-              답을 받지 못했어요 · 다시 시도
+              답을 받지 못했어요 · 다시 보내기
             </button>
           </div>
         )}
@@ -183,6 +187,19 @@ function ChatRoom() {
       </form>
     </main>
   );
+}
+
+// 대화방 이름: 처음엔 캐릭터 이름, 말을 보내면 그 말의 앞 8자 (띄어쓰기 빼고 셈, 더 있으면 …)
+function roomTitle(text: string) {
+  let count = 0;
+  let cut = 0;
+  for (const ch of text) {
+    cut += ch.length;
+    if (/\S/.test(ch) && ++count === 8) break;
+  }
+  const head = text.slice(0, cut).trim();
+  const rest = text.slice(cut).replace(/[\s?？!.~…]+/g, "");
+  return rest ? `${head}…` : head;
 }
 
 export default function ChatRoomPage() {

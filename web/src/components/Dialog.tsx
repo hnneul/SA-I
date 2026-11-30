@@ -16,7 +16,7 @@ type DialogProps = {
   confirmDisabled?: boolean;
   /** 제목 아래 입력칸 등 */
   children?: React.ReactNode;
-  /** Figma v4 대화 기록 대화상자: 제목 왼쪽, 둥근 알약 버튼 */
+  /** 제목 왼쪽 정렬 (이름 바꾸기·폴더 만들기처럼 입력칸이 있는 대화상자) */
   pill?: boolean;
 };
 
@@ -36,7 +36,7 @@ export default function Dialog({
 }: DialogProps) {
   if (!open) return null;
   return (
-    <div className={`fixed inset-0 z-50 mx-auto flex max-w-[393px] items-center justify-center ${pill ? "px-4" : "px-10"}`}>
+    <div className={`fixed inset-0 z-50 mx-auto flex max-w-[393px] items-center justify-center ${pill ? "px-4" : "px-9"}`}>
       <div className="absolute inset-0 bg-black/40 animate-[fade-in_.2s_ease-out]" onClick={onCancel} />
       <div
         role="alertdialog"
@@ -50,18 +50,14 @@ export default function Dialog({
         {message && <p className="mt-2 text-[13px] leading-5 whitespace-pre-line text-ink-sub">{message}</p>}
         {children}
         <div className="mt-5 flex gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className={`h-11 flex-1 border border-line text-[15px] font-semibold ${pill ? "rounded-full" : "rounded-xl"}`}
-          >
+          <button type="button" onClick={onCancel} className={`h-11 flex-1 rounded-full border border-line text-[17px] font-bold`}>
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             disabled={confirmDisabled}
-            className={`h-11 flex-1 text-[15px] font-semibold text-white disabled:bg-disabled ${pill ? "rounded-full" : "rounded-xl"} ${confirmTone === "dark" ? "bg-ink" : confirmTone === "danger" ? "bg-[#f0626a]" : "bg-primary"}`}
+            className={`h-11 flex-1 rounded-full text-[17px] font-bold text-white disabled:bg-disabled ${confirmTone === "dark" ? "bg-ink" : confirmTone === "danger" ? "bg-[#f0626a]" : "bg-primary"}`}
           >
             {confirmLabel}
           </button>

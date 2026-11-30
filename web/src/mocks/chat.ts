@@ -21,8 +21,16 @@ const REPLIES: Record<string, string[]> = {
 
 const DEFAULT = ["그랬구나. 이야기해 줘서 고마워.", "조금 더 들려줄래? 어떤 순간에 그런 마음이 드는지 같이 정리해 보자."];
 
+// 07-B 직접 위기 표현 · 상담 연결 (Figma)
+// 임시: 단어로만 찾음. 실제로는 백엔드(AI)가 대화를 보고 판단해서 crisis: true로 알려 줌
+const CRISIS_WORDS = ["사라지고 싶", "죽고 싶", "죽을래", "자살", "자해", "살기 싫", "끝내고 싶", "없어지고 싶"];
+export const isCrisis = (message: string) => CRISIS_WORDS.some((w) => message.replace(/\s+/g, " ").includes(w));
+
+export const CRISIS_REPLY = "많이 힘들었겠다. 말해 줘서 고마워.\n혼자 견디기 벅찰 땐\n전문 상담사에게 지금 마음을\n이야기해봐도 괜찮아.";
+
 export async function askOracle(message: string): Promise<string[]> {
   await new Promise((r) => setTimeout(r, 900));
+  if (isCrisis(message)) return [CRISIS_REPLY];
   // 끝의 물음표·띄어쓰기가 달라도 같은 질문으로 봄
   const norm = (t: string) => t.replace(/[\s?？!.]+$/g, "").trim();
   const key = Object.keys(REPLIES).find((k) => norm(k) === norm(message));

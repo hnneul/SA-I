@@ -2,46 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import BottomSheet from "@/components/BottomSheet";
-import Button from "@/components/Button";
 import Header from "@/components/Header";
 import DateWave from "@/components/home/DateWave";
 import HomeRoom from "@/components/home/HomeRoom";
 import TalismanCard from "@/components/home/TalismanCard";
 import SpeechBubble from "@/components/SpeechBubble";
 import TabBar from "@/components/TabBar";
-import Toast from "@/components/Toast";
-import { ArrowRightIcon, CheckIcon } from "@/components/icons";
-import { callName } from "@/lib/format";
-import { todayStar } from "@/lib/records";
-import { setState, todayKey, useAppState } from "@/lib/store";
+import { ArrowRightIcon } from "@/components/icons";
+import { todayKey, useAppState } from "@/lib/store";
 
 // F-10 오늘 홈 (06)
 export default function HomePage() {
   const s = useAppState();
   const { character, talismanDate, saju } = s;
-  const [toast, setToast] = useState(false);
   const key = todayKey();
   const drawn = talismanDate === key;
-  const star = todayStar(s);
-  const charName = character ? callName(character.name) : "몽이";
-  // 부적을 처음 은하계에 저장한 뒤 한 번만 묻기
-  const askPersonalize = star !== "none" && star !== "unsaved" && !s.personalizeAsked;
-
-  // 지난 날에 부적을 뽑았고 오늘은 아직이면, 하루에 한 번 "새로운 날이에요" 알림
-  useEffect(() => {
-    if (!talismanDate || talismanDate === key) return;
-    try {
-      if (sessionStorage.getItem("sai-new-day") === key) return;
-      sessionStorage.setItem("sai-new-day", key);
-    } catch {
-      // 무시
-    }
-    setToast(true);
-    const t = setTimeout(() => setToast(false), 2800);
-    return () => clearTimeout(t);
-  }, [talismanDate, key]);
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -78,7 +53,7 @@ export default function HomePage() {
         </div>
 
         <div className="mt-12">
-          <TalismanCard state={!saju ? "none" : drawn ? "drawn" : "ready"} talisman={s.days[key]?.talisman} />
+          <TalismanCard state={!saju ? "none" : drawn ? "drawn" : "ready"} talisman={s.days[key]?.talisman} memo={s.days[key]?.memo?.text} />
         </div>
 
         <h2 className="mt-11 mb-4 px-1 text-[18px] font-bold">무엇을 해볼까요?</h2>
@@ -90,26 +65,10 @@ export default function HomePage() {
           <Link href="/galaxy" className="flex h-[109px] flex-col items-center justify-center rounded-2xl border border-line/80 bg-white active:bg-gray-100">
             <Image src="/images/icons/galaxy.webp" alt="" width={56} height={56} className="w-[50px]" />
             <span className="mt-2 text-[14px] font-semibold">나의 은하계</span>
-            {star === "faint" && <span className="mt-1 text-[11px] font-semibold text-primary-dark">오늘의 별이 희미해요</span>}
           </Link>
         </div>
       </div>
       <TabBar active="home" />
-      <Toast show={toast} icon={<CheckIcon className="h-4 w-4 text-logo" strokeWidth={3} />}>
-        새로운 날이에요. 오늘의 부적을 뽑아 보세요
-      </Toast>
-
-      <BottomSheet open={askPersonalize} onClose={() => setState({ personalizeAsked: true })}>
-        <h2 className="text-[18px] font-bold">최근 기록도 함께 볼까요?</h2>
-        <p className="mt-2 text-[13px] leading-[1.6] text-ink-sub">메모와 저장한 대화의 주제를 보고 부적과 {charName}의 말을 더 맞춰 드려요.</p>
-        <p className="mt-2 text-[13px] leading-[1.6] text-ink-sub">원문은 보여 주지 않고, 설정에서 언제든 끌 수 있어요.</p>
-        <Button className="mt-5" onClick={() => setState((p) => ({ personalizeAsked: true, notifications: { ...p.notifications, personalize: true } }))}>
-          좋아요
-        </Button>
-        <Button variant="outline" className="mt-2.5" onClick={() => setState({ personalizeAsked: true })}>
-          지금은 괜찮아요
-        </Button>
-      </BottomSheet>
     </main>
   );
 }

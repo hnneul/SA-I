@@ -39,7 +39,7 @@ export type DayRecord = {
   memo?: { text: string; mood?: Mood; at: string };
 };
 
-export type ChatMessage = { from: "bot" | "me"; text: string; date: string };
+export type ChatMessage = { from: "bot" | "me"; text: string; date: string; /** 위기 표현 감지 → 아래에 상담 연결 카드 */ crisis?: boolean };
 
 /** 대화 (자동 저장 · 대화 기록에서 보기) */
 export type SavedChat = { id: string; title: string; date: string; messages: ChatMessage[]; folder?: string; updatedAt?: string };
@@ -62,10 +62,8 @@ export type AppState = {
   /** 날짜(YYYY-MM-DD)별 부적·메모 기록 */
   days: Record<string, DayRecord>;
   chats: SavedChat[];
-  /** 대화 폴더 이름들 (예시 폴더 포함, 처음엔 비어 있으면 예시 폴더를 씀) */
-  folders: string[] | null;
-  /** 지운 대화 id (예시 대화도 숨김) */
-  deletedChats: string[];
+  /** 대화 폴더 이름들 */
+  folders: string[];
   /** 달(YYYY-MM)마다 고른 십이지신 별자리 */
   constellations: Record<string, Zodiac>;
   notifications: {
@@ -74,11 +72,7 @@ export type AppState = {
     characterTalk: boolean;
     quietNight: boolean;
     marketing: boolean;
-    /** 맞춤: 메모와 저장한 대화의 주제로 부적과 캐릭터의 말을 맞춤 (원문은 보내지 않음) */
-    personalize: boolean;
   };
-  /** "최근 기록도 함께 볼까요?" 안내에 답했는지 */
-  personalizeAsked: boolean;
 };
 
 const KEY = "sai-state-v1";
@@ -93,8 +87,7 @@ const initialState: AppState = {
   talismanDate: null,
   days: {},
   chats: [],
-  folders: null,
-  deletedChats: [],
+  folders: [],
   constellations: {},
   notifications: {
     fortune: true,
@@ -102,9 +95,7 @@ const initialState: AppState = {
     characterTalk: false,
     quietNight: true,
     marketing: false,
-    personalize: false,
   },
-  personalizeAsked: false,
 };
 
 let state: AppState = initialState;

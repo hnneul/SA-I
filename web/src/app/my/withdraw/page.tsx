@@ -21,8 +21,6 @@ export default function WithdrawPage() {
   const onWithdraw = () => {
     // 실제로는 탈퇴 API 호출 (reason, detail 전송)
     sessionStorage.setItem("sai-withdrawn-name", name);
-    const character = getState().character;
-    if (character) sessionStorage.setItem("sai-withdrawn-character", JSON.stringify({ zodiac: character.zodiac, element: character.element }));
     resetState();
     router.replace("/my/withdraw/done");
   };

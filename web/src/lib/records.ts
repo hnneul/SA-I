@@ -1,21 +1,20 @@
-// 은하계·기록 모아보기에서 쓰는 기록 읽기/쓰기 (지금은 내 기록 + 예시 기록을 합쳐 보여줌)
+// 은하계·기록 모아보기·대화 기록에서 쓰는 기록 읽기/쓰기
 
 import { talismanForDate } from "@/mocks/talisman";
-import { getState, setState, todayKey, type AppState, type DayRecord, type Mood, type SavedChat } from "./store";
+import { getState, setState, type AppState, type DayRecord, type Mood, type SavedChat } from "./store";
 
-/** 모든 날의 기록 (예시 기록 위에 내 기록을 덮어씀) */
+/** 모든 날의 기록 */
 export function allDays(s: AppState = getState()): Record<string, DayRecord> {
   return s.days;
 }
 
-/** 모든 대화 (내 대화가 같은 id의 예시 대화를 덮어씀), 마지막 메시지 순 */
+/** 모든 대화, 마지막 메시지 순 */
 export function allChats(s: AppState = getState()): SavedChat[] {
-  const gone = new Set(s.deletedChats ?? []);
   const last = (c: SavedChat) => c.updatedAt ?? c.date;
-  return s.chats.filter((c) => !gone.has(c.id)).sort((a, b) => (last(a) < last(b) ? 1 : -1));
+  return [...s.chats].sort((a, b) => (last(a) < last(b) ? 1 : -1));
 }
 
-/** 대화 폴더 (처음엔 예시 폴더) */
+/** 대화 폴더 */
 export function allFolders(s: AppState = getState()): string[] {
   return s.folders ?? [];
 }
@@ -26,7 +25,7 @@ export function patchChat(id: string, patch: Partial<SavedChat>) {
 }
 
 export function deleteChat(id: string) {
-  setState((p) => ({ chats: p.chats.filter((c) => c.id !== id), deletedChats: [...(p.deletedChats ?? []), id] }));
+  setState((p) => ({ chats: p.chats.filter((c) => c.id !== id) }));
 }
 
 export function addFolder(name: string) {
@@ -34,15 +33,7 @@ export function addFolder(name: string) {
 }
 
 export function dayRecord(key: string, s: AppState = getState()): DayRecord | undefined {
-  return allDays(s)[key];
-}
-
-/** 오늘의 별 상태: 뽑기 전 · 뽑았지만 저장 전 · 희미함(메모 전) · 밝음(메모 있음) */
-export function todayStar(s: AppState = getState()): "none" | "unsaved" | "faint" | "bright" {
-  const r = s.days[todayKey()];
-  if (!r) return "none";
-  if (!r.saved) return "unsaved";
-  return r.memo ? "bright" : "faint";
+  return s.days[key];
 }
 
 export function saveDraw(key: string, talisman = talismanForDate(key)) {
@@ -56,10 +47,9 @@ export function saveToGalaxy(key: string) {
   });
 }
 
-/** 예시 기록이어도 내 기록으로 옮겨서 고침 */
 function patchDay(key: string, patch: Partial<DayRecord>) {
   setState((p) => {
-    const base = p.days[key] ?? allDays(p)[key] ?? { talisman: talismanForDate(key), saved: true };
+    const base = p.days[key] ?? { talisman: talismanForDate(key), saved: true };
     return { days: { ...p.days, [key]: { ...base, ...patch } } };
   });
 }

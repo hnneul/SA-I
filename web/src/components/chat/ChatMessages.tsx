@@ -1,4 +1,5 @@
 import CharacterImage from "@/components/CharacterImage";
+import CrisisCard from "@/components/chat/CrisisCard";
 import { longDate } from "@/lib/records";
 import type { AppState, ChatMessage } from "@/lib/store";
 
@@ -38,10 +39,11 @@ export default function ChatMessages({ messages, character, name }: Props) {
                 </div>
                 <div className="max-w-[78%]">
                   {!prevSame && <p className="mb-1 text-[12px] text-ink-sub">{name}</p>}
-                  <p className="rounded-2xl rounded-tl-md border border-line/60 bg-white px-4 py-3 text-[15px] leading-[1.55]">{m.text}</p>
+                  <p className="rounded-2xl rounded-tl-md border border-line/60 bg-white px-4 py-3 text-[15px] leading-[1.55] whitespace-pre-line">{m.text}</p>
                 </div>
               </div>
             )}
+            {m.crisis && <CrisisCard />}
           </div>
         );
       })}

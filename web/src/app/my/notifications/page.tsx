@@ -55,7 +55,7 @@ export default function NotificationsPage() {
           <div className="mt-2 flex gap-2 rounded-xl border border-primary/30 bg-mint-50 px-4 py-3">
             <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <div className="text-xs leading-5 text-ink-sub">
-              휴대폰 설정에서 SA:I 알림이 꺼져 있어요. 켜야 아래 알림을 받을 수 있어요.
+              휴대폰 설정에서 SA:I 알림이 꺼져 있어요. 설정을 켜야 아래 알림을 받을 수 있어요.
               <p className="mt-1 font-semibold text-ink">휴대폰 설정 열기 ›</p>
             </div>
           </div>

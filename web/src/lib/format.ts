@@ -9,11 +9,6 @@ export function formatBirthDate(d: Pick<SajuInfo, "year" | "month" | "day" | "ca
   return d.leapMonth ? `${base} · 음력 · 윤달` : `${base} · 음력`;
 }
 
-/** "2003.07.21" (마이 목록처럼 짧게 쓸 때) */
-export function formatShortDate(d: Pick<SajuInfo, "year" | "month" | "day">) {
-  return `${d.year}.${pad(d.month)}.${pad(d.day)}`;
-}
-
 /** 이름 끝 글자 받침에 따라 "이가"/"가" ("행운이가", "몽이가") */
 export function withSubject(name: string) {
   const last = name.charCodeAt(name.length - 1);

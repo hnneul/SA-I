@@ -5,8 +5,9 @@ import { useState } from "react";
 import AgreeGroup, { agreedRequired, EMPTY_AGREEMENTS, type Agreements } from "@/components/AgreeGroup";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
+import PasswordChecks from "@/components/PasswordChecks";
 import TextField from "@/components/TextField";
-import { isEmail, isPassword, isRealName, realNameError } from "@/lib/validate";
+import { isEmail, isPassword, isRealName, passwordRules, realNameError } from "@/lib/validate";
 import { sendEmailCode } from "@/mocks/auth";
 
 // F-09 이메일로 가입하기 (E1 · E2)
@@ -23,7 +24,6 @@ export default function EmailSignupPage() {
   // 입력을 시작한 칸만 에러 표시
   const nameError = realNameError(name);
   const emailError = email && !isEmail(email) ? "이메일 형식을 확인해 주세요" : undefined;
-  const pwError = password && !isPassword(password) ? "영문과 숫자를 섞어 8자 이상 입력해 주세요" : undefined;
   const confirmError = confirm && confirm !== password ? "비밀번호가 일치하지 않습니다" : undefined;
 
   const valid = isRealName(name) && isEmail(email) && isPassword(password) && confirm === password && agreedRequired(agree);
@@ -62,18 +62,18 @@ export default function EmailSignupPage() {
           />
           <TextField
             label="비밀번호"
-            type="password"
             placeholder="비밀번호"
             autoComplete="new-password"
+            revealable
+            revealStyle="icon"
             value={password}
             onChange={setPassword}
-            error={pwError}
-            hint="영문과 숫자를 섞어 8자 이상"
-            hintOk={isPassword(password)}
+            below={<PasswordChecks value={password} rules={passwordRules(password)} />}
           />
           <TextField
             label="비밀번호 확인"
-            type="password"
+            revealable
+            revealStyle="icon"
             placeholder="비밀번호를 한 번 더 입력해 주세요"
             autoComplete="new-password"
             value={confirm}

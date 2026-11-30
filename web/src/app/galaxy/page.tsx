@@ -6,7 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import Button from "@/components/Button";
 import Constellation from "@/components/galaxy/Constellation";
 import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
-import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
 import { ZODIAC_LABEL, type Zodiac } from "@/lib/characters";
 import { CONSTELLATIONS } from "@/lib/constellations";
 import { allDays, parseKey, saveToGalaxy } from "@/lib/records";
@@ -14,7 +14,9 @@ import { setState, todayKey, useAppState } from "@/lib/store";
 
 const ZODIACS: Zodiac[] = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"];
 
-const GALAXY_BG = "linear-gradient(to bottom,#01141c 0%,#02202c 22%,#033d5c 44%,#0563a6 62%,#0089d6 80%,#00b5c1 100%)";
+// Figma 11.19 은하계 배경 (가운데 은은한 청록 빛)
+const GALAXY_BG =
+  "radial-gradient(ellipse 55% 30% at 50% 50%, rgba(40,170,150,0.14), rgba(40,170,150,0) 100%), linear-gradient(to bottom,#02141e 0%,#02141e 17%,#002434 29%,#013a58 40%,#01527d 51%,#0165a0 63%,#007ec8 74%,#009ace 86%,#00b6c6 100%)";
 
 /** 용자리, 원숭이자리 */
 const starName = (z: Zodiac) => `${ZODIAC_LABEL[z]}자리`;
@@ -36,7 +38,7 @@ function Galaxy() {
     .sort();
   const days = allDays(s);
 
-  const [mode, setMode] = useState<Mode>(params.get("saving") ? "saving" : "view");
+  const [mode, setMode] = useState<Mode>(params.get("saving") ? "saving" : params.get("pick") ? "select" : "view");
   // 저장하러 왔는데 이번 달 별자리가 없으면 먼저 고르고, 고르면 저장 완료로
   const [pendingSave, setPendingSave] = useState(false);
   const [pickIdx, setPickIdx] = useState<number | null>(null);
@@ -67,19 +69,29 @@ function Galaxy() {
     return () => clearTimeout(t);
   }, [mode, current, today]);
 
-  // 이번 달 진행: 부적을 저장한 날마다 점이 이어지고, 조각을 남긴 날엔 별이 뜸
+  // 이번 달 진행: 부적을 저장한 날마다 점이 이어지고, 조각을 남긴 만큼 큰 별이 켜짐
   const zodiac = current ?? (pickIdx !== null ? ZODIACS[pickIdx] : null);
-  const total = zodiac ? (CONSTELLATIONS[zodiac]?.length ?? 0) : 0;
+  const shape = zodiac ? CONSTELLATIONS[zodiac] : null;
   const d = parseKey(today);
   const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-  // 별자리 점은 내가 실제로 저장한 날만 (예시 기록은 기록 모아보기에만)
   const monthDays = Object.keys(s.days)
     .filter((k) => k.startsWith(month) && s.days[k].saved)
     .sort();
-  const per = total / daysInMonth;
-  const shown = monthDays.length ? Math.min(total, Math.round(per * monthDays.length) + 10) : 0;
-  const stars = monthDays.map((k, i) => (s.days[k].memo ? Math.min(total - 1, Math.round(per * (i + 1)) + 9) : -1)).filter((i) => i >= 0);
-  const fresh = params.get("lit") && s.days[today]?.memo ? stars[stars.length - 1] : undefined;
+  const dotsFor = (count: number) => (shape && count ? Math.min(shape.dots.length, Math.ceil((shape.dots.length * count) / daysInMonth) + 6) : 0);
+  const shown = dotsFor(monthDays.length);
+  const memoCount = monthDays.filter((k) => s.days[k].memo).length;
+  const lit = shape && memoCount ? Math.min(shape.stars.length, Math.ceil((shape.stars.length * memoCount) / daysInMonth)) : 0;
+  // 오늘 생긴 점·별은 떠오르는 모션으로 (어디에 생겼는지 알아보기 쉽게)
+  const freshDots: [number, number] | undefined = mode === "saved" ? [dotsFor(monthDays.length - 1), shown] : undefined;
+  const freshStar = params.get("lit") && s.days[today]?.memo ? lit - 1 : undefined;
+
+  // 저장 직후: 토스트로 알리고 점이 떠오른 뒤 아래 시트
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (mode !== "saved") return;
+    const t = setTimeout(() => setSheet(true), 2400);
+    return () => clearTimeout(t);
+  }, [mode]);
 
   const choose = () => {
     if (pickIdx === null) return;
@@ -87,6 +99,11 @@ function Galaxy() {
     setMode("chosen");
   };
   const afterChosen = () => {
+    // 부적 화면에서 "캐릭터 선택하러 가기"로 왔으면 다시 부적 화면으로 (이제 저장할 수 있어요)
+    if (params.get("pick")) {
+      leave(() => router.replace("/talisman?picked=1"));
+      return;
+    }
     if (pendingSave) {
       setPendingSave(false);
       saveToGalaxy(today);
@@ -108,7 +125,7 @@ function Galaxy() {
           <button
             type="button"
             aria-label="뒤로 가기"
-            onClick={() => (mode === "select" && !pendingSave ? setMode("view") : leave(() => router.back()))}
+            onClick={() => (mode === "select" && !pendingSave && !params.get("pick") ? setMode("view") : leave(() => router.back()))}
             className="-ml-1 flex h-9 w-9 items-center justify-center"
           >
             <ChevronLeftIcon className="h-6 w-6" />
@@ -127,7 +144,7 @@ function Galaxy() {
         ) : current ? (
           <>
             <div className="mt-[14dvh] flex justify-center">
-              <Constellation zodiac={current} shown={shown} stars={stars} fresh={fresh} className="w-[78%] max-w-[300px]" />
+              <Constellation zodiac={current} shown={shown} lit={lit} freshDots={freshDots} freshStar={freshStar} className="w-[88%] max-w-[360px]" />
             </div>
           </>
         ) : pastMonths.length > 0 ? (
@@ -168,21 +185,32 @@ function Galaxy() {
         </p>
       )}
 
-      {mode === "saved" && (
+      {mode === "saved" && !sheet && (
+        <div
+          role="status"
+          className="absolute inset-x-6 bottom-[max(48px,env(safe-area-inset-bottom))] z-10 flex h-12 items-center gap-2.5 rounded-[14px] bg-[#0f2c44]/95 px-5 text-[14px] animate-[fade-in_.3s_ease-out]"
+        >
+          <CheckIcon className="h-4 w-4 text-logo" strokeWidth={3} />
+          오늘의 부적을 은하계에 저장했어요.
+        </div>
+      )}
+
+      {mode === "saved" && sheet && <div className="absolute inset-0 z-10 bg-black/40 animate-[fade-in_.3s_ease-out]" aria-hidden="true" />}
+      {mode === "saved" && sheet && (
         <div className="absolute inset-x-0 bottom-0 z-10 rounded-t-[24px] border-t border-white/15 bg-[#15405c]/95 px-5 pt-7 pb-[max(28px,env(safe-area-inset-bottom))] backdrop-blur animate-[sheet-up_.3s_ease-out]">
           <p className="px-1 text-[17px] font-bold">오늘의 별자리가 생겼어요</p>
           <p className="mt-1.5 px-1 text-[13px] text-white/75">오늘의 조각을 남기면 이 자리에 별이 떠요.</p>
           <button
             type="button"
             onClick={() => leave(() => router.push("/galaxy/memo"))}
-            className="mt-5 flex h-[52px] w-full items-center justify-center rounded-[14px] border border-white/25 bg-[#13939b] text-[16px] font-bold text-white"
+            className="mt-5 flex h-14 w-full items-center justify-center rounded-[20px] border border-white/25 bg-[#13939b] text-[19px] font-bold text-white"
           >
             오늘의 조각 남기기
           </button>
           <button
             type="button"
             onClick={() => leave(() => router.push("/home"))}
-            className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[14px] border border-white/15 bg-white/25 text-[16px] font-bold text-white"
+            className="mt-3 flex h-14 w-full items-center justify-center rounded-[20px] border border-white/15 bg-white/25 text-[19px] font-bold text-white"
           >
             홈으로 가기
           </button>
@@ -242,7 +270,7 @@ function GlassButton({ children, onClick, className = "" }: { children: React.Re
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-[52px] w-full items-center justify-center rounded-[14px] border border-white/45 bg-white/10 text-[16px] font-bold text-white backdrop-blur ${className}`}
+      className={`flex h-14 w-full items-center justify-center rounded-[20px] border border-white/45 bg-white/10 text-[19px] font-bold text-white backdrop-blur ${className}`}
     >
       {children}
     </button>
@@ -276,7 +304,7 @@ function Select({ idx, onIdx, onChoose }: { idx: number | null; onIdx: (i: numbe
         </button>
         {idx !== null && (
           <div key={idx} className="absolute inset-x-12 top-6 bottom-0 flex items-center justify-center animate-[fade-in_.3s_ease-out]">
-            <Constellation zodiac={ZODIACS[idx]} className="h-full" />
+            <Constellation zodiac={ZODIACS[idx]} lit={0} className="h-full" />
           </div>
         )}
       </div>

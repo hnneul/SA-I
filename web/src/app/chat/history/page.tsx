@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -7,13 +8,14 @@ import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
 import Header from "@/components/Header";
+import Logo from "@/components/Logo";
 import { CheckIcon, ChevronRightIcon, CloseIcon, PencilIcon, SearchIcon } from "@/components/icons";
 import Toast from "@/components/Toast";
 import { addFolder, allChats, allFolders, deleteChat, patchChat, shortDate } from "@/lib/records";
 import { todayKey, useAppState, type SavedChat } from "@/lib/store";
 
 // 대화 기록 (Figma v4 챗 자동 저장)
-// 검색 · 폴더(+ 만들기) · 최근 대화(··· 이름 바꾸기 / 폴더로 이동 / 대화 삭제) · 새 대화
+// 로고 + 검색 · 폴더(+ 만들기) · 대화(··· 이름 바꾸기 / 폴더로 이동 / 대화 삭제) · 새 대화
 // ?folder=연애 폴더 안 · ?search=1 검색
 function History() {
   const router = useRouter();
@@ -48,25 +50,21 @@ function History() {
   const q = query.trim();
   const found = q ? chats.filter((c) => c.title.includes(q) || c.messages.some((m) => m.text.includes(q))) : [];
 
-  const row = (c: SavedChat, withFolder = true) => (
-    <li key={c.id} className="flex items-center">
-      <Link href={`/chat/room?continue=${c.id}`} className="min-w-0 flex-1 py-2.5">
+  // 대화 한 줄: 전체·검색은 제목만, 폴더 안은 날짜까지 (Figma 11.20)
+  const row = (c: SavedChat, withDate = false) => (
+    <li key={c.id} className="-mx-2 flex items-center rounded-[12px] px-2 active:bg-black/[0.04]">
+      <Link href={`/chat/room?continue=${c.id}`} className={`min-w-0 flex-1 ${withDate ? "py-2.5" : "py-3"}`}>
         <p className="truncate text-[15px]">{c.title}</p>
-        <p className="mt-0.5 text-[12px] text-ink-muted">
-          {dateLabel(c)}
-          {withFolder && c.folder ? ` · ${c.folder}` : ""}
-        </p>
+        {withDate && <p className="mt-0.5 text-[12px] text-ink-muted">{dateLabel(c)}</p>}
       </Link>
-      {withFolder && (
-        <button
-          type="button"
-          aria-label={`${c.title} 더보기`}
-          onClick={() => setMenu(c)}
-          className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-[18px] leading-none text-ink-sub"
-        >
-          ···
-        </button>
-      )}
+      <button
+        type="button"
+        aria-label={`${c.title} 더보기`}
+        onClick={() => setMenu(c)}
+        className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-[18px] leading-none text-ink-sub"
+      >
+        ···
+      </button>
     </li>
   );
 
@@ -106,26 +104,36 @@ function History() {
     const inside = chats.filter((c) => c.folder === folder);
     body = (
       <div className="px-5">
-        <p className="mt-1 text-[12px] text-ink-sub">대화 {inside.length}개</p>
         {inside.length ? (
-          <ul className="mt-1">{inside.map((c) => row(c, false))}</ul>
+          <>
+            <p className="mt-1 text-[12px] text-ink-sub">대화 {inside.length}개</p>
+            <ul className="mt-1">{inside.map((c) => row(c, true))}</ul>
+          </>
         ) : (
-          <p className="mt-10 text-center text-[14px] text-ink-sub">폴더가 비어있어요.</p>
+          <div className="mt-[18dvh] flex flex-col items-center text-center">
+            <Image src="/images/mascot/folder-empty.webp" alt="" width={550} height={477} className="w-[199px]" />
+            <p className="mt-4 text-[20px] font-bold">폴더가 비어있어요.</p>
+            <p className="mt-1 text-[14px] text-ink-sub">대화를 담아주세요.</p>
+          </div>
         )}
       </div>
     );
   } else {
     body = (
       <div className="px-5">
-        <button
-          type="button"
-          onClick={() => setSearching(true)}
-          className="flex h-12 w-full items-center gap-2 rounded-[14px] border border-line px-4 text-left"
-        >
-          <SearchIcon className="h-5 w-5 text-ink-sub" />
-          <span className="text-[15px] text-ink-muted">제목이나 내용 검색</span>
-        </button>
-        <section className="mt-6 border-b border-line pb-3">
+        {/* 기록 헤더 · 로고 + 검색 */}
+        <div className="flex h-14 items-center">
+          <Logo className="flex-1 text-[20px]" />
+          <button
+            type="button"
+            aria-label="대화 검색"
+            onClick={() => setSearching(true)}
+            className="-mr-0.5 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[2px_4px_5px_rgba(0,0,0,0.25)]"
+          >
+            <SearchIcon className="h-5 w-5 text-ink" />
+          </button>
+        </div>
+        <section className="mt-2 border-b border-line pb-3">
           <div className="flex items-center">
             <h2 className="flex-1 text-[12px] text-ink-sub">폴더</h2>
             <button
@@ -151,7 +159,7 @@ function History() {
           </ul>
         </section>
         <section className="mt-4">
-          <h2 className="text-[12px] text-ink-sub">최근</h2>
+          <h2 className="text-[12px] text-ink-sub">대화</h2>
           {chats.length ? (
             <ul className="mt-1">{chats.map((c) => row(c))}</ul>
           ) : (
@@ -168,7 +176,9 @@ function History() {
       <div className="flex-1 overflow-y-auto pb-4">{body}</div>
       {!searching && !folder && (
         <div className="px-5 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">
-          <Button onClick={() => router.push("/chat/room")}>새 대화</Button>
+          <Button onClick={() => router.push("/chat/room")}>
+            <Image src="/images/icons/chat-new.webp" alt="" width={72} height={72} className="h-6 w-6" />새 대화
+          </Button>
         </div>
       )}
 
@@ -209,7 +219,6 @@ function History() {
                 <CloseIcon className="h-6 w-6" />
               </button>
             </div>
-            <p className="mt-2 text-[13px] text-ink-sub">‘{move.chat.title}’를 넣을 폴더를 골라 주세요.</p>
             <div className="mt-4 space-y-2" role="radiogroup" aria-label="폴더">
               {folders.map((f) => (
                 <button
@@ -266,7 +275,6 @@ function History() {
       </Dialog>
 
       <Dialog
-        pill
         open={!!remove}
         title="이 대화를 삭제할까요?"
         message={"대화 내용이 전체 기록과 폴더에서 사라져요.\n삭제하면 되돌릴 수 없어요."}
