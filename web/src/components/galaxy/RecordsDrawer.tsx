@@ -4,15 +4,14 @@ import Link from "next/link";
 import Button from "@/components/Button";
 import { useEffect, useState, type ReactNode } from "react";
 import { ChatIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, ScrollIcon } from "@/components/icons";
-import { parseKey, shortDate } from "@/lib/records";
-import type { DayRecord, SavedChat } from "@/lib/store";
+import { fetchChats, parseKey, shortDate, type ChatSummary } from "@/lib/records";
+import { todayKey, type DayRecord } from "@/lib/store";
 import { callName } from "@/lib/format";
 
 type Props = {
   open: boolean;
   onClose: () => void;
   days: Record<string, DayRecord>;
-  chats: SavedChat[];
   characterName: string;
 };
 
@@ -29,23 +28,27 @@ function byMonth<T>(items: T[], keyOf: (t: T) => string) {
 }
 
 // 기록 모아보기: 은하계 오른쪽에서 열리는 목록 (부적 / 챗 대화)
-export default function RecordsDrawer({ open, onClose, days, chats, characterName }: Props) {
+export default function RecordsDrawer({ open, onClose, days, characterName }: Props) {
   const [openTalisman, setOpenTalisman] = useState(false);
   const [openChat, setOpenChat] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [chats, setChats] = useState<ChatSummary[]>([]);
 
   useEffect(() => {
     if (!open) return;
-    // 실제로는 기록 API를 불러오는 동안 회색 칸을 보여줌. 인터넷이 끊겨 있으면 실패 화면
+    // 대화 목록을 불러오는 동안 회색 칸, 실패하면 다시 불러오기 화면 (부적 기록은 은하계 화면이 이미 받아 둠)
+    let alive = true;
     setLoading(true);
     setFailed(false);
-    const t = setTimeout(() => {
-      setLoading(false);
-      setFailed(typeof navigator !== "undefined" && !navigator.onLine);
-    }, 350);
-    return () => clearTimeout(t);
+    fetchChats()
+      .then((list) => alive && setChats(list))
+      .catch(() => alive && setFailed(true))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
   }, [open, retry]);
 
   if (!open) return null;
@@ -106,16 +109,16 @@ export default function RecordsDrawer({ open, onClose, days, chats, characterNam
 
             <Section icon={<ChatIcon className="h-5 w-5" />} title="챗 대화" count={chats.length} open={openChat} onToggle={() => setOpenChat((v) => !v)}>
               {chats.length === 0 ? (
-                <Empty text="아직 저장한 대화가 없어요" link={{ href: "/chat/room", label: `${callName(characterName)}와 이야기하기 →` }} />
+                <Empty text="아직 나눈 대화가 없어요" link={{ href: "/chat/room", label: `${callName(characterName)}와 이야기하기 →` }} />
               ) : (
-                byMonth(chats, (c) => c.date).map((g) => (
+                byMonth(chats, (c) => todayKey(new Date(c.updated_at))).map((g) => (
                   <div key={g.month}>
                     <p className="mt-4 text-[12px] text-white/60">{g.month}</p>
                     {g.items.map((c) => (
-                      <Link key={c.id} href={`/chat/saved?id=${c.id}`} className="block py-2.5">
+                      <Link key={c.id} href={`/chat/room?id=${c.id}`} className="block py-2.5">
                         <p className="truncate text-[14px] font-bold">{c.title}</p>
                         <p className="mt-0.5 text-[12px] text-white/70">
-                          {shortDate(c.date)} · 메시지 {c.messages.length}개
+                          {shortDate(todayKey(new Date(c.updated_at)))}
                         </p>
                       </Link>
                     ))}

@@ -45,9 +45,6 @@ export type DayRecord = {
 
 export type ChatMessage = { from: "bot" | "me"; text: string; date: string; crisis?: boolean };
 
-/** 저장한 대화 (기록 모아보기 > 챗 대화) */
-export type SavedChat = { id: string; title: string; date: string; messages: ChatMessage[] };
-
 export type AppState = {
   loggedIn: boolean;
   keepLogin: boolean;
@@ -67,7 +64,6 @@ export type AppState = {
   talismanDate: string | null;
   /** 날짜(YYYY-MM-DD)별 부적·메모 기록 */
   days: Record<string, DayRecord>;
-  chats: SavedChat[];
   notifications: {
     fortune: boolean;
     fortuneTime: string; // "08:00"
@@ -93,7 +89,6 @@ const initialState: AppState = {
   character: null,
   talismanDate: null,
   days: {},
-  chats: [],
   notifications: {
     fortune: true,
     fortuneTime: "08:00",

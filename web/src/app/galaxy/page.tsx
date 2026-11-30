@@ -12,7 +12,7 @@ import { CheckIcon, ChevronLeftIcon, MenuIcon } from "@/components/icons";
 import Toast from "@/components/Toast";
 import { ZODIAC_LABEL } from "@/lib/characters";
 import { callName } from "@/lib/format";
-import { allChats, allDays, ConstellationRequired, fetchGalaxy, fullDate, saveToday, todayStar, type GalaxyMonth } from "@/lib/records";
+import { allDays, ConstellationRequired, fetchGalaxy, fullDate, saveToday, todayStar, type GalaxyMonth } from "@/lib/records";
 import { todayKey, useAppState } from "@/lib/store";
 import { TALISMANS } from "@/mocks/talisman";
 
@@ -159,7 +159,7 @@ function Galaxy() {
         오늘의 부적을 은하계에 저장했어요.
       </Toast>
 
-      <RecordsDrawer open={drawer} onClose={() => setDrawer(false)} days={allDays(s)} chats={allChats(s)} characterName={name} />
+      <RecordsDrawer open={drawer} onClose={() => setDrawer(false)} days={allDays(s)} characterName={name} />
     </main>
   );
 }

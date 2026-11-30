@@ -30,12 +30,14 @@ export default function ChatTabPage() {
         {/* 바위 위 캐릭터 (아래 탭 바에 붙음) + 위에 겹친 버튼 */}
         <div className="relative mt-auto h-[501px]">
           <Image src="/images/mascot/on-rock.webp" alt="" width={393} height={490} priority className="absolute inset-0 h-full w-full object-cover" />
-          <Link
-            href="/chat/room"
-            className="absolute inset-x-6 bottom-[32px] flex h-14 items-center justify-center rounded-xl bg-ink text-[19px] font-bold text-white active:bg-black"
-          >
-            새 대화 시작하기
-          </Link>
+          <div className="absolute inset-x-6 bottom-[32px] space-y-2">
+            <Link href="/chat/room" className="flex h-14 items-center justify-center rounded-xl bg-ink text-[19px] font-bold text-white active:bg-black">
+              새 대화 시작하기
+            </Link>
+            <Link href="/chat/history" className="flex h-12 items-center justify-center rounded-xl bg-white/90 text-[16px] font-semibold active:bg-white">
+              기록 보기
+            </Link>
+          </div>
         </div>
       </div>
       <TabBar active="chat" />

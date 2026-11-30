@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 type DialogProps = {
   open: boolean;
   title: string;
@@ -9,7 +11,8 @@ type DialogProps = {
   onCancel: () => void;
   onConfirm: () => void;
   /** 확인 버튼 색 (기본 민트) */
-  confirmTone?: "primary" | "dark";
+  confirmTone?: "primary" | "dark" | "danger";
+  children?: ReactNode;
 };
 
 // 가운데 확인 대화상자 (로그아웃, 사주 정보 바꾸기, 저장할까요 등)
@@ -22,6 +25,7 @@ export default function Dialog({
   onCancel,
   onConfirm,
   confirmTone = "primary",
+  children,
 }: DialogProps) {
   if (!open) return null;
   return (
@@ -37,6 +41,7 @@ export default function Dialog({
           {title}
         </h2>
         {message && <p className="mt-2 text-[13px] leading-5 whitespace-pre-line text-ink-sub">{message}</p>}
+        {children}
         <div className="mt-5 flex gap-2">
           <button
             type="button"
@@ -48,7 +53,7 @@ export default function Dialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`h-11 flex-1 rounded-xl text-[15px] font-semibold text-white ${confirmTone === "dark" ? "bg-ink" : "bg-primary"}`}
+            className={`h-11 flex-1 rounded-xl text-[15px] font-semibold text-white ${{ primary: "bg-primary", dark: "bg-ink", danger: "bg-error" }[confirmTone]}`}
           >
             {confirmLabel}
           </button>

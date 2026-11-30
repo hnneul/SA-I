@@ -1,9 +1,8 @@
 // 은하계·기록 모아보기에서 쓰는 기록 읽기/쓰기. 날짜 기록은 서버(/api/galaxy)에서 받아 이 기기 상태에 합쳐 둠
 
 import type { Zodiac } from "./characters";
-import { mockChats } from "@/mocks/galaxy";
 import { talismanForDate } from "@/mocks/talisman";
-import { getState, setState, todayKey, type AppState, type DayRecord, type Feedback, type Mood, type SavedChat } from "./store";
+import { getState, setState, todayKey, type AppState, type DayRecord, type Feedback, type Mood } from "./store";
 
 /** 모든 날의 기록 */
 export function allDays(s: AppState = getState()): Record<string, DayRecord> {
@@ -46,8 +45,14 @@ export async function saveToday(body: { mood?: Mood | null; memo?: string | null
   syncRows([await res.json()]);
 }
 
-export function allChats(s: AppState = getState()): SavedChat[] {
-  return [...s.chats, ...mockChats()].sort((a, b) => (a.date < b.date ? 1 : -1));
+/** 대화 목록 한 줄 (GET /api/chats) */
+export type ChatSummary = { id: string; title: string; folder_id: string | null; updated_at: string };
+
+/** 내 대화 목록, 최근 순. q가 있으면 제목·내용 검색 */
+export async function fetchChats(q = ""): Promise<ChatSummary[]> {
+  const res = await fetch(q ? `/api/chats?q=${encodeURIComponent(q)}` : "/api/chats");
+  if (!res.ok) throw new Error(`chats ${res.status}`);
+  return res.json();
 }
 
 export function dayRecord(key: string, s: AppState = getState()): DayRecord | undefined {
@@ -90,13 +95,6 @@ export function saveFeedback(key: string, feedback: Feedback) {
   patchDay(key, { feedback });
 }
 
-export function upsertChat(chat: SavedChat) {
-  setState((p) => ({ chats: [chat, ...p.chats.filter((c) => c.id !== chat.id)] }));
-}
-
-export function findChat(id: string, s: AppState = getState()) {
-  return allChats(s).find((c) => c.id === id);
-}
 
 const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
 export const parseKey = (key: string) => {

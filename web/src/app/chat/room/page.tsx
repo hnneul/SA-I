@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import ChatMessages from "@/components/chat/ChatMessages";
 import Header from "@/components/Header";
-import { SendIcon } from "@/components/icons";
+import { MenuIcon, SendIcon } from "@/components/icons";
 import Toast from "@/components/Toast";
 import { callName, withSubject } from "@/lib/format";
 import { todayKey, useAppState, type ChatMessage } from "@/lib/store";
@@ -110,7 +111,15 @@ function ChatRoom() {
 
   return (
     <main className="flex h-dvh flex-col bg-gradient-to-b from-mint-100 via-mint-50 to-white">
-      <Header back title={title || name} />
+      <Header
+        back
+        title={title || name}
+        right={
+          <Link href={id ? `/chat/history?current=${id}` : "/chat/history"} aria-label="대화 기록" className="p-1">
+            <MenuIcon className="h-6 w-6" />
+          </Link>
+        }
+      />
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <ChatMessages messages={messages} character={character} name={name} />
