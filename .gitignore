@@ -1,3 +1,15 @@
 
 # Claude Code 로컬 설정
 .claude/
+
+# macOS
+.DS_Store
+Icon?
+
+# 부적 이미지 작업물
+/image-*.png
+/mind-peace-charm-*.png
+/output/
+
+# 공모전 문서 (커밋 안 함)
+web/docs/elice-ai-challenge.md
