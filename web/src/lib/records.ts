@@ -1,12 +1,49 @@
-// 은하계·기록 모아보기에서 쓰는 기록 읽기/쓰기 (지금은 내 기록 + 예시 기록을 합쳐 보여줌)
+// 은하계·기록 모아보기에서 쓰는 기록 읽기/쓰기. 날짜 기록은 서버(/api/galaxy)에서 받아 이 기기 상태에 합쳐 둠
 
-import { mockChats, mockDays } from "@/mocks/galaxy";
+import type { Zodiac } from "./characters";
+import { mockChats } from "@/mocks/galaxy";
 import { talismanForDate } from "@/mocks/talisman";
 import { getState, setState, todayKey, type AppState, type DayRecord, type Feedback, type Mood, type SavedChat } from "./store";
 
-/** 모든 날의 기록 (예시 기록 위에 내 기록을 덮어씀) */
+/** 모든 날의 기록 */
 export function allDays(s: AppState = getState()): Record<string, DayRecord> {
-  return { ...mockDays(), ...s.days };
+  return s.days;
+}
+
+export type GalaxyRow = { date: string; talisman: DayRecord["talisman"]; saved: boolean; mood: Mood | null; memo: string | null; memo_at: string | null };
+export type GalaxyMonth = { month: string; constellation: Zodiac | null; days: GalaxyRow[] };
+
+/** 서버 기록을 이 기기 상태에 덮어씀 (홈·기록 모아보기·그날 기록이 같은 값을 보게) */
+function syncRows(rows: GalaxyRow[]) {
+  setState((p) => {
+    const days = { ...p.days };
+    for (const r of rows) {
+      const rest = { ...days[r.date] };
+      delete rest.memo;
+      days[r.date] = { ...rest, talisman: r.talisman, saved: r.saved, ...(r.memo ? { memo: { text: r.memo, mood: r.mood ?? undefined, at: r.memo_at ?? r.date } } : {}) };
+    }
+    return { days };
+  });
+}
+
+/** F-07 이번 달(또는 month) 은하계 */
+export async function fetchGalaxy(month?: string): Promise<GalaxyMonth> {
+  const res = await fetch(`/api/galaxy${month ? `?month=${month}` : ""}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`galaxy ${res.status}`);
+  const data = (await res.json()) as GalaxyMonth;
+  syncRows(data.days);
+  return data;
+}
+
+/** 이번 달 별자리를 아직 안 골라서 저장 못 함 → /galaxy/constellation 으로 보냄 */
+export class ConstellationRequired extends Error {}
+
+/** 오늘의 부적을 은하계에 저장 (+ 조각) */
+export async function saveToday(body: { mood?: Mood | null; memo?: string | null } = {}): Promise<void> {
+  const res = await fetch("/api/galaxy/today", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (res.status === 409 && (await res.clone().json()).code === "constellation_required") throw new ConstellationRequired();
+  if (!res.ok) throw new Error(`galaxy today ${res.status}`);
+  syncRows([await res.json()]);
 }
 
 export function allChats(s: AppState = getState()): SavedChat[] {

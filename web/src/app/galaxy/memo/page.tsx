@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
-import { dayRecord, saveMemo } from "@/lib/records";
+import { ConstellationRequired, dayRecord, saveMemo, saveToday } from "@/lib/records";
 import { todayKey, type Mood } from "@/lib/store";
 import { TALISMANS } from "@/mocks/talisman";
 
@@ -26,11 +26,30 @@ function MemoEdit() {
     if (!r) router.replace("/talisman?need=memo");
   }, [r, router]);
 
-  const save = () => {
-    if (!text.trim()) return;
-    saveMemo(date, text.trim(), mood);
-    if (date === today) setDone(true);
-    else router.replace(`/galaxy/day?date=${date}&edited=1`);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+
+  const save = async () => {
+    if (!text.trim() || saving) return;
+    // 서버는 오늘 조각만 받음. 지난 날 고치기는 아직 이 기기에만 저장
+    // ponytail: 지난 날 조각 수정 API(PATCH /api/galaxy/:date)가 생기면 같이 보냄
+    if (date !== today) {
+      saveMemo(date, text.trim(), mood);
+      router.replace(`/galaxy/day?date=${date}&edited=1`);
+      return;
+    }
+    setSaving(true);
+    setError(false);
+    try {
+      await saveToday({ mood: mood ?? null, memo: text.trim() });
+      setDone(true);
+    } catch (e) {
+      // 이번 달 별자리부터 고르고 다시 쓰러 돌아옴
+      if (e instanceof ConstellationRequired) return router.push(`/galaxy/constellation?next=${encodeURIComponent(`/galaxy/memo?date=${date}`)}`);
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (done) {
@@ -88,7 +107,12 @@ function MemoEdit() {
           className="mt-3 h-[200px] resize-none rounded-[14px] border border-line px-4 py-3.5 text-[15px] leading-[1.6] outline-none placeholder:text-ink-muted focus:border-primary"
         />
         <p className="mt-2 text-[12px] text-ink-muted tabular-nums">{text.length}/100</p>
-        <Button className="mt-auto" disabled={!text.trim()} onClick={save}>
+        {error && (
+          <p role="alert" className="mt-4 text-[13px] text-error">
+            저장하지 못했어요. 다시 시도해 주세요.
+          </p>
+        )}
+        <Button className="mt-auto" disabled={!text.trim() || saving} onClick={save}>
           오늘의 조각 저장하기
         </Button>
       </div>
