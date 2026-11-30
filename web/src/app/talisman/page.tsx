@@ -18,7 +18,7 @@ import { fortuneFor, TALISMANS, talismanSquare, type TodayFortune } from "@/mock
 // "loading" = 이미 뽑았는지 서버에 묻는 중
 type Step = "loading" | "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
 
-// 부적·기운은 서버 값. 이유 설명은 시트를 열 때 AI 운세(GET /fortunes/today)로 바꾸고, 그 전·실패 시엔 이 템플릿
+// 부적·기운은 서버 값. 이유 설명은 시트를 열 때 AI 문장(GET /fortunes/today)으로 바꾸고, 그 전·실패 시엔 이 템플릿
 function toFortune(r: TodayTalisman, name: string): TodayFortune {
   const my = ELEMENT_STYLE[r.myElement].name;
   const today = ELEMENT_STYLE[r.todayElement].name;
@@ -79,13 +79,13 @@ function Talisman() {
     return () => clearTimeout(t);
   }, [step, fortune, key]);
 
-  // AI 운세는 이유 시트를 처음 열 때만 부름 (안 여는 사람은 크레딧을 안 씀)
+  // AI 이유 문장은 시트를 처음 열 때만 부름 (안 여는 사람은 크레딧을 안 씀)
   const openReason = () => {
     setReason(true);
     if (aiLoaded) return;
     setAiLoaded(true);
     todayFortune()
-      .then((f) => setFortune((p) => p && { ...p, ...f }))
+      .then((f) => setFortune((p) => p && { ...p, reason: f.reason }))
       .catch(() => setAiLoaded(false));
   };
 
