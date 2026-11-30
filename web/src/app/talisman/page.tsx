@@ -142,19 +142,17 @@ function Talisman() {
             {t.headline}
           </h1>
           <p className="relative mt-2 text-[13px] text-ink-sub">{t.tip}</p>
-          {alreadySaved ? (
-            <p className="mt-4 text-[12px] text-ink-sub">오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요.</p>
-          ) : (
-            <button type="button" onClick={openReason} className="mt-4 text-[13px] font-bold text-primary-dark">
-              이 부적이 나온 이유 보기 ›
-            </button>
-          )}
+          <button type="button" onClick={openReason} className="mt-4 text-[13px] font-bold text-primary-dark">
+            이 부적이 나온 이유 보기 ›
+          </button>
           <div className="mt-auto w-full pt-8">
-            {!alreadySaved && (
-              <p className="mb-3 text-center text-[12px] text-ink-sub">
-                {picked ? "별자리를 골랐어요. 이제 부적을 저장할 수 있어요." : "오늘의 부적은 나의 은하계에 모여요"}
-              </p>
-            )}
+            <p className="mb-3 text-center text-[12px] text-ink-sub">
+              {alreadySaved
+                ? "오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요."
+                : picked
+                  ? "별자리를 골랐어요. 이제 부적을 저장할 수 있어요."
+                  : "오늘의 부적은 나의 은하계에 모여요"}
+            </p>
             {alreadySaved ? (
               <Button onClick={() => router.push("/galaxy")}>나의 은하계 보러 가기</Button>
             ) : (
