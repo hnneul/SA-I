@@ -1,0 +1,85 @@
+import type { ElementKey } from "@/mocks/saju";
+
+// 07-B 대화방: 캐릭터가 사주를 바탕으로 고민을 들어 주는 대화
+// 직접 위기 표현은 AI를 부르지 않고 고정 답변 + 상담 기관 카드 (07-B · 직접 위기 표현 · 상담 연결)
+
+const MODEL = "gpt-6-luna"; // fortune.ts 와 같은 모델
+export const MAX_LEN = 500; // 메시지 최대 글자 (피그마에 값 없음, 임시)
+export const DAILY_LIMIT = 50; // 사용자당 하루 보내는 메시지 수 (한국 자정 기준, 임시)
+const HISTORY = 20; // AI에 넘기는 최근 메시지 수
+
+export const GREETING = "안녕! 요즘 제일 신경 쓰이는 게 뭐야? 아래에서 골라도 되고, 하고 싶은 말을 편하게 적어도 돼.";
+export const CRISIS_REPLY =
+  "많이 힘들었겠다. 말해 줘서 고마워. 혼자 견디기 벅찰 땐 전문 상담사에게 지금 마음을 이야기해 봐도 괜찮아.";
+
+// 직접 위기 표현. ponytail: 키워드 목록이라 우회 표현은 못 잡음 → AI 답변의 crisis 판정이 보완
+const CRISIS =
+  /죽고\s*싶|죽어\s*버리|죽을\s*래|자살|자해|목숨을?\s*끊|스스로\s*목숨|사라지고\s*싶|없어지고\s*싶|살고\s*싶지\s*않|살기\s*싫|뛰어내리|손목을?\s*긋|극단적\s*선택|유서/;
+export const isCrisis = (text: string) => CRISIS.test(text.replace(/\s+/g, " "));
+
+/** 첫 메시지 앞 8자가 대화 제목, 넘으면 말줄임 (피그마 07 챗 메모) */
+export const titleOf = (text: string) => {
+  const t = [...text.replace(/\s+/g, " ").trim()];
+  return t.length > 8 ? t.slice(0, 8).join("") + "…" : t.join("");
+};
+
+/** 한국 시간 오늘 0시 (ISO) */
+export const kstMidnight = () => {
+  const d = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+  return new Date(`${d}T00:00:00+09:00`).toISOString();
+};
+
+const KO: Record<ElementKey, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "물" };
+
+const system = (c: ChatContext) => `너는 사주 캐릭터 앱 SA:I의 캐릭터 "${c.character}"다. 사용자의 고민을 들어 주는 다정한 친구로 반말을 쓴다.
+
+사용자 사주 (참고만, 매번 꺼내지 않는다):
+- 나의 기운: ${KO[c.dayElement]}
+- 오행 개수: ${Object.entries(c.elements).map(([k, v]) => `${KO[k as ElementKey]} ${v}`).join(", ")}
+
+답하는 법:
+- 말풍선 1~3개(replies). 하나는 2~3문장 이내.
+- 먼저 마음을 받아 주고, 필요할 때만 사주 기운으로 성향을 가볍게 짚은 뒤, 오늘 해 볼 수 있는 작은 행동 하나를 권한다.
+- 사주를 정답처럼 단정하지 않는다. 기운 탓으로 감정을 단정하지 않는다.
+- 합격·성공·돈·연애 결과를 예언하거나 약속하지 않는다. "반드시", "액운", "큰일" 같은 표현을 쓰지 않는다.
+- 의료·법률·투자 판단을 하지 않고, 그런 질문은 전문가와 상의하도록 권한다.
+- 십성·천간·지지 같은 용어, 이모지를 쓰지 않는다. 오행은 나무·불·흙·쇠·물로만 쓴다.
+- 사용자가 스스로를 해치거나 삶을 끝내고 싶다는 뜻을 돌려서라도 내비치면 crisis를 true로 하고, 판단 없이 마음을 받아 주며 전문 상담을 권한다. 아니면 false.`;
+
+const SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["replies", "crisis"],
+  properties: {
+    replies: { type: "array", items: { type: "string" } },
+    crisis: { type: "boolean" },
+  },
+};
+
+export type ChatContext = { character: string; dayElement: ElementKey; elements: Record<ElementKey, number> };
+export type Turn = { sender: "bot" | "me"; content: string };
+
+/** OpenAI 호출 1회 (크레딧 사용). 실패하면 throw */
+export async function generateReply(c: ChatContext, history: Turn[]): Promise<{ replies: string[]; crisis: boolean }> {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error("OPENAI_API_KEY 없음");
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: MODEL,
+      reasoning_effort: "low",
+      messages: [
+        { role: "system", content: system(c) },
+        ...history.slice(-HISTORY).map((t) => ({ role: t.sender === "me" ? "user" : "assistant", content: t.content })),
+      ],
+      response_format: { type: "json_schema", json_schema: { name: "chat", strict: true, schema: SCHEMA } },
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) throw new Error(`openai ${res.status}: ${await res.text()}`);
+  const out = JSON.parse((await res.json()).choices[0].message.content);
+  const replies = (out.replies as string[]).map((r) => r.trim()).filter(Boolean).slice(0, 3);
+  if (!replies.length) throw new Error("빈 답변");
+  return { replies, crisis: out.crisis };
+}
