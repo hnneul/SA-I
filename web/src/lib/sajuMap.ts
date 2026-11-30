@@ -13,7 +13,8 @@ export type RichText = string[];
 // ───────── 쉬운 버전 ─────────
 
 export type EasyCell = {
-  element: ElementKey;
+  /** null: 시간 모름으로 비운 칸 (회색 "?", 누를 수 없음) */
+  element: ElementKey | null;
   ko: string;
   /** 누르면 아래에서 올라오는 설명 (없으면 누를 수 없음) */
   detail?: { title: string; sub: string; paragraphs: RichText[] };
@@ -25,8 +26,10 @@ export type EasyMap = {
     columns: { label: string; sub: string; top: EasyCell; bottom: EasyCell }[];
     /** "나" 표시가 붙는 칸 (보통 태어난 날 윗칸) */
     me: { column: number; row: "top" | "bottom" };
+    /** 표 아래 한 줄 (시간 모름일 때) */
+    note?: string;
   };
-  /** ② 내 사주 속 기운 */
+  /** ② 내 사주 속 기운 (빈 배열이면 ② 건너뜀) */
   energy: {
     title: string;
     from: { glyph: string; element: ElementKey; caption: string; me?: boolean };
