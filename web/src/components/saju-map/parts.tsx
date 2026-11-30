@@ -1,6 +1,8 @@
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { ELEMENT_STYLE, type Glyph, type LuckColumn, type RichText } from "@/lib/sajuMap";
+import { saveMapView } from "@/mocks/sajuMap";
 
 // 사주 맵(쉬운 버전·전통표) 공통 조각
 
@@ -135,5 +137,22 @@ export function Donut({ items, center, sub }: { items: { color: string; percent:
         <span className="mt-0.5 text-[10px] text-ink-sub">{sub}</span>
       </div>
     </div>
+  );
+}
+
+/** 상단 오른쪽 「보기 바꾸기」: 다른 보기로 가면서 고른 방식을 저장 (03-H 기억) */
+export function SwitchView({ to }: { to: "easy" | "table" }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        saveMapView(to);
+        router.replace(`/saju-map/${to}`);
+      }}
+      className="text-[13px] font-semibold text-ink-sub"
+    >
+      {to === "easy" ? "쉬운 버전으로 보기" : "전통표로 보기"}
+    </button>
   );
 }

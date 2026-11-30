@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
-import { Donut, ElementIcon, GlyphBox, InfoCard, LuckStrip, PageDots, PageTitle } from "@/components/saju-map/parts";
+import { Donut, ElementIcon, GlyphBox, InfoCard, LuckStrip, PageDots, PageTitle, SwitchView } from "@/components/saju-map/parts";
 import { SajuError, SajuLoading } from "@/components/saju-map/Status";
 import { ELEMENT_STYLE, type TraditionalMap } from "@/lib/sajuMap";
 import { fetchTraditionalMap } from "@/mocks/sajuMap";
@@ -41,7 +41,7 @@ export default function SajuTablePage() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <Header back onBack={() => (page > 0 ? setPage(page - 1) : router.back())} title="전통 만세력" />
+      <Header back onBack={() => (page > 0 ? setPage(page - 1) : router.back())} title="전통 만세력" right={<SwitchView to="easy" />} />
       <PageDots total={6} page={page} />
 
       <div className="flex flex-1 flex-col px-6 pb-8">

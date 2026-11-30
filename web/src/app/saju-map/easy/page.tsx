@@ -6,7 +6,7 @@ import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import CharacterImage from "@/components/CharacterImage";
 import Header from "@/components/Header";
-import { ElementIcon, MeTag, PageDots, PageTitle, Rich } from "@/components/saju-map/parts";
+import { ElementIcon, MeTag, PageDots, PageTitle, Rich, SwitchView } from "@/components/saju-map/parts";
 import { SajuError, SajuLoading } from "@/components/saju-map/Status";
 import { callName } from "@/lib/format";
 import { ELEMENT_STYLE, type EasyCell, type EasyMap } from "@/lib/sajuMap";
@@ -47,7 +47,7 @@ export default function SajuMapEasyPage() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <Header back onBack={() => (page > 0 ? setPage(page - 1) : router.back())} title="나의 사주 맵" />
+      <Header back onBack={() => (page > 0 ? setPage(page - 1) : router.back())} title="나의 사주 맵" right={<SwitchView to="table" />} />
       <PageDots total={steps.length} page={page} />
 
       <div className="flex flex-1 flex-col px-6 pb-8">
@@ -197,7 +197,12 @@ export default function SajuMapEasyPage() {
           {page < steps.length - 1 ? (
             <Button onClick={() => setPage(page + 1)}>다음</Button>
           ) : (
-            <Button onClick={() => router.push("/chat/room")}>{name}에게 더 물어보기</Button>
+            <>
+              <Button onClick={() => router.push("/chat/room")}>{name}에게 더 물어보기</Button>
+              <button type="button" onClick={() => router.push("/home")} className="mt-3 w-full py-2 text-[14px] font-semibold text-ink-sub">
+                홈으로
+              </button>
+            </>
           )}
         </div>
       </div>

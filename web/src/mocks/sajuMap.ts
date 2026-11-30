@@ -183,3 +183,8 @@ export async function fetchTraditionalMap(): Promise<TraditionalMap> {
   await wait();
   return TRADITIONAL;
 }
+
+/** 03-H 보기 방식 저장. 화면 이동을 막지 않으려고 결과는 기다리지 않음 (실패하면 다음에 03-H가 다시 나올 뿐) */
+export function saveMapView(view: "easy" | "table") {
+  fetch("/api/saju-map/view", { method: "PUT", body: JSON.stringify({ view }), keepalive: true }).catch(() => {});
+}
