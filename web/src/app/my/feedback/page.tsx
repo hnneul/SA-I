@@ -25,9 +25,22 @@ export default function FeedbackPage() {
   const [text, setText] = useState("");
   const [reply, setReply] = useState(true);
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const send = () => {
-    // 실제로는 의견 API 호출
+  const send = async () => {
+    setSending(true);
+    setError("");
+    const res = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, content: text, wantsReply: Boolean(user?.email) && reply }),
+    }).catch(() => null);
+    setSending(false);
+    if (!res?.ok) {
+      setError("의견을 보내지 못했어요. 다시 시도해 주세요.");
+      return;
+    }
     setSent(true);
     setTimeout(() => router.back(), 1500);
   };
@@ -81,7 +94,8 @@ export default function FeedbackPage() {
         )}
 
         <div className="mt-auto pt-8">
-          <Button disabled={!type || !text.trim() || sent} onClick={send}>
+          {error && <p className="mb-3 text-center text-[13px] text-error">{error}</p>}
+          <Button disabled={!type || !text.trim() || sent || sending} onClick={send}>
             보내기
           </Button>
         </div>

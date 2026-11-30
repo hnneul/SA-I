@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import Header from "@/components/Header";
 import MenuRow, { MenuSection } from "@/components/my/MenuRow";
-import { useAppState } from "@/lib/store";
+import { setState, useAppState } from "@/lib/store";
 
 // F-18 계정 (15-C)
 export default function AccountPage() {
   const { user } = useAppState();
+
+  // 이메일·가입일은 서버 값으로 갱신 (예전 기기 저장값이 남아 있을 수 있음)
+  useEffect(() => {
+    fetch("/api/users/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => me && setState((s) => (s.user ? { user: { ...s.user, email: me.email, joinedAt: me.joinedAt } } : {})))
+      .catch(() => {});
+  }, []);
 
   return (
     <main className="flex min-h-dvh flex-col">

@@ -17,9 +17,19 @@ export default function WithdrawPage() {
   const [reason, setReason] = useState<string | null>(null);
   const [detail, setDetail] = useState("");
   const [agree, setAgree] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  const onWithdraw = () => {
-    // 실제로는 탈퇴 API 호출 (reason, detail 전송)
+  // 사유는 화면에서만 고르고 저장하지 않음 (탈퇴하면 계정 데이터를 모두 지우기 때문)
+  const onWithdraw = async () => {
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/users/me", { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) {
+      setBusy(false);
+      setError("탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
     sessionStorage.setItem("sai-withdrawn-name", name);
     resetState();
     router.replace("/my/withdraw/done");
@@ -71,7 +81,8 @@ export default function WithdrawPage() {
         </Checkbox>
 
         <div className="mt-auto pt-8">
-          <Button disabled={!agree} onClick={onWithdraw}>
+          {error && <p className="mb-3 text-center text-[13px] text-error">{error}</p>}
+          <Button disabled={!agree || busy} onClick={onWithdraw}>
             탈퇴하기
           </Button>
         </div>
