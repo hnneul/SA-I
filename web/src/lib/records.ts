@@ -17,12 +17,13 @@ export function dayRecord(key: string, s: AppState = getState()): DayRecord | un
   return allDays(s)[key];
 }
 
-/** 오늘의 별 상태: 뽑기 전 · 뽑았지만 저장 전 · 희미함(메모 전) · 밝음(메모 있음) */
-export function todayStar(s: AppState = getState()): "none" | "unsaved" | "faint" | "bright" {
+/** 오늘 상태: 뽑기 전 · 뽑았지만 저장 전 · 구간만 이어짐(조각 전) · 빛나는 별(조각 있음) */
+export type TodayStar = "none" | "unsaved" | "line" | "bright";
+export function todayStar(s: AppState = getState()): TodayStar {
   const r = s.days[todayKey()];
   if (!r) return "none";
   if (!r.saved) return "unsaved";
-  return r.memo ? "bright" : "faint";
+  return r.memo ? "bright" : "line";
 }
 
 export function saveDraw(key: string, talisman = talismanForDate(key)) {

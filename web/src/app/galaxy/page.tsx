@@ -7,16 +7,17 @@ import Button from "@/components/Button";
 import DarkSheet from "@/components/galaxy/DarkSheet";
 import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
 import StarMap from "@/components/galaxy/StarMap";
-import { ChevronLeftIcon, MenuIcon } from "@/components/icons";
+import { CheckIcon, ChevronLeftIcon, MenuIcon } from "@/components/icons";
+import Toast from "@/components/Toast";
 import { callName } from "@/lib/format";
 import { allChats, allDays, fullDate, parseKey, saveToGalaxy, todayStar } from "@/lib/records";
 import { todayKey, useAppState } from "@/lib/store";
 import { TALISMANS } from "@/mocks/talisman";
 
-type Mode = "auto" | "saving" | "saved" | "lighting" | "preview" | "empty";
+type Mode = "auto" | "saved" | "lighting" | "preview" | "empty";
 
-// 나의 은하계: 하루에 별 하나. 부적을 저장하면 별이 생기고, 메모를 남기면 밝게 빛남
-// ?saving=1 부적 화면에서 저장하고 들어옴 · ?lit=1 하루 조각 저장 뒤 별 밝히기 · ?records=1 기록 모아보기 열기
+// 나의 은하계: 부적을 저장하면 별자리 구간이 이어지고, 오늘의 조각을 남기면 구간 끝에 빛나는 별이 뜸 (F-07)
+// ?saving=1 부적 화면에서 저장하고 들어옴 (저장 완료 토스트, 피그마 「부적 저장 완료」) · ?lit=1 하루 조각 저장 뒤 별 밝히기 · ?records=1 기록 모아보기 열기
 function Galaxy() {
   const router = useRouter();
   const params = useSearchParams();
@@ -36,16 +37,14 @@ function Galaxy() {
     if (!days[k]) emptyDays.push(k);
   }
 
-  const [mode, setMode] = useState<Mode>(params.get("saving") ? "saving" : params.get("lit") ? "lighting" : "auto");
+  const [mode, setMode] = useState<Mode>(params.get("saving") ? "saved" : params.get("lit") ? "lighting" : "auto");
   const [selected, setSelected] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(!!params.get("records"));
 
   useEffect(() => {
-    if (mode === "saving") {
-      const t = setTimeout(() => {
-        saveToGalaxy(today);
-        setMode("saved");
-      }, 1400);
+    if (mode === "saved") {
+      saveToGalaxy(today);
+      const t = setTimeout(() => setMode("auto"), 2500);
       return () => clearTimeout(t);
     }
     if (mode === "lighting") {
@@ -54,8 +53,6 @@ function Galaxy() {
     }
   }, [mode, today]);
 
-  const total = Object.values(days).filter((r) => r.saved).length;
-  const brightCount = Object.values(days).filter((r) => r.saved && r.memo).length;
   const pick = (k: string) => {
     if (k === today) {
       setSelected(null);
@@ -67,33 +64,13 @@ function Galaxy() {
   };
 
   let sheet: ReactNode = null;
-  if (mode === "saving") {
-    sheet = (
-      <DarkSheet>
-        <p className="text-[17px] font-bold">부적과 운세를 저장하고 있어요</p>
-        <p className="mt-1.5 text-[13px] text-white/75">오늘의 별이 곧 나타나요.</p>
-      </DarkSheet>
-    );
-  } else if (mode === "saved") {
-    sheet = (
-      <DarkSheet>
-        <p className="text-[17px] font-bold">오늘의 별이 생겼어요</p>
-        <p className="mt-1.5 text-[13px] text-white/75">부적과 오늘의 운세를 은하계에 저장했어요.</p>
-        <Button className="mt-5" onClick={() => router.push("/galaxy/memo")}>
-          오늘의 조각 남기러 가기
-        </Button>
-        <Button variant="night" className="mt-3 border-white/40 bg-transparent" onClick={() => router.push("/home")}>
-          홈으로 가기
-        </Button>
-      </DarkSheet>
-    );
-  } else if (mode === "preview" && selected && days[selected]) {
+  if (mode === "preview" && selected && days[selected]) {
     const r = days[selected];
     sheet = (
       <div className="absolute inset-x-10 bottom-6 z-10 rounded-[16px] border border-white/15 bg-[#232424] px-5 py-4 text-white animate-[pop-in_.2s_ease-out]">
         <p className="text-[15px] font-bold">{fullDate(selected)}</p>
         <p className="mt-1.5 text-[12px] text-white/70">오늘의 부적 · {TALISMANS[r.talisman].name}</p>
-        <p className="mt-1 text-[13px] text-white/90">{r.memo?.text ?? "아직 메모가 없어요."}</p>
+        <p className="mt-1 text-[13px] text-white/90">{r.memo?.text}</p>
         <Link href={`/galaxy/day?date=${selected}`} className="mt-3 inline-block text-[13px] font-bold text-logo">
           그날의 기록 보기 ›
         </Link>
@@ -114,31 +91,24 @@ function Galaxy() {
       sheet = (
         <DarkSheet>
           <p className="text-[17px] font-bold">오늘의 부적을 아직 뽑지 않았어요</p>
-          <p className="mt-1.5 text-[13px] text-white/75">부적을 뽑으면 오늘의 별이 생겨요.</p>
+          <p className="mt-1.5 text-[13px] text-white/75">부적을 저장하면 오늘의 구간이 이어져요.</p>
           <Button className="mt-5" onClick={() => router.push("/talisman")}>
             오늘의 부적 뽑기
           </Button>
         </DarkSheet>
       );
-    } else if (star === "faint") {
+    } else if (star === "line") {
       sheet = (
         <DarkSheet>
-          <p className="text-[17px] font-bold">오늘의 별이 아직 희미해요</p>
-          <p className="mt-1.5 text-[13px] text-white/75">메모를 남기면 밝게 빛나요.</p>
+          <p className="text-[17px] font-bold">오늘의 구간이 이어졌어요</p>
+          <p className="mt-1.5 text-[13px] text-white/75">오늘의 조각을 남기면 구간 끝에 별이 떠요.</p>
           <Button className="mt-5" onClick={() => router.push("/galaxy/memo")}>
-            메모 남기기
+            오늘의 조각 남기러 가기
           </Button>
         </DarkSheet>
       );
-    } else {
-      sheet = (
-        <div className="absolute inset-x-10 bottom-6 z-10 rounded-[14px] border border-white/15 bg-[#232424]/90 px-4 py-3.5 text-white">
-          <p className="text-[14px] font-bold">지금까지 {total}개의 별</p>
-          <p className="mt-1 text-[11px] text-white/70">메모로 밝힌 별 {brightCount}개</p>
-          <p className="text-[11px] text-white/70">기록할수록 나의 별자리가 채워져요</p>
-        </div>
-      );
     }
+    // 조각까지 남긴 날은 하단 카드 없음 (피그마 은하계 기본)
   }
 
   return (
@@ -168,6 +138,9 @@ function Galaxy() {
       {mode === "lighting" && <p className="sr-only" aria-live="polite">별이 밝아지는 중이에요</p>}
 
       {sheet}
+      <Toast show={mode === "saved"} bottom={32} icon={<CheckIcon className="h-4 w-4 text-logo" strokeWidth={3} />}>
+        오늘의 부적을 은하계에 저장했어요.
+      </Toast>
 
       <RecordsDrawer open={drawer} onClose={() => setDrawer(false)} days={days} chats={allChats(s)} characterName={name} />
     </main>

@@ -26,7 +26,8 @@ export default function HomePage() {
   const { character, talismanDate, saju } = s;
   const [toast, setToast] = useState(false);
   const key = todayKey();
-  const drawn = talismanDate === key;
+  // 뽑기만 하고 저장 안 했으면 '뽑기 전' 카드 (피그마 06-D 메모)
+  const drawn = talismanDate === key && !!s.days[key]?.saved;
   const star = todayStar(s);
   const charName = character ? callName(character.name) : "몽이";
   // 부적을 처음 은하계에 저장한 뒤 한 번만 묻기
@@ -98,7 +99,6 @@ export default function HomePage() {
           <Link href="/galaxy" className="flex h-[109px] flex-col items-center justify-center rounded-2xl border border-line/80 bg-white active:bg-gray-100">
             <Image src="/images/icons/galaxy.webp" alt="" width={56} height={56} className="w-[50px]" />
             <span className="mt-2 text-[14px] font-semibold">나의 은하계</span>
-            {star === "faint" && <span className="mt-1 text-[11px] font-semibold text-primary-dark">오늘의 별이 희미해요</span>}
           </Link>
         </div>
       </div>

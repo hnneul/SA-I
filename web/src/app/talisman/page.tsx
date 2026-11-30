@@ -49,11 +49,12 @@ function Talisman() {
   const [aiLoaded, setAiLoaded] = useState(false);
   const drag = useRef<number | null>(null);
 
-  // 이미 뽑았으면 (다른 기기·뽑는 중 앱이 꺼진 경우 포함) 연출 없이 결과
+  // 이미 뽑고 저장까지 했으면 연출 없이 결과
   useEffect(() => {
     todayTalisman()
       .then((r) => {
-        if (!r) return setStep("idle");
+        // 저장 안 하고 나갔던 날은 뽑기 전부터. 다시 뽑아도 서버가 같은 부적을 돌려줌
+        if (!r || !getState().days[key]?.saved) return setStep("idle");
         saveDraw(key, r.talisman);
         setFortune(toFortune(r, name));
         setStep("reveal");
@@ -92,7 +93,7 @@ function Talisman() {
       .catch(() => setAiLoaded(false));
   };
 
-  // 저장하면 은하계로 가서 "저장하고 있어요 → 오늘의 별이 생겼어요"를 보여줌
+  // 저장하면 은하계로 가서 "오늘의 부적을 은하계에 저장했어요" 토스트를 보여줌
   const saveToGalaxy = () => router.push("/galaxy?saving=1");
 
   if (step === "loading") return <main className="min-h-dvh" />;
