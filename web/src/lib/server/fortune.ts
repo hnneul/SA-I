@@ -2,17 +2,14 @@ import type { TenGod } from "manseryeok";
 import type { ElementKey } from "@/lib/sajuMap";
 import { TALISMANS, type TalismanId } from "@/mocks/talisman";
 
-// F-18 오늘의 운세 상세: 서버가 계산한 값(십성·오행·부적)을 AI가 짧은 문장으로 풀어 씀
-// 분야별 배지(연애·일·돈·컨디션)는 뺌: 산출 규칙이 없어 AI가 임의로 고르게 되고 예언처럼 읽힘 (회의 필요)
+// 부적 공개의 「이 부적이 나온 이유 보기」 문장: 서버가 계산한 값(십성·오행·부적)을 AI가 2문장으로 풀어 씀
+// 피그마에 운세 상세 화면이 없어 이유(reason)만 만듦
 // 해석은 서버가 정해서 넘기고, AI는 문장만 씀 (낮은 등급 모델이 해석을 틀리지 않게)
 
 const MODEL = "gpt-6-luna"; // 2026-11-17 nano·luna·gpt-5-mini 비교 후 선택
 
 export type Fortune = {
   reason: string; // 이 부적이 나온 이유 (2문장)
-  characterSays: string; // 캐릭터 한마디 (반말)
-  step: string; // 오늘의 한 걸음
-  rest: string; // 오늘은 쉬어 가요
 };
 
 const KO: Record<ElementKey, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "물" };
@@ -45,16 +42,12 @@ const RELATION: Record<TenGod, (my: string, today: string) => string> = {
   정인: (m, t) => `오늘의 ${t} 기운이 내 ${m} 기운을 북돋움`,
 };
 
-const system = (character: string) => `너는 사주 캐릭터 앱 SA:I의 "오늘의 운세" 문장 작성자다.
-사용자의 캐릭터 이름은 "${character}"이고, characterSays는 ${character}가 사용자에게 건네는 말이다.
+const SYSTEM = `너는 사주 캐릭터 앱 SA:I의 "부적이 나온 이유" 문장 작성자다.
 
 해석은 입력에 주어진 것만 쓴다. 오행 관계를 새로 추측하지 않는다.
 
 항목:
 - reason: "이 부적이 나온 이유". 정확히 2문장, 존댓말 "~해요"체. 첫 문장은 오늘의 기운과 나의 기운의 관계, 둘째 문장은 그래서 이 부적이 어울리는 이유.
-- characterSays: ${character}의 반말 한마디, 25자 이내. 다정하고 가볍게. 사용자 이름이나 "${character}"를 부르지 않는다.
-- step: 오늘 해 보면 좋은 작은 행동 하나. 12자 이내 명사형 (예: "10분 산책하기", "고마운 사람에게 안부").
-- rest: 오늘은 줄이거나 미루면 좋은 행동 하나. 12자 이내 명사형 (예: "한 번에 다 끝내기", "충동 결제"). 하면 좋은 일을 쓰지 않는다.
 
 지킬 것:
 - 십성, 천간, 지지, 일진 같은 용어를 쓰지 않는다. 오행은 나무·불·흙·쇠·물로만 쓴다.
@@ -66,13 +59,8 @@ const system = (character: string) => `너는 사주 캐릭터 앱 SA:I의 "오�
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["reason", "characterSays", "step", "rest"],
-  properties: {
-    reason: { type: "string" },
-    characterSays: { type: "string" },
-    step: { type: "string" },
-    rest: { type: "string" },
-  },
+  required: ["reason"],
+  properties: { reason: { type: "string" } },
 };
 
 export type FortuneInput = {
@@ -81,7 +69,6 @@ export type FortuneInput = {
   myElement: ElementKey;
   todayElement: ElementKey;
   elements: Record<ElementKey, number>; // 사주 오행 개수
-  character: string;
 };
 
 /** OpenAI 호출 1회 (크레딧 사용). 실패하면 throw */
@@ -105,7 +92,7 @@ export async function generateFortune(i: FortuneInput): Promise<Fortune> {
       model: MODEL,
       reasoning_effort: "low", // luna는 minimal 미지원
       messages: [
-        { role: "system", content: system(i.character) },
+        { role: "system", content: SYSTEM },
         { role: "user", content: user },
       ],
       response_format: { type: "json_schema", json_schema: { name: "fortune", strict: true, schema: SCHEMA } },

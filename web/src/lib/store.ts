@@ -190,7 +190,7 @@ export async function todayTalisman(method: "GET" | "POST" = "GET"): Promise<Tod
   return res.json();
 }
 
-/** 오늘의 운세 상세 (부적을 뽑은 뒤). 처음 한 번은 서버가 AI로 만들어서 몇 초 걸리고 크레딧을 씀 */
+/** 부적이 나온 이유 (부적을 뽑은 뒤). 처음 한 번은 서버가 AI로 만들어서 몇 초 걸리고 크레딧을 씀 */
 export async function todayFortune(): Promise<Fortune> {
   const res = await fetch("/api/fortunes/today");
   if (!res.ok) throw new Error(`fortunes ${res.status}`);

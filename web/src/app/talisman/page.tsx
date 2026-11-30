@@ -18,7 +18,7 @@ import { fortuneFor, TALISMANS, talismanSquare, type TodayFortune } from "@/mock
 // "loading" = 이미 뽑았는지 서버에 묻는 중
 type Step = "loading" | "idle" | "drawing" | "capsule" | "opening" | "reveal" | "error";
 
-// 부적·기운은 서버 값. 이유 설명은 시트를 열 때 AI 운세(GET /fortunes/today)로 바꾸고, 그 전·실패 시엔 이 템플릿
+// 부적·기운은 서버 값. 이유 설명은 시트를 열 때 AI 문장(GET /fortunes/today)으로 바꾸고, 그 전·실패 시엔 이 템플릿
 function toFortune(r: TodayTalisman, name: string): TodayFortune {
   const my = ELEMENT_STYLE[r.myElement].name;
   const today = ELEMENT_STYLE[r.todayElement].name;
@@ -79,13 +79,13 @@ function Talisman() {
     return () => clearTimeout(t);
   }, [step, fortune, key]);
 
-  // AI 운세는 이유 시트를 처음 열 때만 부름 (안 여는 사람은 크레딧을 안 씀)
+  // AI 이유 문장은 시트를 처음 열 때만 부름 (안 여는 사람은 크레딧을 안 씀)
   const openReason = () => {
     setReason(true);
     if (aiLoaded) return;
     setAiLoaded(true);
     todayFortune()
-      .then((f) => setFortune((p) => p && { ...p, ...f }))
+      .then((f) => setFortune((p) => p && { ...p, reason: f.reason }))
       .catch(() => setAiLoaded(false));
   };
 
@@ -142,19 +142,17 @@ function Talisman() {
             {t.headline}
           </h1>
           <p className="relative mt-2 text-[13px] text-ink-sub">{t.tip}</p>
-          {alreadySaved ? (
-            <p className="mt-4 text-[12px] text-ink-sub">오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요.</p>
-          ) : (
-            <button type="button" onClick={openReason} className="mt-4 text-[13px] font-bold text-primary-dark">
-              이 부적이 나온 이유 보기 ›
-            </button>
-          )}
+          <button type="button" onClick={openReason} className="mt-4 text-[13px] font-bold text-primary-dark">
+            이 부적이 나온 이유 보기 ›
+          </button>
           <div className="mt-auto w-full pt-8">
-            {!alreadySaved && (
-              <p className="mb-3 text-center text-[12px] text-ink-sub">
-                {picked ? "별자리를 골랐어요. 이제 부적을 저장할 수 있어요." : "오늘의 부적은 나의 은하계에 모여요"}
-              </p>
-            )}
+            <p className="mb-3 text-center text-[12px] text-ink-sub">
+              {alreadySaved
+                ? "오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요."
+                : picked
+                  ? "별자리를 골랐어요. 이제 부적을 저장할 수 있어요."
+                  : "오늘의 부적은 나의 은하계에 모여요"}
+            </p>
             {alreadySaved ? (
               <Button onClick={() => router.push("/galaxy")}>나의 은하계 보러 가기</Button>
             ) : (
