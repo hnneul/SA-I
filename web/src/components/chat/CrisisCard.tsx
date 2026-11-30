@@ -1,12 +1,31 @@
 // 07-B 직접 위기 표현 · 상담 연결 (Figma)
 // 위험한 말을 하면 캐릭터 답장 아래에 뜸. 누르면 바로 전화 연결
-const LINES = [
-  { label: "자살예방상담전화 109", tel: "109" },
-  { label: "정신건강위기상담전화 1577-0199", tel: "15770199" },
-  { label: "보건복지상담센터 129", tel: "129" },
-];
+// victim(폭력 피해)은 피그마에 없어 self 카드 모양에 문구·번호만 바꿈 (임시)
+const CARDS = {
+  self: {
+    title: "혼자 버티지 않아도 돼요",
+    sub: "24시간 전화 상담 가능",
+    lines: [
+      { label: "자살예방상담전화 109", tel: "109" },
+      { label: "정신건강위기상담전화 1577-0199", tel: "15770199" },
+      { label: "보건복지상담센터 129", tel: "129" },
+    ],
+    foot: "지금 위험하다면 112또는 119",
+  },
+  victim: {
+    title: "도움을 요청해도 괜찮아요",
+    sub: "24시간 신고·상담 가능",
+    lines: [
+      { label: "경찰 112", tel: "112" },
+      { label: "여성긴급전화 1366", tel: "1366" },
+      { label: "청소년상담 1388", tel: "1388" },
+    ],
+    foot: "전화가 어려우면 112에 문자로도 신고할 수 있어요",
+  },
+};
 
-export default function CrisisCard() {
+export default function CrisisCard({ kind }: { kind: keyof typeof CARDS }) {
+  const c = CARDS[kind];
   return (
     <section className="mt-4 rounded-[12px] bg-[#feeaeb] px-4 py-3" aria-labelledby="crisis-title">
       <div className="flex items-center gap-2">
@@ -27,12 +46,12 @@ export default function CrisisCard() {
           />
         </svg>
         <h2 id="crisis-title" className="text-[18px] leading-[1.4] font-bold tracking-[-0.01em]">
-          혼자 버티지 않아도 돼요
+          {c.title}
         </h2>
       </div>
-      <p className="mt-1 pl-7 text-[13px] leading-[1.4] text-[#555d5b]">24시간 전화 상담 가능</p>
+      <p className="mt-1 pl-7 text-[13px] leading-[1.4] text-[#555d5b]">{c.sub}</p>
       <ul className="mt-2 space-y-2">
-        {LINES.map((l) => (
+        {c.lines.map((l) => (
           <li key={l.tel}>
             <a href={`tel:${l.tel}`} className="flex h-11 items-center justify-between rounded-[12px] bg-white px-3 active:bg-white/70">
               <span className="text-[16px] leading-[1.5]">{l.label}</span>
@@ -49,7 +68,7 @@ export default function CrisisCard() {
           </li>
         ))}
       </ul>
-      <p className="mt-2 px-3 py-[3px] text-[13px] leading-[1.4] text-[#555d5b]">지금 위험하다면 112또는 119</p>
+      <p className="mt-2 px-3 py-[3px] text-[13px] leading-[1.4] text-[#555d5b]">{c.foot}</p>
     </section>
   );
 }

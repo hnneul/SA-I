@@ -242,7 +242,7 @@ function History() {
                 </ul>
               )}
               <hr className="mt-4 mb-3 border-line" />
-              <h2 className="text-[12px] text-ink-sub">전체 대화</h2>
+              <h2 className="text-[12px] text-ink-sub">대화</h2>
             </>
           )}
           {list}

@@ -43,7 +43,7 @@ export default function ChatMessages({ messages, character, name }: Props) {
                 </div>
               </div>
             )}
-            {m.crisis && <CrisisCard />}
+            {m.crisis && <CrisisCard kind={m.crisis} />}
           </div>
         );
       })}

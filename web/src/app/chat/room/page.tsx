@@ -13,7 +13,7 @@ import { GREETING, RECOMMENDED } from "@/mocks/chat";
 
 // F-03 챗 대화방 (07-B). 첫 메시지를 보내는 순간 서버에 대화가 생기고 자동 저장됨 (저장 버튼 없음)
 // ?id=대화id 이어서 이야기하기 · ?q=질문 다른 화면에서 질문을 들고 들어옴
-type Row = { sender: "bot" | "me"; content: string; crisis: boolean; created_at: string };
+type Row = { sender: "bot" | "me"; content: string; crisis: ChatMessage["crisis"]; created_at: string };
 const toMessage = (r: Row): ChatMessage => ({
   from: r.sender,
   text: r.content,

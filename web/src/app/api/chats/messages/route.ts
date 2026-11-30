@@ -8,6 +8,7 @@ import {
   kstMidnight,
   MAX_LEN,
   titleOf,
+  type Crisis,
   type Turn,
 } from "@/lib/server/chat";
 import { createClient } from "@/lib/supabase/server";
@@ -88,7 +89,7 @@ export async function POST(req: Request) {
 
   // 직접 위기 표현은 AI 없이 고정 답변 + 상담 기관 카드
   let replies = [CRISIS_REPLY];
-  let crisis = isCrisis(content);
+  let crisis: Crisis = isCrisis(content) ? "self" : null;
   if (!crisis) {
     const [history, saju, character] = await Promise.all([
       supabase.from("chat_messages").select("sender, content").eq("session_id", session.id).order("id", { ascending: false }).limit(20),
@@ -113,7 +114,7 @@ export async function POST(req: Request) {
   // 카드는 마지막 말풍선 아래
   const bot = await supabase
     .from("chat_messages")
-    .insert(replies.map((r, i) => ({ session_id: session.id, sender: "bot", content: r, crisis: crisis && i === replies.length - 1 })))
+    .insert(replies.map((r, i) => ({ session_id: session.id, sender: "bot", content: r, crisis: i === replies.length - 1 ? crisis : null })))
     .select(COLS)
     .order("id");
   if (bot.error) return fail(bot.error, session.id, !sessionId, me.data.id);
