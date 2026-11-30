@@ -140,7 +140,7 @@ export default function SajuMapEasyPage() {
                   <button
                     key={o.range}
                     type="button"
-                    disabled={!o.title}
+                    disabled={!o.ganji}
                     aria-pressed={i === di}
                     onClick={() => setDecade(i)}
                     className={`flex min-h-[40px] flex-col items-center justify-center rounded-[10px] px-1 py-1.5 text-[12px] ${i === di ? "bg-[#e8eef6] font-bold text-[#2b3f5c]" : "bg-[#f2f3f3] text-ink-sub"}`}

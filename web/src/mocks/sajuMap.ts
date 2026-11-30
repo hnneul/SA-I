@@ -258,11 +258,12 @@ const TRADITIONAL: TraditionalMap = {
 
 const wait = () => new Promise((r) => setTimeout(r, 900));
 
-/** 쉬운 버전: ①·② 는 서버 계산, ③·④ 는 아직 고정 예시 (대운·AI 단계에서 서버로 옮김) */
+/** 쉬운 버전: ①·②·③ 대운 구간은 서버 계산, ③·④ 나머지는 아직 고정 예시 (AI 단계에서 서버로 옮김) */
 export async function fetchEasyMap(): Promise<EasyMap> {
   const res = await fetch("/api/saju-map/easy", { cache: "no-store" });
   if (!res.ok) throw new Error(String(res.status));
-  return { ...EASY, ...(await res.json()) };
+  const { table, energy, decade } = await res.json();
+  return { ...EASY, table, energy, flow: { ...EASY.flow, decade } };
 }
 
 /** 전통표 (실제로는 사주 정보를 보내고 받아 옴) */

@@ -81,10 +81,11 @@ export function today() {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 }
 
-export function calculateSaju(input: SajuInput): SajuResult {
-  const [hour, minute] = (input.time ?? "12:00").split(":").map(Number); // 시간 모름 → 정오로 계산 후 시주 비움
+/** manseryeok 원본 결과 (대운 luckPillars 포함). 시간 모름은 정오로 계산 */
+export function fourPillarsOf(input: SajuInput) {
+  const [hour, minute] = (input.time ?? "12:00").split(":").map(Number);
   const province = input.birthPlace?.split(" ")[0] ?? "서울특별시";
-  const p = calculateFourPillars({
+  return calculateFourPillars({
     year: input.year,
     month: input.month,
     day: input.day,
@@ -94,7 +95,12 @@ export function calculateSaju(input: SajuInput): SajuResult {
     isLeapMonth: input.leapMonth,
     trueSolarTime: { longitude: LONGITUDE[province], applyEquationOfTime: false, applyHistoricalDst: true },
     dayBoundary: "jasi",
+    gender: input.gender,
   });
+}
+
+export function calculateSaju(input: SajuInput): SajuResult {
+  const p = fourPillarsOf(input); // 시간 모름 → 정오로 계산 후 시주 비움
 
   const known = input.time !== null;
   const pillars = known ? [p.year, p.month, p.day, p.hour] : [p.year, p.month, p.day];

@@ -1,5 +1,6 @@
 import {
   EARTHLY_BRANCHES,
+  lunarToSolar,
   EARTHLY_BRANCHES_HANJA,
   HEAVENLY_STEMS,
   HEAVENLY_STEMS_HANJA,
@@ -10,9 +11,9 @@ import {
 } from "manseryeok";
 import type { EarthlyBranch, FiveElement, HeavenlyStem, TenGod } from "manseryeok";
 import type { EasyCell, EasyMap, ElementKey, RichText } from "@/lib/sajuMap";
-import type { SajuResult } from "./saju";
+import { fourPillarsOf, type SajuInput, type SajuResult } from "./saju";
 
-// F-11 사주 맵 쉬운 버전 01 내 사주 표 · 02 내 사주 속 기운 (서버 전용)
+// F-11 사주 맵 쉬운 버전 01 내 사주 표 · 02 내 사주 속 기운 · 03 대운 구간 (서버 전용)
 // 템플릿이라 저장하지 않고 열 때마다 계산 (문구를 고치면 바로 반영). 02 규칙: docs/saju-map-relations.md
 
 const KEY: Record<FiveElement, ElementKey> = { 목: "wood", 화: "fire", 토: "earth", 금: "metal", 수: "water" };
@@ -213,5 +214,31 @@ export function easyTableAndEnergy(pillars: SajuResult["pillars"]): Pick<EasyMap
       ...(!pillars.hour && { note: "태어난 시간을 몰라 두 칸은 비워 뒀어요" }),
     },
     energy: [energyCard(pillars, me, "supports"), energyCard(pillars, me, "manages")].filter((e) => e !== null),
+  };
+}
+
+/** "기사" → "기사(己巳)" */
+function withHanja(ganji: string) {
+  return `${ganji}(${HEAVENLY_STEMS_HANJA[HEAVENLY_STEMS.indexOf(ganji[0] as HeavenlyStem)]}${EARTHLY_BRANCHES_HANJA[EARTHLY_BRANCHES.indexOf(ganji[1] as EarthlyBranch)]})`;
+}
+
+/**
+ * 03 10년의 흐름: 지금 나이(올해 − 양력 출생 연도)가 든 대운 구간 ±1, 3개.
+ * 첫 대운 전·첫 구간·마지막 구간이면 안쪽으로 밀어 3개 유지. title·body는 AI 단계에서 채움
+ */
+export function decadeOf(input: SajuInput, thisYear: number): EasyMap["flow"]["decade"] {
+  const luck = fourPillarsOf(input).luckPillars!.pillars;
+  const birthYear = input.calendar === "solar" ? input.year : lunarToSolar(input.year, input.month, input.day, input.leapMonth).year;
+  const age = thisYear - birthYear;
+  // ponytail: 첫 대운 전이면 첫 구간을 지금 구간으로 표시 (아직 시작 전이라는 표시는 없음)
+  const now = Math.max(0, luck.findLastIndex((l) => l.age <= age));
+  const start = Math.min(Math.max(now - 1, 0), luck.length - 3);
+  return {
+    label: `${luck[now].age}세 구간`,
+    options: luck.slice(start, start + 3).map((l, i) => {
+      const end = (luck[start + i + 1]?.age ?? l.age + 10) - 1;
+      return { range: `${l.age}–${end}세`, ganji: withHanja(l.korean) };
+    }),
+    current: now - start,
   };
 }

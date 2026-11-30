@@ -1,7 +1,7 @@
 // 사주 맵 01·02 확인: npx jiti src/lib/server/sajuMap.check.ts (예시는 docs/saju-map-relations.md 5장)
 import assert from "node:assert/strict";
 import { calculateSaju, parseSajuInput } from "./saju";
-import { easyTableAndEnergy } from "./sajuMap";
+import { decadeOf, easyTableAndEnergy } from "./sajuMap";
 
 type P = { year: string; month: string; day: string; hour: string | null };
 const energy = (p: P) => easyTableAndEnergy(p).energy.map((e) => `${e.title}:${(e.from.me ? e.to : e.from).glyph}@${(e.from.me ? e.to : e.from).caption}`);
@@ -47,5 +47,20 @@ for (const s of "갑을병정무기경신임계")
     for (const e of x.energy) assert.doesNotMatch(e.text, /undefined/, s + b);
     for (const c of x.table.columns) for (const cell of [c.top, c.bottom]) assert.doesNotMatch(JSON.stringify(cell), /undefined/, s + b);
   }
+
+// 03 대운 구간: 2004-03-28 16:00 여자 → 역행, 대운수 8 (8병인 18을축 28갑자 … 98정사)
+const her = parseSajuInput({ year: 2004, month: 3, day: 28, calendar: "solar", time: "16:00", birthPlace: "서울특별시", gender: "female" });
+const ranges = (y: number) => {
+  const d = decadeOf(her, y);
+  return [d.label, d.options.map((o) => `${o.range} ${o.ganji}`).join(" / "), d.current];
+};
+assert.deepEqual(ranges(2026), ["18세 구간", "8–17세 병인(丙寅) / 18–27세 을축(乙丑) / 28–37세 갑자(甲子)", 1]); // 22세
+assert.deepEqual(ranges(2012), ["8세 구간", "8–17세 병인(丙寅) / 18–27세 을축(乙丑) / 28–37세 갑자(甲子)", 0]); // 첫 구간
+assert.deepEqual(ranges(2007), ["8세 구간", "8–17세 병인(丙寅) / 18–27세 을축(乙丑) / 28–37세 갑자(甲子)", 0]); // 첫 대운 전
+assert.deepEqual(ranges(2110), ["98세 구간", "78–87세 기미(己未) / 88–97세 무오(戊午) / 98–107세 정사(丁巳)", 2]); // 마지막 구간
+// 같은 생일 남자 → 순행, 대운수 2 (2무진 12기사 22경오): 22세는 경오 구간
+assert.deepEqual(decadeOf({ ...her, gender: "male" }, 2026).options.map((o) => `${o.range} ${o.ganji}`), ["12–21세 기사(己巳)", "22–31세 경오(庚午)", "32–41세 신미(辛未)"]);
+// 음력 입력은 양력 연도로 나이 계산 (음력 2003-12-20 = 양력 2004-02-10)
+assert.equal(decadeOf({ ...her, calendar: "lunar", year: 2003, month: 12, day: 20 }, 2026).options.length, 3);
 
 console.log("ok");
