@@ -181,6 +181,17 @@ export async function submitCharacter(name: string) {
   setState({ character });
 }
 
+/** 15-A 캐릭터 이름 수정. 실패하면 throw */
+export async function renameCharacter(name: string) {
+  const res = await fetch("/api/characters/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`rename ${res.status}`);
+  setState({ character: (await res.json()) as NonNullable<AppState["character"]> });
+}
+
 export type TodayTalisman = { date: string; iljin: string; talisman: TalismanId; myElement: ElementKey; todayElement: ElementKey };
 
 /** 오늘 뽑은 부적 (안 뽑았으면 null). method POST 면 뽑기, 이미 뽑았으면 같은 결과 */

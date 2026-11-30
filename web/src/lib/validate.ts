@@ -5,14 +5,14 @@ export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.tri
 /** 영문과 숫자를 섞어 8자 이상 */
 export const isPassword = (v: string) => v.length >= 8 && /[a-zA-Z]/.test(v) && /\d/.test(v);
 
-/** 이름: 한글 또는 영문 1~8자 */
-export const isRealName = (v: string) => /^[가-힣a-zA-Z]{1,8}$/.test(v.trim());
+/** 내 이름 (닉네임·본명 자유): 한글·영문·숫자 1~8자 */
+export const isUserName = (v: string) => /^[가-힣a-zA-Z0-9]{1,8}$/.test(v.trim());
 
-export function realNameError(v: string): string | undefined {
+export function userNameError(v: string): string | undefined {
   const t = v.trim();
   if (!t) return undefined;
   if (t.length > 8) return "이름은 8자 이하로 입력해 주세요.";
-  if (!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z]+$/.test(t)) return "이름은 한글 또는 영문으로 입력해 주세요.";
+  if (!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]+$/.test(t)) return "이름은 한글·영문·숫자로 입력해 주세요.";
   return undefined;
 }
 

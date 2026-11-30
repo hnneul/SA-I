@@ -6,7 +6,7 @@ import Button from "@/components/Button";
 import CharacterImage from "@/components/CharacterImage";
 import Header from "@/components/Header";
 import TextField from "@/components/TextField";
-import { getState, setState } from "@/lib/store";
+import { getState, renameCharacter } from "@/lib/store";
 import { characterNameError, isCharacterName } from "@/lib/validate";
 
 // F-18 캐릭터 이름 수정 (15-A, Figma 11.20: 내 이름이 아니라 캐릭터 이름을 바꿈)
@@ -14,12 +14,21 @@ export default function ProfilePage() {
   const router = useRouter();
   const s = getState();
   const [name, setName] = useState(s.character?.name ?? "");
-  const error = characterNameError(name);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const error = characterNameError(name) ?? (failed ? "이름을 바꾸지 못했어요. 다시 시도해 주세요." : null);
 
-  const save = () => {
-    if (!isCharacterName(name)) return;
-    setState((prev) => ({ character: prev.character ? { ...prev.character, name } : prev.character }));
-    router.back();
+  const save = async () => {
+    if (!isCharacterName(name) || saving) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      await renameCharacter(name);
+      router.back();
+    } catch {
+      setFailed(true);
+      setSaving(false);
+    }
   };
 
   return (
@@ -33,13 +42,16 @@ export default function ProfilePage() {
           className="mt-8"
           label="캐릭터 이름"
           value={name}
-          onChange={(v) => setName(v.slice(0, 8))}
+          onChange={(v) => {
+            setName(v.slice(0, 8));
+            setFailed(false);
+          }}
           error={error ?? undefined}
           hint="한글 또는 숫자로 8자까지 쓸 수 있어요."
           right={<span className="ml-2 text-xs text-ink-muted tabular-nums">{name.length}/8</span>}
         />
         <div className="mt-auto pt-8">
-          <Button disabled={!isCharacterName(name)} onClick={save}>
+          <Button disabled={!isCharacterName(name) || saving} onClick={save}>
             저장하기
           </Button>
         </div>
