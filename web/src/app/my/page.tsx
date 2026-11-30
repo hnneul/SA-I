@@ -28,7 +28,7 @@ export default function MyPage() {
           <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-line bg-mint-50">
             {character && <CharacterImage zodiac={character.zodiac} element={character.element} size={56} avatar className="h-14 w-14" />}
           </span>
-          {/* Figma 11.20: 내 이름 + 오른쪽에 캐릭터 이름 (누르면 캐릭터 이름 수정) */}
+          {/* 내 이름 + 오른쪽에 캐릭터 이름 (누르면 15-A 프로필 수정) */}
           <span className="flex-1 text-[17px] font-bold">{user?.name || user?.nickname || "이름 없음"}</span>
           {character && <span className="text-[13px] text-ink-sub">{callName(character.name)}</span>}
           <ChevronRightIcon className="h-5 w-5 text-ink-muted" />

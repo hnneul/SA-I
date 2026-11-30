@@ -192,6 +192,17 @@ export async function renameCharacter(name: string) {
   setState({ character: (await res.json()) as NonNullable<AppState["character"]> });
 }
 
+export async function renameUser(name: string) {
+  const res = await fetch("/api/users/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`rename user ${res.status}`);
+  const saved = (await res.json()).name as string;
+  setState((s) => (s.user ? { user: { ...s.user, name: saved, nickname: saved } } : {}));
+}
+
 export type TodayTalisman = { date: string; iljin: string; talisman: TalismanId; myElement: ElementKey; todayElement: ElementKey };
 
 /** 오늘 뽑은 부적 (안 뽑았으면 null). method POST 면 뽑기, 이미 뽑았으면 같은 결과 */
