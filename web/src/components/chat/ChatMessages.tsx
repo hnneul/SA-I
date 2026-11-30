@@ -42,9 +42,37 @@ export default function ChatMessages({ messages, character, name, dividerTone = 
                 </div>
               </div>
             )}
+            {m.crisis && <CrisisCard />}
           </div>
         );
       })}
     </div>
+  );
+}
+
+const HOTLINES = [
+  ["자살예방상담전화 109", "109"],
+  ["정신건강위기상담전화 1577-0199", "15770199"],
+  ["보건복지상담센터 129", "129"],
+];
+
+// 07-B 직접 위기 표현 · 상담 연결: 위기 표현에 답한 말풍선 아래
+function CrisisCard() {
+  return (
+    <section aria-label="상담 기관 연결" className="mt-3 rounded-2xl bg-error/10 p-3">
+      <h3 className="px-1 text-[15px] font-bold">혼자 버티지 않아도 돼요</h3>
+      <p className="px-1 text-[12px] text-ink-sub">24시간 전화 상담 가능</p>
+      <ul className="mt-2 space-y-1.5">
+        {HOTLINES.map(([label, tel]) => (
+          <li key={tel}>
+            <a href={`tel:${tel}`} className="flex items-center justify-between rounded-xl bg-white px-3 py-2.5 text-[14px]">
+              {label}
+              <span className="text-[13px] font-semibold text-primary">전화</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 px-1 text-[12px] text-ink-sub">지금 위험하다면 112 또는 119</p>
+    </section>
   );
 }

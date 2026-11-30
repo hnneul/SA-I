@@ -43,7 +43,7 @@ export type DayRecord = {
   feedback?: Feedback;
 };
 
-export type ChatMessage = { from: "bot" | "me"; text: string; date: string };
+export type ChatMessage = { from: "bot" | "me"; text: string; date: string; crisis?: boolean };
 
 /** 저장한 대화 (기록 모아보기 > 챗 대화) */
 export type SavedChat = { id: string; title: string; date: string; messages: ChatMessage[] };
