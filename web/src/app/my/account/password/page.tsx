@@ -5,19 +5,20 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
-import PasswordChecks from "@/components/PasswordChecks";
-import StepBar from "@/components/StepBar";
+import PasswordRules from "@/components/PasswordRules";
 import TextField from "@/components/TextField";
+import { useAppState } from "@/lib/store";
 import { passwordRules } from "@/lib/validate";
 import { changePassword } from "@/mocks/auth";
 
 const WRONG_CURRENT = "현재 비밀번호가 맞지 않아요. 다시 입력해 주세요.";
 
-// F-18 비밀번호 변경 (마이 > 계정) · Figma 15-C1 2단계
-// 1단계 현재 비밀번호 확인(15-C1a) → 2단계 새 비밀번호 설정(15-C1b) → 완료(15-C1c)
-// 현재 비밀번호는 바꿀 때 함께 확인되므로, 틀리면 1단계로 돌아가 알려 줌
+// F-18 비밀번호 변경 (마이 > 계정) · Figma 15-C1
+// 현재 비밀번호 확인(15-C1a) → 새 비밀번호 설정(15-C1b) → 완료(15-C1c)
+// 현재 비밀번호는 바꿀 때 함께 확인되므로, 틀리면 첫 화면으로 돌아가 알려 줌
 export default function ChangePasswordPage() {
   const router = useRouter();
+  const email = useAppState().user?.email;
   const [step, setStep] = useState<1 | 2>(1);
   const [current, setCurrent] = useState("");
   const [currentError, setCurrentError] = useState("");
@@ -27,10 +28,8 @@ export default function ChangePasswordPage() {
   const [loading, setLoading] = useState(false);
 
   const rules = passwordRules(pw, current);
-  const sameAsCurrent = !!pw && !rules.different;
-  const newError = pwError || (sameAsCurrent ? "현재 비밀번호와 같아요. 다른 비밀번호를 입력해 주세요." : "");
-  const confirmError = confirm && confirm !== pw ? "비밀번호가 일치하지 않아요." : "";
-  const valid = rules.mix && rules.length && rules.different && confirm === pw;
+  const match = !!confirm && confirm === pw;
+  const valid = rules.mix && rules.length && rules.different && match;
 
   const onSubmit = async () => {
     setLoading(true);
@@ -51,15 +50,15 @@ export default function ChangePasswordPage() {
   return (
     <main className="flex min-h-dvh flex-col">
       <Header back onBack={step === 2 ? () => setStep(1) : undefined} title="비밀번호 변경" />
-      <StepBar step={step} />
       {step === 1 ? (
-        <div className="flex flex-1 flex-col px-5 pt-5 pb-8">
-          <h2 className="text-[20px] font-bold">현재 비밀번호를 입력해 주세요</h2>
-          <p className="mt-1.5 text-[13px] text-ink-sub">계정 보안을 위해 한 번 더 확인해요.</p>
+        <div className="flex flex-1 flex-col px-6 pt-6 pb-8">
+          <h2 className="px-2 text-[22px] leading-[1.35] font-bold">현재 비밀번호 확인</h2>
+          <p className="mt-2 px-2 text-sm leading-[1.5] text-ink-sub">계정 보안을 위해 한 번 더 확인해요.</p>
           <TextField
-            className="mt-7"
-            label="현재 비밀번호"
-            placeholder="지금 쓰는 비밀번호를 입력해 주세요"
+            lg
+            className="mt-6"
+            aria-label="현재 비밀번호"
+            placeholder="현재 비밀번호를 입력해 주세요"
             autoComplete="current-password"
             revealable
             revealStyle="icon"
@@ -70,7 +69,7 @@ export default function ChangePasswordPage() {
             }}
             error={currentError || undefined}
           />
-          <Link href="/login/email/find?from=my" className="mt-4 self-start text-[13px] text-primary-dark underline underline-offset-2">
+          <Link href="/login/email/find?from=my" className="mt-2 flex h-11 items-center self-start px-2 text-sm text-primary-dark underline">
             비밀번호를 잊으셨나요?
           </Link>
           <div className="mt-auto pt-8">
@@ -80,12 +79,17 @@ export default function ChangePasswordPage() {
           </div>
         </div>
       ) : (
-        <div className="flex flex-1 flex-col px-5 pt-5 pb-8">
-          <h2 className="text-[20px] font-bold">새 비밀번호를 설정해 주세요</h2>
-          <p className="mt-1.5 text-[13px] text-ink-sub">안전하게 사용할 비밀번호를 정해요.</p>
-          <div className="mt-7 space-y-5">
+        <div className="flex flex-1 flex-col px-6 pt-6 pb-8">
+          <h2 className="px-2 text-[22px] leading-[1.35] font-bold">새 비밀번호 설정</h2>
+          <p className="mt-2 px-2 text-sm leading-[1.5] text-ink-sub">
+            {email} 계정에 사용할
+            <br />
+            새로운 비밀번호를 입력해 주세요.
+          </p>
+          <div className="mt-6 space-y-6">
             <TextField
-              label="새 비밀번호"
+              lg
+              aria-label="새 비밀번호"
               placeholder="새 비밀번호"
               autoComplete="new-password"
               revealable
@@ -95,23 +99,35 @@ export default function ChangePasswordPage() {
                 setPw(v);
                 setPwError("");
               }}
-              error={newError || undefined}
-              below={newError ? undefined : <PasswordChecks value={pw} rules={rules} />}
+              error={pwError || undefined}
+              invalid={!!pw && !(rules.mix && rules.length && rules.different)}
+              below={
+                <PasswordRules
+                  value={pw}
+                  items={[
+                    { ok: rules.mix, label: "영문·숫자 포함" },
+                    { ok: rules.length, label: "8자 이상" },
+                    { ok: rules.different, label: "현재 비밀번호와 다르게" },
+                  ]}
+                />
+              }
             />
             <TextField
-              label="비밀번호 확인"
+              lg
+              aria-label="비밀번호 확인"
               placeholder="새 비밀번호를 한 번 더 입력해 주세요"
               autoComplete="new-password"
               revealable
               revealStyle="icon"
               value={confirm}
               onChange={setConfirm}
-              error={confirmError || undefined}
+              invalid={!!confirm && !match}
+              below={<PasswordRules value={confirm} items={[{ ok: match, label: "비밀번호 일치" }]} />}
             />
           </div>
           <div className="mt-auto pt-8">
             <Button disabled={!valid || loading} onClick={onSubmit}>
-              비밀번호 변경하기
+              비밀번호 변경
             </Button>
           </div>
         </div>

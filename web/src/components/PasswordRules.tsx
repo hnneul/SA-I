@@ -1,32 +1,21 @@
-import { InfoIcon } from "./icons";
+import { CheckIcon } from "./icons";
 
 type PasswordRulesProps = {
-  rules: { mix: boolean; length: boolean; different: boolean };
-  /** 세 번째 조건 이름: "이전 비밀번호와 다르게" 또는 "현재 비밀번호와 다르게" */
-  differentLabel: string;
+  value: string;
+  items: { ok: boolean; label: string }[];
 };
 
-// 새 비밀번호 조건 목록 (맞으면 ✓, 아니면 ○)
-export default function PasswordRules({ rules, differentLabel }: PasswordRulesProps) {
-  const items = [
-    { ok: rules.mix, label: "영문과 숫자 포함" },
-    { ok: rules.length, label: "8자 이상" },
-    { ok: rules.different, label: differentLabel },
-  ];
+// 비밀번호 조건 한 줄 (Figma 15-C1b·15-C2b): 입력 전 회색 · 맞으면 ✓ + 진한 글자 · 틀리면 빨간 글자
+export default function PasswordRules({ value, items }: PasswordRulesProps) {
   return (
-    <div className="mt-2 flex gap-2 rounded-[10px] border border-line px-3.5 py-3">
-      <InfoIcon className="mt-px h-4 w-4 shrink-0 text-primary" />
-      <ul className="space-y-0.5 text-[13px] text-ink">
-        {items.map((it) => (
-          <li key={it.label} className="flex items-center gap-1.5">
-            <span aria-hidden className="w-3.5 text-center">
-              {it.ok ? "✓" : "○"}
-            </span>
-            {it.label}
-            <span className="sr-only">{it.ok ? " 충족" : " 미충족"}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-2 px-2 text-[13px] leading-[1.4] font-medium">
+      {items.map((it) => (
+        <li key={it.label} className={`flex items-center gap-1 ${!value ? "text-ink-sub" : it.ok ? "text-ink" : "text-error"}`}>
+          {value && it.ok && <CheckIcon className="h-3 w-3" strokeWidth={2.5} />}
+          {it.label}
+          <span className="sr-only">{!value ? "" : it.ok ? " 충족" : " 미충족"}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
