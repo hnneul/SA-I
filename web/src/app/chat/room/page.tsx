@@ -212,7 +212,8 @@ function KeyedRoom() {
   const sig = params.toString();
   const ref = useRef({ sig, key: 0 });
   if (ref.current.sig !== sig) {
-    if (params.get("id") !== adopted) ref.current.key++;
+    const id = params.get("id");
+    if (!id || id !== adopted) ref.current.key++;
     ref.current.sig = sig;
   }
   return <ChatRoom key={ref.current.key} />;
