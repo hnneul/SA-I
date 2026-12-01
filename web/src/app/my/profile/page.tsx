@@ -41,12 +41,13 @@ export default function ProfilePage() {
   return (
     <main className="flex min-h-dvh flex-col">
       <Header back title="프로필 수정" />
-      <div className="flex flex-1 flex-col px-6 pb-8">
-        <div className="mx-auto mt-5 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-line bg-white">
+      <div className="flex flex-1 flex-col px-6 pt-3 pb-8">
+        <div className="mx-auto my-2 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-line bg-white">
           {s.character && <CharacterImage zodiac={s.character.zodiac} element={s.character.element} size={96} avatar className="h-24 w-24" />}
         </div>
         <TextField
-          className="mt-8"
+          lg
+          className="mt-6"
           label="내 이름"
           value={userName}
           onChange={(v) => {
@@ -55,10 +56,11 @@ export default function ProfilePage() {
           }}
           error={userNameError(userName)}
           hint="한글·영문·숫자로 8자까지 쓸 수 있어요."
-          right={<span className="ml-2 text-sm text-ink-sub tabular-nums">{userName.length}/8</span>}
+          right={<span className="ml-2 text-sm text-ink-muted tabular-nums">{userName.length}/8</span>}
         />
         {s.character && (
           <TextField
+            lg
             className="mt-6"
             label="캐릭터 이름"
             value={name}
@@ -68,7 +70,7 @@ export default function ProfilePage() {
             }}
             error={error ?? undefined}
             hint="한글 또는 숫자로 2~8자까지 쓸 수 있어요."
-            right={<span className="ml-2 text-sm text-ink-sub tabular-nums">{name.length}/8</span>}
+            right={<span className="ml-2 text-sm text-ink-muted tabular-nums">{name.length}/8</span>}
           />
         )}
         <div className="mt-auto pt-8">

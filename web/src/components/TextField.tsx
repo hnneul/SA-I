@@ -48,8 +48,19 @@ export default function TextField({
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
-  // 입력이 있거나 포커스면 민트 테두리, 에러면 빨간 테두리
-  const border = error || invalid ? "border-error" : focused || value ? `border-primary ${lg ? "border-[1.5px]" : ""}` : "border-line";
+  // 에러면 빨간 테두리. lg(v3)는 입력 중인 칸만 청록 · 글자만 있으면 진한 회색, 기존 크기는 입력이 있거나 포커스면 민트
+  const border =
+    error || invalid
+      ? "border-error"
+      : lg
+        ? focused
+          ? "border-[1.5px] border-primary"
+          : value
+            ? "border-ink-muted"
+            : "border-line"
+        : focused || value
+          ? "border-primary"
+          : "border-line";
 
   return (
     <div className={className}>
@@ -87,7 +98,7 @@ export default function TextField({
       {error && <p className={lg ? "mt-2 px-2 text-[13px] font-medium text-error" : "mt-1.5 text-xs font-medium text-error"}>{error}</p>}
       {below}
       {!error && !below && hint && (
-        <p className="mt-1.5 text-xs text-ink-muted">
+        <p className={lg ? "mt-2 px-2 text-[13px] leading-[1.4] font-medium text-ink-muted" : "mt-1.5 text-xs text-ink-muted"}>
           {hint}
           {hintOk && " ✓"}
         </p>
