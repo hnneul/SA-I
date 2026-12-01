@@ -64,12 +64,12 @@ function Galaxy() {
   const [pendingSave, setPendingSave] = useState(false);
   const [pickIdx, setPickIdx] = useState<number | null>(null);
   const [drawer, setDrawer] = useState(!!params.get("records"));
-  // 흰 화면 ↔ 어두운 은하계가 툭 바뀌지 않게: 들어올 때 흰 막이 서서히 걷히고, 나갈 때 서서히 덮인 뒤 이동
+  // 흰 화면 ↔ 어두운 은하계가 툭 바뀌지 않게: 들어올 때 흰 막이 옅어지며 은하계 초점이 맞고, 나갈 때 흰 막이 짙어진 뒤 이동
   const [leaving, setLeaving] = useState(false);
   const leave = (go: () => void) => {
     if (leaving) return;
     setLeaving(true);
-    setTimeout(go, 1600);
+    setTimeout(go, 600);
   };
 
   useEffect(() => {
@@ -97,10 +97,10 @@ function Galaxy() {
     .filter((k) => k.startsWith(month) && s.days[k].saved)
     .sort();
   const dotsFor = (count: number) => (shape ? Math.ceil((shape.dots.length * Math.min(count, GOAL)) / GOAL) : 0);
-  // 저장 직후엔 밤하늘·글자가 다 떠오른 뒤(rise-in .7s + 1.2s)에 오늘 점이 생김. 그 전엔 어제까지 점만
+  // 저장 직후엔 은하계 초점이 다 맞은 뒤(.15s + 1s)에 오늘 점이 생김. 그 전엔 어제까지 점만
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setRevealed(true), 1900);
+    const t = setTimeout(() => setRevealed(true), 1200);
     return () => clearTimeout(t);
   }, []);
   const justSaved = mode === "saved" && revealed;
@@ -163,9 +163,9 @@ function Galaxy() {
 
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden text-white" style={{ background: GALAXY_BG }}>
-      {/* 밤하늘이 내려앉은 뒤 글자와 별이 천천히 떠오름 · 나갈 때는 먼저 흐려짐 */}
+      {/* 흐릿했다가 초점이 맞으며 들어옴 (동작 줄이기면 옅어지기만) · 나갈 때는 먼저 흐려짐 */}
       <div
-        className={`flex min-h-0 flex-1 flex-col ${leaving ? "animate-[fade-out_.9s_ease-in_forwards]" : "animate-[rise-in_1.2s_cubic-bezier(.2,.7,.2,1)_.7s_both]"}`}
+        className={`flex min-h-0 flex-1 flex-col ${leaving ? "animate-[fade-out_.5s_ease-in_forwards]" : "animate-[focus-in_1s_cubic-bezier(.2,.7,.2,1)_.15s_both] motion-reduce:animate-[fade-in_.6s_ease-out_both]"}`}
       >
         <header className="relative flex h-14 shrink-0 items-center px-4">
           <button
@@ -288,14 +288,11 @@ function Galaxy() {
 
       <RecordsDrawer open={drawer} onClose={() => setDrawer(false)} days={days} onNavigate={(href) => leave(() => router.push(href))} />
 
-      {/* 화면 전환 막 (흰색) */}
-      {/* 화면 전환 막: 흰 하늘이 아래로 걷히며 밤이 위에서부터 내려옴 (나갈 때는 아래에서 다시 밝아짐) */}
-      <div className="pointer-events-none fixed inset-0 z-[60] mx-auto max-w-app overflow-hidden" aria-hidden="true">
-        <div
-          className={`absolute inset-x-0 top-0 h-[200%] ${leaving ? "animate-[dawn_1.6s_cubic-bezier(.45,0,.2,1)_forwards]" : "animate-[dusk_1.6s_cubic-bezier(.45,0,.2,1)_forwards]"}`}
-          style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 18%, #fff 32%, #fff 100%)" }}
-        />
-      </div>
+      {/* 화면 전환 막 (흰색): 들어올 때 옅어지고, 나갈 때 짙어짐 */}
+      <div
+        className={`pointer-events-none fixed inset-0 z-[60] mx-auto max-w-app bg-white ${leaving ? "animate-[fade-in_.6s_cubic-bezier(.4,0,.2,1)_forwards]" : "animate-[fade-out_.8s_cubic-bezier(.4,0,.2,1)_forwards]"}`}
+        aria-hidden="true"
+      />
     </main>
   );
 }

@@ -56,31 +56,16 @@ body {
     opacity: 1;
   }
 }
-/* 은하계 들어갈 때: 흰 막(높이 200%)이 아래로 빠져나가며 위에서부터 어두워짐 */
-@keyframes dusk {
-  from {
-    transform: translateY(-32%);
-  }
-  to {
-    transform: translateY(50%);
-  }
-}
-/* 은하계에서 나갈 때: 아래에서 흰 막이 다시 올라옴 */
-@keyframes dawn {
-  from {
-    transform: translateY(50%);
-  }
-  to {
-    transform: translateY(-32%);
-  }
-}
-@keyframes rise-in {
+/* 은하계 들어갈 때: 흐릿하고 살짝 큰 상태에서 초점이 맞음 */
+@keyframes focus-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    filter: blur(6px);
+    transform: scale(1.04);
   }
   to {
     opacity: 1;
+    filter: none;
     transform: none;
   }
 }
