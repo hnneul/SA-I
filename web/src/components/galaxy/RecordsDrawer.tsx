@@ -1,14 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import type React from "react";
 import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import { CloseIcon, ScrollIcon } from "@/components/icons";
-import { parseKey } from "@/lib/records";
-import type { DayRecord } from "@/lib/store";
-import { TALISMANS, talismanSquare } from "@/mocks/talisman";
+import { fetchRecords, parseKey } from "@/lib/records";
+import { todayKey, type DayRecord } from "@/lib/store";
+import { TALISMANS } from "@/mocks/talisman";
 
 type Props = {
   open: boolean;
@@ -44,17 +43,20 @@ export default function RecordsDrawer({ open, onClose, days, onNavigate }: Props
 
   useEffect(() => {
     if (!open) return;
-    // 실제로는 기록 API를 불러오는 동안 회색 칸을 보여줌. 인터넷이 끊겨 있으면 실패 화면
+    // 기록 API를 불러오는 동안 회색 칸, 실패하면 다시 불러오기. 받은 기록은 이 기기 상태(days)에 합쳐짐
+    let alive = true;
     setLoading(true);
     setFailed(false);
-    const t = setTimeout(() => {
-      setLoading(false);
-      setFailed(typeof navigator !== "undefined" && !navigator.onLine);
-    }, 350);
-    return () => clearTimeout(t);
+    fetchRecords()
+      .catch(() => alive && setFailed(true))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
   }, [open, retry]);
 
   if (!open) return null;
+  const today = todayKey();
   const keys = Object.keys(days)
     .filter((k) => days[k].saved)
     .sort()
@@ -113,16 +115,14 @@ export default function RecordsDrawer({ open, onClose, days, onNavigate }: Props
                 <p className="mt-4 text-[12px] text-white/70">{g.month}</p>
                 {g.keys.map((k) => {
                   const r = days[k];
+                  const href = `/galaxy/memo?date=${k}`;
                   return (
-                    <div key={k} className="flex items-center gap-3 py-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[14px] font-bold">{parseKey(k).getDate()}일</p>
-                        <p className="truncate text-[12px] text-white/75">{r.memo?.text ?? `${TALISMANS[r.talisman].name} 부적`}</p>
-                      </div>
-                      {r.memo && (
-                        <Image src={talismanSquare(r.talisman)} alt="" width={72} height={72} className="h-9 w-9 shrink-0 rounded-[4px] object-cover" />
-                      )}
-                    </div>
+                    <Link key={k} href={href} onClick={go(href)} className="block py-2">
+                      <p className="text-[14px] font-bold">
+                        {parseKey(k).getDate()}일{k === today ? " · 오늘" : ""}
+                      </p>
+                      <p className="truncate text-[12px] text-white/75">{r.memo?.text ?? `${TALISMANS[r.talisman].name} 부적`}</p>
+                    </Link>
                   );
                 })}
               </div>

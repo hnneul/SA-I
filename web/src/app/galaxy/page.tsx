@@ -9,7 +9,7 @@ import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
 import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
 import { ZODIAC_LABEL, type Zodiac } from "@/lib/characters";
 import { CONSTELLATIONS } from "@/lib/constellations";
-import { allDays, ConstellationRequired, fetchGalaxy, parseKey, saveToday, type GalaxyMonth } from "@/lib/records";
+import { allDays, ConstellationRequired, fetchGalaxy, parseKey, saveDay, type GalaxyMonth } from "@/lib/records";
 import { todayKey, useAppState } from "@/lib/store";
 
 const ZODIACS: Zodiac[] = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"];
@@ -81,7 +81,7 @@ function Galaxy() {
     const toSelect = () => (setPendingSave(true), setMode("select"));
     if (!current) return toSelect();
     let alive = true;
-    saveToday()
+    saveDay()
       .then(() => alive && setMode("saved"))
       .catch((e) => alive && (e instanceof ConstellationRequired ? toSelect() : (setMode("view"), setFailed(true))));
     return () => {

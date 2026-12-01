@@ -31,7 +31,8 @@ export type SajuInfo = {
   experience?: SajuExperience | null;
 };
 
-export type Mood = "차분함" | "기쁨" | "설렘" | "불안" | "지침";
+export type Mood = "기쁨" | "평온" | "보통" | "지침" | "불안" | "슬픔";
+export const MOODS: Mood[] = ["기쁨", "평온", "보통", "지침", "불안", "슬픔"];
 
 /** 하루 기록 (은하계의 별 하나) */
 export type DayRecord = {
@@ -39,7 +40,7 @@ export type DayRecord = {
   /** 은하계에 저장했는지 (저장하면 별이 생김) */
   saved: boolean;
   /** 메모를 남기면 별이 밝게 빛남 */
-  memo?: { text: string; mood?: Mood; at: string };
+  memo?: { text: string; moods: Mood[]; at: string };
 };
 
 export type ChatMessage = { from: "bot" | "me"; text: string; date: string; crisis?: import("./chatCrisis").Crisis };

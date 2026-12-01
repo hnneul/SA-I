@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     supabase.from("constellations").select("zodiac").eq("user_id", user.id).eq("month", month).maybeSingle(),
     supabase
       .from("daily_records")
-      .select("date, talisman, saved, mood, memo, memo_at")
+      .select("date, talisman, saved, moods, memo, memo_at")
       .eq("user_id", user.id)
       .gte("date", `${month}-01`)
       .lt("date", `${next}-01`)
