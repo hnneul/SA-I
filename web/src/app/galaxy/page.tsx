@@ -97,20 +97,27 @@ function Galaxy() {
     .filter((k) => k.startsWith(month) && s.days[k].saved)
     .sort();
   const dotsFor = (count: number) => (shape ? Math.ceil((shape.dots.length * Math.min(count, GOAL)) / GOAL) : 0);
-  const shown = dotsFor(monthDays.length);
+  // 저장 직후엔 밤하늘·글자가 다 떠오른 뒤(rise-in .7s + 1.2s)에 오늘 점이 생김. 그 전엔 어제까지 점만
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setRevealed(true), 1900);
+    return () => clearTimeout(t);
+  }, []);
+  const justSaved = mode === "saved" && revealed;
+  const shown = dotsFor(mode === "saved" && !revealed ? monthDays.length - 1 : monthDays.length);
   const memoCount = monthDays.filter((k) => s.days[k].memo).length;
   const lit = shape ? Math.min(shape.stars.length, memoCount) : 0;
   // 오늘 생긴 점·별은 떠오르는 모션으로 (어디에 생겼는지 알아보기 쉽게)
-  const freshDots: [number, number] | undefined = mode === "saved" ? [dotsFor(monthDays.length - 1), shown] : undefined;
+  const freshDots: [number, number] | undefined = justSaved ? [dotsFor(monthDays.length - 1), shown] : undefined;
   const freshStar = params.get("lit") && s.days[today]?.memo ? lit - 1 : undefined;
 
-  // 저장 직후: 토스트로 알리고 점이 떠오른 뒤 아래 시트
+  // 저장 직후: 점이 생길 때 토스트로 알리고, 점·빛 고리가 끝난 뒤 아래 시트
   const [sheet, setSheet] = useState(false);
   useEffect(() => {
-    if (mode !== "saved") return;
-    const t = setTimeout(() => setSheet(true), 2400);
+    if (!justSaved) return;
+    const t = setTimeout(() => setSheet(true), 2600);
     return () => clearTimeout(t);
-  }, [mode]);
+  }, [justSaved]);
 
   const [choosing, setChoosing] = useState(false);
   const [chooseError, setChooseError] = useState("");
@@ -232,7 +239,7 @@ function Galaxy() {
         </p>
       )}
 
-      {mode === "saved" && !sheet && (
+      {justSaved && !sheet && (
         <div
           role="status"
           className="absolute inset-x-6 bottom-[max(48px,env(safe-area-inset-bottom))] z-10 flex h-12 items-center gap-2.5 rounded-[14px] bg-[#0f2c44]/95 px-5 text-[14px] animate-[fade-in_.3s_ease-out]"

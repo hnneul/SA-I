@@ -23,6 +23,7 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
   const n = shown ?? dots.length;
   const on = lit ?? stars.length;
   const [fa, fb] = freshDots ?? [-1, -1];
+  const step = Math.min(0.12, 1 / Math.max(1, fb - fa));
   // 큰 별마다 가장 가까운 점 → 그 점이 이어진 순서대로 켜지고, 안 켜진 별은 그 점까지 이어지면 작은 점으로 보임
   const near = stars.map(([x, y]) => dots.reduce((b, [dx, dy], i) => ((dx - x) ** 2 + (dy - y) ** 2 < (dots[b][0] - x) ** 2 + (dots[b][1] - y) ** 2 ? i : b), 0));
   const order = stars.map((_, i) => i).sort((a, b) => near[a] - near[b]);
@@ -30,7 +31,7 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
     i >= fa && i < fb
       ? {
           className: "animate-[dot-rise_.9s_cubic-bezier(.2,.8,.2,1)_both]",
-          style: { transformBox: "fill-box" as const, transformOrigin: "center", animationDelay: `${(i - fa) * 0.12}s` },
+          style: { transformBox: "fill-box" as const, transformOrigin: "center", animationDelay: `${(i - fa) * step}s` },
         }
       : {};
   // 새 점들의 가운데 (빛 고리 위치)
