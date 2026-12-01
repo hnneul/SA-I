@@ -84,7 +84,7 @@ export default function RecordsDrawer({ open, onClose, days, onNavigate }: Props
         <div className="mt-3 flex items-center gap-2.5 rounded-[12px] border border-white/20 px-3.5 py-3">
           <ScrollIcon className="h-5 w-5" />
           <span className="text-[15px] font-bold">오늘의 조각</span>
-          <span className="text-[12px] text-white/60 tabular-nums">{loading ? "" : keys.length}</span>
+          <span className="text-[12px] text-white/60 tabular-nums">{loading || failed ? "" : keys.length}</span>
         </div>
 
         <div className="ml-3 flex-1 border-l border-white/15 pl-5">
