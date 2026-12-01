@@ -119,7 +119,7 @@ function Piece() {
             );
           })}
         </div>
-        <h2 className="mt-10 text-[17px] font-bold">{day}을 기록해 주세요</h2>
+        <h2 className="mt-10 text-[17px] font-bold">{day}의 이야기를 남겨주세요</h2>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, 100))}
