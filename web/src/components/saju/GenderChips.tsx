@@ -25,7 +25,7 @@ function Choice<T extends string>({ label, options, value, onChange }: { label: 
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-11 rounded-full text-[14px] ${value === o.value ? "bg-primary font-bold text-white" : "border border-line bg-white text-ink-sub"}`}
+          className={`h-11 rounded-full ${value === o.value ? "bg-primary text-base font-bold text-white" : "border border-line bg-white text-sm font-medium text-ink-sub"}`}
         >
           {o.label}
         </button>

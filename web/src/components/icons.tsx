@@ -136,6 +136,15 @@ export function SearchIcon({ className }: IconProps) {
   );
 }
 
+export function QuestionIcon({ className }: IconProps) {
+  return (
+    <svg {...base(className, 1.8)}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.75 9.5a2.25 2.25 0 1 1 3.1 2.08c-.5.2-.85.68-.85 1.22v.45M12 16.5h.01" />
+    </svg>
+  );
+}
+
 export function CloseIcon({ className, strokeWidth }: IconProps) {
   return (
     <svg {...base(className, strokeWidth ?? 2)}>

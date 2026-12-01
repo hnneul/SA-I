@@ -37,13 +37,13 @@ export default function BottomSheet({ open, onClose, children }: BottomSheetProp
         role="dialog"
         aria-modal="true"
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined }}
-        className={`relative rounded-t-3xl bg-white px-5 pb-[max(24px,env(safe-area-inset-bottom))] animate-[sheet-up_.25s_ease-out] ${
+        className={`relative rounded-t-3xl bg-white px-6 pb-[max(24px,env(safe-area-inset-bottom))] animate-[sheet-up_.25s_ease-out] ${
           startY.current === null ? "transition-transform duration-200" : ""
         }`}
       >
         <div
           aria-hidden
-          className="-mx-5 flex cursor-grab touch-none justify-center pt-3 pb-4"
+          className="-mx-6 flex cursor-grab touch-none justify-center pt-3 pb-4"
           onPointerDown={(e) => {
             startY.current = e.clientY;
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -54,7 +54,7 @@ export default function BottomSheet({ open, onClose, children }: BottomSheetProp
           onPointerUp={end}
           onPointerCancel={end}
         >
-          <div className="h-1 w-10 rounded-full bg-line" />
+          <div className="h-1 w-[38px] rounded-full bg-line" />
         </div>
         {children}
       </div>
