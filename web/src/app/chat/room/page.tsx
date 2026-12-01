@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import ChatMessages from "@/components/chat/ChatMessages";
+import ChatPanel from "@/components/chat/ChatPanel";
 import Header from "@/components/Header";
 import { MenuIcon, SendIcon } from "@/components/icons";
 import Toast from "@/components/Toast";
@@ -12,8 +12,8 @@ import { todayKey, useAppState, type ChatMessage } from "@/lib/store";
 import { GREETING, RECOMMENDED } from "@/mocks/chat";
 
 // F-03 챗 대화방 (07-B). 첫 메시지를 보내는 순간 서버에 대화가 생기고 자동 저장됨 (저장 버튼 없음)
-// ?id=대화id 이어서 이야기하기 · ?q=질문 다른 화면에서 질문을 들고 들어옴
-type Row = { sender: "bot" | "me"; content: string; crisis: boolean; created_at: string };
+// ?id=대화id 이어서 이야기하기 · ?q=질문 다른 화면에서 질문을 들고 들어옴 · ?folder=폴더id 폴더 안에서 시작한 새 대화
+type Row = { sender: "bot" | "me"; content: string; crisis: ChatMessage["crisis"]; created_at: string };
 const toMessage = (r: Row): ChatMessage => ({
   from: r.sender,
   text: r.content,
@@ -29,6 +29,8 @@ function ChatRoom() {
   const name = callName(character?.name ?? "몽이");
 
   const [id, setId] = useState(params.get("id"));
+  const [folder, setFolder] = useState(params.get("folder"));
+  const [panel, setPanel] = useState(false);
   const [title, setTitle] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
     params.get("id") ? [] : [{ from: "bot", text: GREETING, date: todayKey() }],
@@ -51,6 +53,7 @@ function ChatRoom() {
         if (!r.ok) throw new Error((await r.json()).message);
         const chat = await r.json();
         setTitle(chat.title);
+        setFolder(chat.folder_id);
         setMessages(chat.messages.map(toMessage));
       })
       .catch((e) => setError(e.message || "대화를 불러오지 못했어요."))
@@ -78,7 +81,7 @@ function ChatRoom() {
       const r = await fetch("/api/chats/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: id, content: t }),
+        body: JSON.stringify({ sessionId: id, content: t, folderId: folder }),
       });
       const body = await r.json();
       if (!r.ok) throw new Error(body.message);
@@ -88,6 +91,7 @@ function ChatRoom() {
       if (!id) {
         setId(body.session.id);
         setTitle(body.session.title);
+        adopted = body.session.id;
         router.replace(`/chat/room?id=${body.session.id}`); // 새로고침해도 같은 대화
       }
     } catch (e) {
@@ -115,17 +119,17 @@ function ChatRoom() {
         back
         title={title ? roomTitle(title) : name}
         right={
-          <Link href={id ? `/chat/history?current=${id}` : "/chat/history"} aria-label="대화 기록" className="p-1">
+          <button type="button" onClick={() => setPanel(true)} aria-label="전체 대화 기록 열기" className="p-1">
             <MenuIcon className="h-6 w-6" />
-          </Link>
+          </button>
         }
       />
 
-      <div className="flex-1 overflow-y-auto px-4 pb-4">
-        <ChatMessages messages={messages} character={character} name={name} />
+      <div className="flex-1 overflow-y-auto px-6 pb-4">
+        <ChatMessages messages={messages} character={character} name={name} onChoose={send} />
         {typing && (
-          <div className="flex gap-2 pt-3 pl-10" aria-label={`${withSubject(name)} 답을 쓰고 있어요`}>
-            <span className="flex gap-1 rounded-2xl border border-line/60 bg-white px-4 py-3">
+          <div className="flex gap-2 pt-4 pl-10" aria-label={`${withSubject(name)} 답을 쓰고 있어요`}>
+            <span className="flex gap-1 rounded-[12px] rounded-tl-[4px] border border-[#d8e2e0] bg-white px-4 py-3">
               {[0, 1, 2].map((d) => (
                 <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-muted" style={{ animationDelay: `${d * 0.15}s` }} />
               ))}
@@ -136,7 +140,7 @@ function ChatRoom() {
       </div>
 
       {!talked && !id && (
-        <div className="px-4 pb-3">
+        <div className="px-6 pb-3">
           <p className="mb-2 text-[13px] text-ink-sub">추천 질문</p>
           <div className="space-y-2">
             {RECOMMENDED.map((r) => (
@@ -158,7 +162,7 @@ function ChatRoom() {
           e.preventDefault();
           send(input);
         }}
-        className="flex items-center gap-2 border-t border-black/5 bg-white px-4 pt-2.5 pb-[max(14px,env(safe-area-inset-bottom))]"
+        className="flex min-h-[60px] items-center gap-2 border-t border-[#d8e2e0] bg-white px-6 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]"
       >
         <input
           value={input}
@@ -166,17 +170,19 @@ function ChatRoom() {
           maxLength={500}
           placeholder={talked ? "이어서 이야기하기" : "하고 싶은 말을 적어 줘"}
           aria-label="메시지 입력"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-line px-4 text-[15px] outline-none focus:border-primary"
+          className="h-11 min-w-0 flex-1 rounded-[20px] border border-[#cbd4d2] px-4 text-[14px] outline-none placeholder:text-[#6e7774] focus:border-primary"
         />
         <button
           type="submit"
           aria-label="보내기"
           disabled={!input.trim() || typing || loading}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:bg-disabled"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:bg-[#c3cfcc]"
         >
           <SendIcon className="h-5 w-5" />
         </button>
       </form>
+
+      <ChatPanel open={panel} onClose={() => setPanel(false)} current={id} folder={folder} />
 
       <Toast show={!!error} bottom={80}>
         {error}
@@ -198,10 +204,25 @@ function roomTitle(text: string) {
   return rest ? `${head}…` : head;
 }
 
+// 패널에서 다른 대화·새 대화로 가면 같은 화면이라 상태가 남음 → 주소가 바뀌면 새로 그림
+// 단, 첫 메시지로 대화가 생겨 ?id가 붙은 경우(adopted)는 그대로 둠
+let adopted: string | null = null;
+function KeyedRoom() {
+  const params = useSearchParams();
+  const sig = params.toString();
+  const ref = useRef({ sig, key: 0 });
+  if (ref.current.sig !== sig) {
+    const id = params.get("id");
+    if (!id || id !== adopted) ref.current.key++;
+    ref.current.sig = sig;
+  }
+  return <ChatRoom key={ref.current.key} />;
+}
+
 export default function ChatRoomPage() {
   return (
     <Suspense>
-      <ChatRoom />
+      <KeyedRoom />
     </Suspense>
   );
 }

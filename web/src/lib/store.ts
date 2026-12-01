@@ -42,7 +42,7 @@ export type DayRecord = {
   memo?: { text: string; mood?: Mood; at: string };
 };
 
-export type ChatMessage = { from: "bot" | "me"; text: string; date: string; crisis?: boolean };
+export type ChatMessage = { from: "bot" | "me"; text: string; date: string; crisis?: import("./chatCrisis").Crisis };
 
 export type AppState = {
   loggedIn: boolean;

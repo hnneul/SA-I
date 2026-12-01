@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import {
-  CRISIS_REPLY,
   DAILY_LIMIT,
+  fixedReply,
   generateReply,
   GREETING,
-  isCrisis,
   kstMidnight,
   MAX_LEN,
   titleOf,
+  type Crisis,
   type Turn,
 } from "@/lib/server/chat";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +30,12 @@ export async function POST(req: Request) {
   if (content.length > MAX_LEN)
     return NextResponse.json({ message: `메시지는 ${MAX_LEN}자까지 보낼 수 있어요.` }, { status: 400 });
   const sessionId = typeof body.sessionId === "string" ? body.sessionId : null;
+  // 폴더 안에서 「새 대화」를 시작하면 그 폴더에 넣음
+  let folderId: string | null = null;
+  if (!sessionId && typeof body.folderId === "string") {
+    const f = await supabase.from("chat_folders").select("id").eq("id", body.folderId).maybeSingle();
+    folderId = f.data?.id ?? null;
+  }
 
   // 하루 한도 (RLS로 본인 메시지만 셈)
   const used = await supabase
@@ -64,7 +70,7 @@ export async function POST(req: Request) {
   } else {
     const s = await supabase
       .from("chat_sessions")
-      .insert({ title: titleOf(content), replying_at: now })
+      .insert({ title: titleOf(content), replying_at: now, folder_id: folderId })
       .select("id, title")
       .single();
     if (s.error) return fail(s.error);
@@ -86,10 +92,14 @@ export async function POST(req: Request) {
   if (me.error) return fail(me.error, session.id, !sessionId);
   created.push(me.data);
 
-  // 직접 위기 표현은 AI 없이 고정 답변 + 상담 기관 카드
-  let replies = [CRISIS_REPLY];
-  let crisis = isCrisis(content);
-  if (!crisis) {
+  // 직접 위기 표현·안전 확인 선택지는 AI 없이 고정 답변 (앞 캐릭터 말풍선의 단계를 봄)
+  const prev = sessionId
+    ? await supabase.from("chat_messages").select("crisis").eq("session_id", session.id).eq("sender", "bot").order("id", { ascending: false }).limit(1).maybeSingle()
+    : null;
+  const fixed = fixedReply(content, (prev?.data?.crisis ?? null) as Crisis);
+  let replies = fixed ? [fixed.reply] : [];
+  let crisis: Crisis = fixed?.crisis ?? null;
+  if (!fixed) {
     const [history, saju, character] = await Promise.all([
       supabase.from("chat_messages").select("sender, content").eq("session_id", session.id).order("id", { ascending: false }).limit(20),
       supabase.from("saju").select("result").eq("user_id", user.id).maybeSingle(),
@@ -113,7 +123,7 @@ export async function POST(req: Request) {
   // 카드는 마지막 말풍선 아래
   const bot = await supabase
     .from("chat_messages")
-    .insert(replies.map((r, i) => ({ session_id: session.id, sender: "bot", content: r, crisis: crisis && i === replies.length - 1 })))
+    .insert(replies.map((r, i) => ({ session_id: session.id, sender: "bot", content: r, crisis: i === replies.length - 1 ? crisis : null })))
     .select(COLS)
     .order("id");
   if (bot.error) return fail(bot.error, session.id, !sessionId, me.data.id);

@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const COLS = "id, title, folder_id, updated_at";
 
-// 전체 대화 기록 (최근 대화 순). ?q= 를 주면 제목·내용 검색 (07-B 04 · 제목·내용 검색)
+// 전체 대화 기록 (최근 대화 순). ?q= 를 주면 제목·내용 검색 (07-B 04 · 제목·내용 검색), ?folder= 는 그 폴더 대화만
 // ponytail: 페이지 없이 최근 100개, 기록이 많아지면 커서 페이지 추가
 export async function GET(req: Request) {
   const supabase = await createClient();
@@ -12,8 +12,14 @@ export async function GET(req: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ message: "로그인이 필요해요." }, { status: 401 });
 
-  const q = new URL(req.url).searchParams.get("q")?.trim();
-  const list = supabase.from("chat_sessions").select(COLS).eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100);
+  const params = new URL(req.url).searchParams;
+  const q = params.get("q")?.trim();
+  const folder = params.get("folder"); // 폴더 안 대화 (07-B 11)
+  let list = supabase.from("chat_sessions").select(COLS).eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100);
+  if (folder) {
+    if (!/^[0-9a-f-]{36}$/i.test(folder)) return NextResponse.json([]);
+    list = list.eq("folder_id", folder);
+  }
   if (!q) {
     const { data, error } = await list;
     return error ? fail(error) : NextResponse.json(data);
