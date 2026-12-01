@@ -101,7 +101,6 @@ function Piece() {
           </div>
         )}
         <h2 className="mt-6 text-[17px] font-bold">{day} 기분은 어땠어요?</h2>
-        <p className="mt-1 text-[12px] text-ink-muted">2개까지 고를 수 있어요</p>
         <div className="mt-3 flex max-w-[250px] flex-wrap gap-2">
           {MOODS.map((m) => {
             const on = moods.includes(m);
