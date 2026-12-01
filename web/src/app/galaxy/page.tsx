@@ -224,7 +224,7 @@ function Galaxy() {
                 lit={lit}
                 freshDots={freshDots}
                 freshStar={freshStar}
-                starLinks={memoDays.map((k) => ({ label: `${shortDate(k)}의 조각 보기`, onClick: () => leave(() => router.push(`/galaxy/memo?date=${k}`)) }))}
+                starLinks={memoDays.map((k) => ({ label: `${shortDate(k)}의 조각 보기`, date: shortDate(k), onClick: () => leave(() => router.push(`/galaxy/memo?date=${k}`)) }))}
                 className="w-[88%] max-w-[360px]"
               />
             </div>
