@@ -32,7 +32,7 @@ export default function ChatMessages({ messages, character, name, onChoose }: Pr
             )}
             {m.from === "me" ? (
               <div className="flex justify-end">
-                <p className="max-w-[78%] rounded-[12px] rounded-tr-[4px] bg-[#cdf6ec] p-3 text-[14px] leading-[1.5] whitespace-pre-line text-pretty">{m.text}</p>
+                <p className={`max-w-[266px] rounded-[12px] ${prevSame ? "" : "rounded-tr-[4px]"} bg-[#cdf6ec] p-3 text-[14px] leading-[1.5] whitespace-pre-line text-pretty break-keep`}>{m.text}</p>
               </div>
             ) : (
               <div className="flex gap-2">
@@ -41,9 +41,9 @@ export default function ChatMessages({ messages, character, name, onChoose }: Pr
                     <CharacterImage zodiac={character.zodiac} element={character.element} size={32} avatar className="h-8 w-8 rounded-full" />
                   )}
                 </div>
-                <div className="max-w-[78%]">
-                  {!prevSame && <p className="mb-1 text-[13px] text-[#6e7774]">{name}</p>}
-                  <p className="rounded-[12px] rounded-tl-[4px] border border-[#d8e2e0] bg-white p-3 text-[14px] leading-[1.5] whitespace-pre-line text-pretty">{m.text}</p>
+                <div className="max-w-[266px]">
+                  {!prevSame && <p className="mb-1 text-[13px] font-medium text-[#6e7774]">{name}</p>}
+                  <p className={`rounded-[12px] ${prevSame ? "" : "rounded-tl-[4px]"} border border-[#d8e2e0] bg-white p-3 text-[14px] leading-[1.5] whitespace-pre-line text-pretty break-keep`}>{m.text}</p>
                 </div>
               </div>
             )}

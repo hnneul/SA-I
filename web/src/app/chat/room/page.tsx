@@ -125,7 +125,7 @@ function ChatRoom() {
         }
       />
 
-      <div className="flex-1 overflow-y-auto px-4 pb-4">
+      <div className="flex-1 overflow-y-auto px-6 pb-4">
         <ChatMessages messages={messages} character={character} name={name} onChoose={send} />
         {typing && (
           <div className="flex gap-2 pt-4 pl-10" aria-label={`${withSubject(name)} 답을 쓰고 있어요`}>
@@ -140,7 +140,7 @@ function ChatRoom() {
       </div>
 
       {!talked && !id && (
-        <div className="px-4 pb-3">
+        <div className="px-6 pb-3">
           <p className="mb-2 text-[13px] text-ink-sub">추천 질문</p>
           <div className="space-y-2">
             {RECOMMENDED.map((r) => (
