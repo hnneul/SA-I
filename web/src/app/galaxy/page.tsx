@@ -21,6 +21,9 @@ const GALAXY_BG =
 /** 용자리, 원숭이자리 */
 const starName = (z: Zodiac) => `${ZODIAC_LABEL[z]}자리`;
 
+/** 저장 20번이면 별자리 완성 (한 달을 다 채우긴 어려워서) */
+const GOAL = 20;
+
 type Mode = "view" | "saving" | "saved" | "select" | "chosen";
 
 // 나의 은하계 (Figma v4): 달마다 십이지신 별자리 하나를 골라, 부적을 저장한 날마다 점을 이어 감
@@ -86,18 +89,17 @@ function Galaxy() {
     };
   }, [mode, current, galaxy]);
 
-  // 이번 달 진행: 부적을 저장한 날마다 점이 이어지고, 조각을 남긴 만큼 큰 별이 켜짐
+  // 이번 달 진행: 부적을 저장한 날마다 점이 이어져 20번이면 완성, 조각을 남긴 만큼 큰 별(20개)이 켜짐
   const zodiac = current ?? (pickIdx !== null ? ZODIACS[pickIdx] : null);
   const shape = zodiac ? CONSTELLATIONS[zodiac] : null;
   const d = parseKey(today);
-  const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   const monthDays = Object.keys(s.days)
     .filter((k) => k.startsWith(month) && s.days[k].saved)
     .sort();
-  const dotsFor = (count: number) => (shape && count ? Math.min(shape.dots.length, Math.ceil((shape.dots.length * count) / daysInMonth) + 6) : 0);
+  const dotsFor = (count: number) => (shape ? Math.ceil((shape.dots.length * Math.min(count, GOAL)) / GOAL) : 0);
   const shown = dotsFor(monthDays.length);
   const memoCount = monthDays.filter((k) => s.days[k].memo).length;
-  const lit = shape && memoCount ? Math.min(shape.stars.length, Math.ceil((shape.stars.length * memoCount) / daysInMonth)) : 0;
+  const lit = shape ? Math.min(shape.stars.length, memoCount) : 0;
   // 오늘 생긴 점·별은 떠오르는 모션으로 (어디에 생겼는지 알아보기 쉽게)
   const freshDots: [number, number] | undefined = mode === "saved" ? [dotsFor(monthDays.length - 1), shown] : undefined;
   const freshStar = params.get("lit") && s.days[today]?.memo ? lit - 1 : undefined;
