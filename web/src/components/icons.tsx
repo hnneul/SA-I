@@ -193,3 +193,27 @@ export function MoreIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function FolderIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <svg {...base(className, 1.6)}>
+      <path d="M3.5 6.5a1 1 0 0 1 1-1h5l2 2.5h8a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" />
+    </svg>
+  );
+}
+
+export function PlusIcon({ className }: IconProps) {
+  return (
+    <svg {...base(className, 1.8)}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function TrashIcon({ className = "h-5 w-5 shrink-0" }: IconProps) {
+  return (
+    <svg {...base(className, 1.6)}>
+      <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" />
+    </svg>
+  );
+}
