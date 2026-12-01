@@ -217,7 +217,8 @@ function Galaxy() {
           </div>
         ) : current ? (
           <>
-            <div className="mt-[9dvh] flex justify-center">
+            {/* 헤더·칩 높이와 상관없이 화면 정중앙. 헤더 버튼은 눌려야 해서 빈 자리는 터치를 통과시킴 */}
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <Constellation
                 zodiac={current}
                 shown={shown}
@@ -225,7 +226,7 @@ function Galaxy() {
                 freshDots={freshDots}
                 freshStar={freshStar}
                 starLinks={memoDays.map((k) => ({ label: `${shortDate(k)}의 조각 보기`, date: shortDate(k), onClick: () => leave(() => router.push(`/galaxy/memo?date=${k}`)) }))}
-                className="w-[88%] max-w-[360px]"
+                className="pointer-events-auto w-[88%] max-w-[360px]"
               />
             </div>
           </>
