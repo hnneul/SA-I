@@ -6,7 +6,6 @@ import { Suspense, useEffect, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
-import { RefreshIcon } from "@/components/icons";
 import { callName, withSubject } from "@/lib/format";
 import { fetchGalaxy, longDate, saveDraw } from "@/lib/records";
 import { getState, todayFortune, todayKey, todayTalisman, type TodayTalisman } from "@/lib/store";
@@ -108,14 +107,14 @@ function Talisman() {
       <main className="flex min-h-dvh flex-col">
         <Header back title="오늘의 부적" />
         <div className="flex flex-1 flex-col items-center px-5 pb-8">
-          <h1 className="mt-8 text-[20px] font-bold">부적을 불러오지 못했어요</h1>
-          <p className="mt-2 text-[13px] text-ink-sub">인터넷 연결을 확인하고 다시 불러와 주세요.</p>
-          <div className="relative mt-[62px] flex h-[376px] w-[376px] items-center justify-center">
+          <h1 className="mt-6 text-[22px] leading-[1.35] font-bold">부적을 불러오지 못했어요</h1>
+          <p className="mt-2 text-[14px] text-ink-sub">인터넷 연결을 확인하고 다시 불러와 주세요.</p>
+          <div className="relative mt-[86px] flex h-[340px] w-[340px] items-center justify-center">
             <span
               className="absolute inset-0 rounded-full"
               style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }}
             />
-            <Image src="/images/talisman/capsule.webp" alt="" width={240} height={240} className="relative w-[240px] mix-blend-multiply" />
+            <Image src="/images/talisman/capsule.webp" alt="" width={260} height={260} className="relative w-[260px] mix-blend-multiply" />
           </div>
           <div className="mt-auto w-full pt-8">
             <Button onClick={() => setStep("idle")}>다시 불러오기</Button>
@@ -131,27 +130,26 @@ function Talisman() {
       <main className="flex min-h-dvh flex-col">
         <Header back onBack={() => router.push("/home")} title="오늘의 부적" />
         <div className="flex flex-1 flex-col items-center px-5 pb-[43px]">
-          <p className="mt-5 text-[13px] text-ink-sub">{longDate(key)}</p>
-          <div className="relative mt-8 origin-bottom animate-[unfold_.5s_ease-out]">
+          <p className="mt-6 text-[13px] font-medium text-ink-sub">{longDate(key)}</p>
+          <div className="relative mt-[47px] origin-bottom animate-[unfold_.5s_ease-out]">
             <div
               className="absolute -inset-14 rounded-full"
               style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,230,170,0.3) 42%, rgba(255,255,255,0) 70%)" }}
             />
-            <Image src={talismanSquare(t.id)} alt={`${t.name} 부적`} width={480} height={488} priority className="relative w-[268px]" />
+            <Image src={talismanSquare(t.id)} alt={`${t.name} 부적`} width={480} height={488} priority className="relative w-[304px]" />
           </div>
-          <h1 className="relative mt-12 text-[20px] font-bold" aria-live="polite">
+          <h1 className="relative mt-[42px] text-[22px] leading-[1.35] font-bold" aria-live="polite">
             {t.headline}
           </h1>
-          <p className="relative mt-2 text-[13px] text-ink-sub">{t.tip}</p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-2 flex gap-2">
             <Chip>내 기운 · {fortune.myElement}</Chip>
             <Chip>오늘 기운 · {fortune.todayElement}</Chip>
-            <button type="button" onClick={openReason} className="px-1 text-[13px] font-bold text-primary-dark">
-              {name} 고른 이유 ›
-            </button>
           </div>
+          <button type="button" onClick={openReason} className="mt-[11px] text-[13px] font-bold text-primary-dark">
+            {name} 고른 이유 ›
+          </button>
           <div className="mt-auto w-full pt-8">
-            <p className="mb-3 text-center text-[12px] text-ink-sub">
+            <p className="mb-2 text-center text-[13px] font-medium text-ink-sub">
               {alreadySaved
                 ? "오늘의 부적은 이미 뽑았어요. 내일 새 부적이 나와요."
                 : picked
@@ -195,15 +193,15 @@ function Talisman() {
         )}
 
         <BottomSheet open={reason} onClose={() => setReason(false)}>
-          <h2 className="text-[18px] font-bold">{withSubject(name)} 고른 이유</h2>
-          <div className="mt-3 flex gap-2">
+          <h2 className="text-[22px] leading-[1.35] font-bold">{withSubject(name)} 고른 이유</h2>
+          <div className="mt-[14px] flex gap-2">
             <Chip>내 기운 · {fortune.myElement}</Chip>
             <Chip>오늘 기운 · {fortune.todayElement}</Chip>
           </div>
-          <p className="mt-4 text-[13px] leading-[1.65] whitespace-pre-line text-ink-sub">{fortune.reason}</p>
+          <p className="mt-[14px] text-[14px] leading-[1.5] whitespace-pre-line text-ink-sub">{fortune.reason}</p>
           {/* 시트에서 바로 저장까지 (이미 저장한 날은 닫기만) */}
           <Button
-            className="mt-5"
+            className="mt-[14px]"
             onClick={() => {
               setReason(false);
               if (!alreadySaved) saveToGalaxy();
@@ -221,16 +219,16 @@ function Talisman() {
       <main className="flex min-h-dvh flex-col">
         <Header back title="오늘의 부적" />
         <div className="flex flex-1 flex-col items-center px-5 pb-8">
-          <h1 className="mt-8 text-[20px] font-bold" aria-live="polite">
+          <h1 className="mt-6 text-[22px] leading-[1.35] font-bold" aria-live="polite">
             부적이 나왔어요!
           </h1>
-          <p className="mt-2 text-[13px] text-ink-sub">캡슐을 눌러 열어 보세요</p>
+          <p className="mt-2 text-[14px] text-ink-sub">캡슐을 눌러 열어 보세요</p>
           <button
             type="button"
             aria-label="캡슐 열기"
             onClick={() => setStep("opening")}
             disabled={step === "opening"}
-            className="relative my-auto flex h-[376px] w-[376px] items-center justify-center"
+            className="relative mt-[86px] flex h-[340px] w-[340px] items-center justify-center"
           >
             <span
               className="absolute inset-0 rounded-full"
@@ -239,9 +237,9 @@ function Talisman() {
             <Image
               src={step === "opening" ? "/images/talisman/capsule-open.webp" : "/images/talisman/capsule.webp"}
               alt=""
-              width={180}
-              height={180}
-              className="relative w-[240px] mix-blend-multiply animate-[drop-bounce_.6s_ease-out]"
+              width={260}
+              height={260}
+              className="relative w-[260px] mix-blend-multiply animate-[drop-bounce_.6s_ease-out]"
             />
           </button>
         </div>
@@ -249,21 +247,22 @@ function Talisman() {
     );
   }
 
-  // 06-D 뽑기 전 / 뽑는 중 (Figma 11.19): 뽑는 중에는 화면을 어둡게 덮고 가운데에 "부적 뽑는 중"
+  // 06-D 뽑기 전 / 뽑는 중 (시안 1824:10153): 뽑는 중에는 위쪽만 흐리게, 기계는 선명하게, 아래에 스피너 + 문구
   const drawing = step === "drawing";
+  const blur = `transition-[filter] duration-300 ${drawing ? "blur-[6px]" : ""}`;
   return (
-    <main className="relative flex min-h-dvh flex-col">
-      <Header back title="오늘의 부적" />
+    <main className="flex min-h-dvh flex-col">
+      <Header back title="오늘의 부적" className={blur} />
       <div className="flex flex-1 flex-col items-center px-5 pb-8">
-        <h1 className="mt-4 text-[20px] font-bold" aria-live="polite">
-          {drawing ? `${withSubject(name)} 부적을 고르고 있어요` : "오늘의 부적을 뽑아 볼까요?"}
-        </h1>
-        <p className="mt-1.5 text-center text-[13px] leading-[1.4] text-ink-sub">
-          {drawing ? "두근두근, 잠깐만 기다려 주세요" : "하루 한 번 · 부적은 내 사주와 오늘의 기운으로 정해져요"}
-        </p>
-        <div className="relative mt-6 flex flex-col items-center">
+        <div className={`flex flex-col items-center ${blur}`}>
+          <h1 className="mt-6 text-[22px] leading-[1.35] font-bold">오늘의 부적을 뽑아 볼까요?</h1>
+          <p className="mt-2 text-center text-[13px] leading-[1.4] font-medium text-ink-sub">
+            하루 한 번 · 부적은 내 사주와 오늘의 기운으로 정해져요
+          </p>
+        </div>
+        <div className="relative mt-[62px] flex flex-col items-center">
           <span
-            className="absolute inset-x-4 top-10 bottom-0 rounded-full"
+            className="absolute top-[168px] left-1/2 h-[336px] w-[336px] -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{ background: "radial-gradient(circle, rgba(185,239,227,0.8) 0%, rgba(255,255,255,0) 65%)" }}
           />
           <Image
@@ -281,29 +280,27 @@ function Talisman() {
               alt=""
               width={40}
               height={40}
-              className="relative -mt-4 w-16 mix-blend-multiply animate-[drop-bounce_.6s_ease-out_.5s_both]"
+              className="relative w-11 mix-blend-multiply animate-[drop-bounce_.6s_ease-out_.5s_both]"
             />
           )}
         </div>
-        {!drawing && (
+        {drawing ? (
+          <div className="mt-6 flex flex-col items-center animate-[fade-in_.2s_ease-out]" role="status">
+            <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-mint-100 border-t-primary" />
+            <p className="mt-7 text-[20px] font-bold">{withSubject(name)} 부적을 고르고 있어요</p>
+          </div>
+        ) : (
           <div className="mt-auto w-full pt-6">
             <Button onClick={start}>부적 뽑기</Button>
           </div>
         )}
       </div>
-      {drawing && (
-        <div className="absolute inset-0 z-10 flex items-center bg-black/40 px-6 animate-[fade-in_.2s_ease-out]" role="status">
-          <div className="flex h-14 w-full items-center justify-center gap-1.5 rounded-[20px] bg-primary text-[19px] font-bold text-white">
-            <RefreshIcon className="h-4 w-4 animate-spin" /> 부적 뽑는 중
-          </div>
-        </div>
-      )}
     </main>
   );
 }
 
 function Chip({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full border border-primary px-3 py-1.5 text-[13px] text-ink-sub">{children}</span>;
+  return <span className="rounded-2xl border border-primary px-3 py-[7px] text-[14px] text-ink-sub">{children}</span>;
 }
 
 export default function TalismanPage() {
