@@ -4,9 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
-import PasswordChecks from "@/components/PasswordChecks";
 import PasswordRules from "@/components/PasswordRules";
-import StepBar from "@/components/StepBar";
 import TextField from "@/components/TextField";
 import { completeLogin } from "@/lib/auth";
 import { passwordRules } from "@/lib/validate";
@@ -24,9 +22,8 @@ function ResetPassword() {
   const [serverError, setServerError] = useState("");
 
   const rules = passwordRules(pw);
-  const pwError = serverError;
-  const confirmError = confirm && confirm !== pw ? "비밀번호가 일치하지 않아요." : "";
-  const valid = rules.mix && rules.length && rules.different && confirm === pw;
+  const match = !!confirm && confirm === pw;
+  const valid = rules.mix && rules.length && rules.different && match;
 
   const onSubmit = async () => {
     setLoading(true);
@@ -51,29 +48,20 @@ function ResetPassword() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      {/* 로그인에서: E4-M2 · 마이에서: 15-C2b */}
+      {/* 15-C2b (로그인에서 오면 버튼만 다름) */}
       <Header back title={fromMy ? "비밀번호 찾기" : undefined} />
-      <StepBar step={2} />
-      <div className="flex flex-1 flex-col px-5 pt-5 pb-8">
-        {fromMy ? (
-          <>
-            <h2 className="text-[20px] font-bold">새 비밀번호를 설정해 주세요</h2>
-            <p className="mt-1.5 text-[13px] text-ink-sub">안전하게 사용할 비밀번호를 정해요.</p>
-          </>
-        ) : (
-          <>
-            <h2 className="text-[20px] font-bold">새 비밀번호 설정</h2>
-            <p className="mt-1.5 text-[13px] leading-[1.6] text-ink-sub">
-              {email} 계정에 사용할
-              <br />
-              새로운 비밀번호를 입력해 주세요.
-            </p>
-          </>
-        )}
+      <div className="flex flex-1 flex-col px-6 pt-6 pb-8">
+        <h2 className="px-2 text-[22px] leading-[1.35] font-bold">새 비밀번호 설정</h2>
+        <p className="mt-2 px-2 text-sm leading-[1.5] text-ink-sub">
+          {email} 계정에 사용할
+          <br />
+          새로운 비밀번호를 입력해 주세요.
+        </p>
 
-        <div className="mt-7 space-y-5">
+        <div className="mt-6 space-y-6">
           <TextField
-            label="새 비밀번호"
+            lg
+            aria-label="새 비밀번호"
             placeholder="새 비밀번호"
             autoComplete="new-password"
             revealable
@@ -83,30 +71,36 @@ function ResetPassword() {
               setPw(v);
               setServerError("");
             }}
-            error={pwError || undefined}
+            error={serverError || undefined}
+            invalid={!!pw && !(rules.mix && rules.length)}
             below={
-              fromMy ? (
-                <PasswordRules rules={rules} differentLabel="이전 비밀번호와 다르게" />
-              ) : pwError ? undefined : (
-                <PasswordChecks value={pw} rules={rules} />
-              )
+              <PasswordRules
+                value={pw}
+                items={[
+                  { ok: rules.mix, label: "영문·숫자 포함" },
+                  { ok: rules.length, label: "8자 이상" },
+                  { ok: rules.different, label: "이전 비밀번호와 다르게" },
+                ]}
+              />
             }
           />
           <TextField
-            label="비밀번호 확인"
+            lg
+            aria-label="비밀번호 확인"
             placeholder="새 비밀번호를 한 번 더 입력해 주세요"
             autoComplete="new-password"
             revealable
             revealStyle="icon"
             value={confirm}
             onChange={setConfirm}
-            error={confirmError || undefined}
+            invalid={!!confirm && !match}
+            below={<PasswordRules value={confirm} items={[{ ok: match, label: "비밀번호 일치" }]} />}
           />
         </div>
 
         <div className="mt-auto pt-8">
           <Button disabled={!valid || loading} onClick={onSubmit}>
-            {fromMy ? "비밀번호 변경하기" : "비밀번호 변경하고 로그인"}
+            {fromMy ? "비밀번호 변경" : "비밀번호 변경하고 로그인"}
           </Button>
         </div>
       </div>

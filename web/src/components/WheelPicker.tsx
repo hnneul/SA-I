@@ -11,6 +11,8 @@ type WheelPickerProps<T extends string | number> = {
   itemHeight?: number;
   /** 화면에 보이는 줄 수 (홀수) */
   visible?: number;
+  /** 위 이름표 가운데 정렬 (알림 시간) */
+  labelCenter?: boolean;
 };
 
 // 위아래로 드래그해서 고르는 휠 (시·분, 연도·월)
@@ -22,6 +24,7 @@ export default function WheelPicker<T extends string | number>({
   label,
   itemHeight = 40,
   visible = 3,
+  labelCenter = false,
 }: WheelPickerProps<T>) {
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -46,10 +49,10 @@ export default function WheelPicker<T extends string | number>({
 
   return (
     <div className="flex-1">
-      {label && <p className="mb-2 text-[13px] text-ink-sub">{label}</p>}
-      <div className="relative overflow-hidden rounded-xl border border-line" style={{ height: itemHeight * visible }}>
+      {label && <p className={`mb-2 text-sm font-medium text-ink-sub ${labelCenter ? "text-center" : ""}`}>{label}</p>}
+      <div className="relative overflow-hidden rounded-[20px] border border-line" style={{ height: itemHeight * visible }}>
         {/* 가운데 선택 줄 */}
-        <div className="pointer-events-none absolute inset-x-0 bg-[#f2f4f4]" style={{ top: pad, height: itemHeight }} />
+        <div className="pointer-events-none absolute inset-x-0 bg-[#f5f5f5]" style={{ top: pad, height: itemHeight }} />
         <div
           ref={ref}
           onScroll={onScroll}
@@ -59,7 +62,8 @@ export default function WheelPicker<T extends string | number>({
           style={{ paddingTop: pad, paddingBottom: pad }}
         >
           {items.map((it, i) => {
-            const on = it === value;
+            const d = Math.abs(i - items.indexOf(value));
+            const on = d === 0;
             return (
               <button
                 key={String(it)}
@@ -70,7 +74,7 @@ export default function WheelPicker<T extends string | number>({
                   ref.current?.scrollTo({ top: i * itemHeight, behavior: "smooth" });
                   onChange(it);
                 }}
-                className={`flex w-full snap-center items-center justify-center ${on ? "text-[18px] font-bold text-primary-dark" : "text-[15px] text-ink-sub"}`}
+                className={`flex w-full snap-center items-center justify-center ${on ? "text-lg font-bold text-primary" : d === 1 ? "text-base text-ink-sub" : "text-sm text-ink-muted"}`}
                 style={{ height: itemHeight }}
               >
                 {format(it)}

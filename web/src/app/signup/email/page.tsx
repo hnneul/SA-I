@@ -7,7 +7,7 @@ import Button from "@/components/Button";
 import Header from "@/components/Header";
 import PasswordChecks from "@/components/PasswordChecks";
 import TextField from "@/components/TextField";
-import { isEmail, isPassword, isRealName, passwordRules, realNameError } from "@/lib/validate";
+import { isEmail, isPassword, isUserName, passwordRules, userNameError } from "@/lib/validate";
 import { sendEmailCode } from "@/mocks/auth";
 
 // F-09 이메일로 가입하기 (E1 · E2)
@@ -22,11 +22,11 @@ export default function EmailSignupPage() {
   const [submitError, setSubmitError] = useState("");
 
   // 입력을 시작한 칸만 에러 표시
-  const nameError = realNameError(name);
+  const nameError = userNameError(name);
   const emailError = email && !isEmail(email) ? "이메일 형식을 확인해 주세요" : undefined;
   const confirmError = confirm && confirm !== password ? "비밀번호가 일치하지 않습니다" : undefined;
 
-  const valid = isRealName(name) && isEmail(email) && isPassword(password) && confirm === password && agreedRequired(agree);
+  const valid = isUserName(name) && isEmail(email) && isPassword(password) && confirm === password && agreedRequired(agree);
 
   const onSubmit = async () => {
     if (!valid) return;

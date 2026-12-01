@@ -61,7 +61,10 @@ export default function AgreeGroup({ value, onChange }: AgreeGroupProps) {
                 <CloseIcon className="h-6 w-6" />
               </button>
             </div>
-            <LegalBody type={doc} />
+            <p className="mt-1 text-sm text-ink-muted">시행일 {LEGAL[doc].effective}</p>
+            <div className="mt-6 -mx-2 space-y-6">
+              <LegalBody type={doc} />
+            </div>
           </div>
         )}
       </BottomSheet>

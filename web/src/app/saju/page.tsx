@@ -23,7 +23,7 @@ export default function SajuIntroPage() {
         <p className="mt-3 text-center text-[13px] leading-[1.6] text-ink-sub">
           태어난 정보를 알려주시면
           <br />
-          나의 성향과 오늘의 부적의 소개해 드릴게요.
+          나의 성향과 오늘의 부적을 소개해 드릴게요.
         </p>
 
         <Link

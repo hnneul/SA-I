@@ -24,12 +24,14 @@ function Row({
   disabled?: boolean;
 }) {
   return (
-    <div className={`flex items-center gap-3 py-3 ${disabled ? "opacity-40" : ""}`}>
-      <div className="flex-1">
-        <p className="text-[15px]">{title}</p>
-        <p className="mt-0.5 text-xs text-ink-sub">{desc}</p>
+    <div className="flex min-h-14 items-center gap-4 py-3 pl-2">
+      <div className="min-w-0 flex-1">
+        <p className={`text-base ${disabled ? "text-ink-muted" : ""}`}>{title}</p>
+        <p className="mt-0.5 text-[13px] font-medium text-ink-sub">{desc}</p>
       </div>
-      <Toggle checked={checked} onChange={onChange} label={title} disabled={disabled} />
+      <span className={disabled ? "opacity-40" : ""}>
+        <Toggle checked={checked} onChange={onChange} label={title} disabled={disabled} />
+      </span>
     </div>
   );
 }
@@ -50,33 +52,34 @@ export default function NotificationsPage() {
   return (
     <main className="flex min-h-dvh flex-col">
       <Header back title="알림" />
-      <div className="px-5 pb-8">
+      <div className="flex flex-col gap-6 px-6 pt-3 pb-8">
         {osBlocked && (
-          <div className="mt-2 flex gap-2 rounded-xl border border-primary/30 bg-mint-50 px-4 py-3">
-            <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <div className="text-xs leading-5 text-ink-sub">
-              휴대폰 설정에서 SA:I 알림이 꺼져 있어요. 설정을 켜야 아래 알림을 받을 수 있어요.
-              <p className="mt-1 font-semibold text-ink">휴대폰 설정 열기 ›</p>
-            </div>
+          <div className="flex gap-2 rounded-[20px] border border-line p-3">
+            <InfoIcon className="h-5 w-5 shrink-0 text-primary" />
+            <p className="text-sm leading-[1.5] text-ink-sub">
+              휴대폰 설정에서 SA:I 알림이 꺼져 있어요.
+              <br />
+              {"설정 > 알림 > SA:I에서 알림을 켜 주세요."}
+            </p>
           </div>
         )}
 
-        <section className="mt-5">
-          <h2 className="text-xs text-ink-sub">운세</h2>
+        <section>
+          <h2 className="pb-1 pl-2 text-sm font-medium text-ink-sub">운세</h2>
           <Row title="오늘의 운세" desc="매일 아침 오늘의 기운을 알려 드려요" checked={n.fortune} onChange={(v) => set("fortune", v)} disabled={osBlocked} />
           <Link
             href="/my/notifications/time"
             aria-disabled={!n.fortune || osBlocked}
-            className={`flex h-12 items-center ${!n.fortune || osBlocked ? "pointer-events-none opacity-40" : ""}`}
+            className={`flex h-14 items-center gap-2 pl-2 ${!n.fortune || osBlocked ? "pointer-events-none" : ""}`}
           >
-            <span className="flex-1 text-[15px]">알림 시간</span>
-            <span className="text-[13px] text-ink-sub">{formatAmPm(n.fortuneTime)}</span>
+            <span className={`flex-1 text-base ${!n.fortune || osBlocked ? "text-ink-muted" : ""}`}>알림 시간</span>
+            <span className="text-sm text-ink-sub">{formatAmPm(n.fortuneTime)}</span>
             <ChevronRightIcon className="h-5 w-5 text-ink-muted" />
           </Link>
         </section>
 
-        <section className="mt-5">
-          <h2 className="text-xs text-ink-sub">대화</h2>
+        <section>
+          <h2 className="pb-1 pl-2 text-sm font-medium text-ink-sub">대화</h2>
           <Row
             title={`${name}의 한마디`}
             desc={`${withSubject(name)} 가끔 먼저 말을 걸어요`}
@@ -86,8 +89,8 @@ export default function NotificationsPage() {
           />
         </section>
 
-        <section className="mt-5">
-          <h2 className="text-xs text-ink-sub">방해 금지</h2>
+        <section>
+          <h2 className="pb-1 pl-2 text-sm font-medium text-ink-sub">방해 금지</h2>
           <Row
             title="밤에는 조용히"
             desc="오후 9시부터 오전 8시까지는 알림을 보내지 않아요"
@@ -97,10 +100,10 @@ export default function NotificationsPage() {
           />
         </section>
 
-        <section className="mt-5">
-          <h2 className="text-xs text-ink-sub">혜택 · 소식</h2>
+        <section>
+          <h2 className="pb-1 pl-2 text-sm font-medium text-ink-sub">이벤트·소식</h2>
           <Row
-            title="이벤트 · 혜택 알림"
+            title="이벤트·소식 알림"
             desc="새 기능과 이벤트 소식이에요 (광고성 정보)"
             checked={n.marketing}
             onChange={(v) => set("marketing", v)}

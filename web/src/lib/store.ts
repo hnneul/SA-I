@@ -53,6 +53,8 @@ export type AppState = {
     nickname: string;
     email: string;
     joinedAt: string;
+    /** 15-A 프로필 사진 주소 (없으면 캐릭터 이미지) */
+    avatarUrl?: string | null;
   } | null;
   saju: SajuInfo | null;
   /** 서버가 계산한 사주 결과 (POST /api/saju 응답) */
@@ -170,15 +172,58 @@ export async function submitSaju(saju: SajuInfo): Promise<SajuResult> {
 }
 
 /** F-02 캐릭터 생성 요청 → 서버가 정한 캐릭터(띠·오행)와 이름을 저장. 실패하면 throw */
+/** 캐릭터 생성. 실패하면 status(0 = 연결 끊김·시간 초과)와 서버 문구를 담아 throw */
 export async function submitCharacter(name: string) {
   const res = await fetch("/api/characters", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name }),
-  });
-  if (!res.ok) throw new Error(`characters ${res.status}`);
+    signal: AbortSignal.timeout(15000),
+  }).catch(() => null);
+  if (!res?.ok) {
+    const message = res ? ((await res.json().catch(() => null))?.message as string | undefined) : undefined;
+    throw Object.assign(new Error(message ?? "characters"), { status: res?.status ?? 0 });
+  }
   const character = (await res.json()) as NonNullable<AppState["character"]>;
   setState({ character });
+}
+
+/** 15-A 캐릭터 이름 수정. 실패하면 throw */
+export async function renameCharacter(name: string) {
+  const res = await fetch("/api/characters/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`rename ${res.status}`);
+  setState({ character: (await res.json()) as NonNullable<AppState["character"]> });
+}
+
+export async function renameUser(name: string) {
+  const res = await fetch("/api/users/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`rename user ${res.status}`);
+  const saved = (await res.json()).name as string;
+  setState((s) => (s.user ? { user: { ...s.user, name: saved, nickname: saved } } : {}));
+}
+
+// 15-A 프로필 사진 올리기(잘라 낸 JPEG) · null이면 캐릭터 이미지로 되돌리기
+export async function setAvatar(photo: Blob | null) {
+  let avatarUrl: string | null = null;
+  if (photo) {
+    const body = new FormData();
+    body.append("file", photo, "avatar.jpg");
+    const res = await fetch("/api/users/me/avatar", { method: "POST", body });
+    if (!res.ok) throw new Error(`avatar ${res.status}`);
+    avatarUrl = (await res.json()).avatarUrl;
+  } else {
+    const res = await fetch("/api/users/me/avatar", { method: "DELETE" });
+    if (!res.ok) throw new Error(`avatar ${res.status}`);
+  }
+  setState((s) => (s.user ? { user: { ...s.user, avatarUrl } } : {}));
 }
 
 export type TodayTalisman = { date: string; iljin: string; talisman: TalismanId; myElement: ElementKey; todayElement: ElementKey };

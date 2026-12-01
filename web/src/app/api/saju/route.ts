@@ -39,9 +39,14 @@ export async function POST(request: Request) {
     birth_place: input.birthPlace,
     experience,
     result,
+    map: null, // 사주가 바뀌면 사주 맵 AI 문구도 다시 만듦
     updated_at: new Date().toISOString(),
   });
   if (error) return fail();
+
+  // 15-B 사주를 고치면 캐릭터 띠·오행도 새 일주로 (이름은 유지, 아직 캐릭터가 없으면 바뀌는 행 없음)
+  const { error: charError } = await supabase.from("characters").update(result.character).eq("user_id", user.id);
+  if (charError) return fail();
 
   // 처음 입력할 때만 진행 상태를 올림 (캐릭터까지 만든 사람이 다시 계산해도 되돌리지 않음)
   await supabase.from("profiles").update({ progress: "saju_done" }).eq("id", user.id).eq("progress", "signed_up");

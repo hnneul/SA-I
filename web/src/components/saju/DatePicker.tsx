@@ -13,14 +13,12 @@ export type BirthDate = Pick<SajuInfo, "year" | "month" | "day" | "calendar" | "
 
 type DatePickerProps = {
   initial: BirthDate | null;
-  /** 마이에서 바꿀 때는 위쪽 제목을 "생년월일 바꾸기"로 */
-  headerTitle?: string;
   onBack: () => void;
   onDone: (v: BirthDate) => void;
 };
 
-// 생년월일 선택 화면 (달력) - 사주 입력, 마이 > 내 사주 정보에서 같이 씀
-export default function DatePicker({ initial, headerTitle, onBack, onDone }: DatePickerProps) {
+// 생년월일 선택 화면 (달력) - 사주 입력에서 씀 (마이는 DateSheet)
+export default function DatePicker({ initial, onBack, onDone }: DatePickerProps) {
   const [calendar, setCalendar] = useState<CalendarType>(initial?.calendar ?? "solar");
   const [year, setYear] = useState(initial?.year ?? 2000);
   const [month, setMonth] = useState(initial?.month ?? 1);
@@ -32,7 +30,7 @@ export default function DatePicker({ initial, headerTitle, onBack, onDone }: Dat
 
   return (
     <div className="fixed inset-0 z-30 mx-auto flex max-w-app flex-col overflow-y-auto bg-white">
-      <Header back onBack={onBack} title={headerTitle} />
+      <Header back onBack={onBack} />
       <div className="flex flex-1 flex-col px-5 pt-2 pb-8">
         <h2 className="text-[20px] font-bold">생년월일을 알려주세요</h2>
         <p className="mt-2 text-[13px] text-ink-sub">달력 기준을 먼저 고른 뒤 날짜를 선택해 주세요.</p>

@@ -31,7 +31,7 @@ export default function Header({ back = false, onBack, title, hideLogo = false, 
         </button>
       )}
       {title ? (
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-[17px] font-bold">{title}</h1>
+        <h1 className="absolute left-1/2 -translate-x-1/2 text-lg font-bold">{title}</h1>
       ) : (
         !hideLogo && <Logo className={`text-lg ${back ? "" : "ml-1"}`} />
       )}

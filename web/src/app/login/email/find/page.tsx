@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
-import StepBar from "@/components/StepBar";
 import TextField from "@/components/TextField";
 import { InfoIcon } from "@/components/icons";
 import { useCountdown } from "@/lib/useCountdown";
@@ -66,13 +65,13 @@ function FindPassword() {
     <main className="flex min-h-dvh flex-col">
       {/* 로그인에서: 뒤로 + 로고 (E4-M1) · 마이에서: "비밀번호 찾기" 제목 (15-C2a) */}
       <Header back title={fromMy ? "비밀번호 찾기" : undefined} />
-      <StepBar step={1} />
-      <div className="flex flex-1 flex-col px-5 pt-5 pb-8">
-        <h2 className="text-[20px] font-bold">{fromMy ? "이메일로 본인을 확인해 주세요" : "비밀번호 찾기"}</h2>
-        <p className="mt-1.5 text-[13px] text-ink-sub">{fromMy ? "가입한 이메일로 인증번호를 보내드려요." : "가입한 이메일로 인증번호를 보내 드려요."}</p>
+      <div className="flex flex-1 flex-col px-6 pt-6 pb-8">
+        <h2 className="px-2 text-[22px] leading-[1.35] font-bold">{fromMy ? "본인 인증" : "비밀번호 찾기"}</h2>
+        <p className="mt-2 px-2 text-sm leading-[1.5] text-ink-sub">가입한 이메일로 인증번호를 보내 드려요.</p>
 
-        <div className="mt-7 space-y-5">
+        <div className="mt-6 space-y-4">
           <TextField
+            lg
             label="이메일"
             type="email"
             inputMode="email"
@@ -94,7 +93,7 @@ function FindPassword() {
                 type="button"
                 onClick={onSend}
                 disabled={!email || loading || !!emailError || resendLock.left > 0}
-                className={`-mr-4 ml-2 h-full shrink-0 border-l border-line px-4 text-[13px] ${sent ? "text-ink-muted" : "text-ink underline underline-offset-2 disabled:text-ink-muted"}`}
+                className={`-mr-3 ml-2 h-full w-[113px] shrink-0 border-l border-line text-sm font-medium ${sent ? "text-ink-sub" : "text-ink underline disabled:text-ink-sub disabled:no-underline"}`}
               >
                 {sent ? "전송 완료" : "인증번호 받기"}
               </button>
@@ -102,6 +101,7 @@ function FindPassword() {
           />
           <div>
             <TextField
+              lg
               label="인증번호"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -116,24 +116,24 @@ function FindPassword() {
             />
             {sent && (
               <>
-                <p className="mt-2 text-[13px] text-ink-sub">
+                <p className="mt-2 px-2 text-sm font-medium text-ink-sub">
                   남은 시간 <span className="ml-1 text-error tabular-nums">{timer.label}</span>
                 </p>
-                <p className="mt-4 text-[13px] text-ink-sub">
-                  메일을 받지 못했나요?{" "}
+                <p className="flex h-11 items-center px-2 text-sm text-ink-sub">
+                  메일을 받지 못했나요?
                   <button
                     type="button"
                     onClick={onSend}
                     disabled={resendLock.left > 0}
-                    className="font-semibold text-primary-dark underline underline-offset-2 disabled:text-ink-muted"
+                    className="ml-1.5 font-bold text-primary-dark underline disabled:text-ink-muted"
                   >
                     {resendLock.left > 0 ? `${resendLock.label} 후 재전송` : "인증번호 재전송"}
                   </button>
                 </p>
-                <div className="mt-6 flex gap-2 rounded-[12px] border border-line px-4 py-3">
-                  <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <p className="text-[12px] leading-5 text-ink-sub">
-                    {fromMy ? "메일이 오지 않았나요?" : "이메일이 수신되지 않은 경우"}
+                <div className="mt-6 flex gap-2 rounded-[20px] border border-line p-4">
+                  <InfoIcon className="h-5 w-5 shrink-0 text-primary" />
+                  <p className="text-sm leading-[1.5] text-ink-sub">
+                    이메일이 수신되지 않은 경우
                     <br />
                     스팸 메일함을 살펴보시거나
                     <br />
@@ -147,7 +147,7 @@ function FindPassword() {
 
         <div className="mt-auto pt-8">
           <Button disabled={!sent || code.length < 6 || loading || !!codeError} onClick={onVerify}>
-            {fromMy ? "다음" : "인증 완료"}
+            인증 완료
           </Button>
         </div>
       </div>

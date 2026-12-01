@@ -21,6 +21,10 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & 
   revealStyle?: "icon" | "text";
   /** 안내 문구 대신 칸 아래에 넣을 내용 (비밀번호 조건 목록 등) */
   below?: ReactNode;
+  /** 문구 없이 테두리만 빨간색 (조건 목록이 대신 알려 줄 때) */
+  invalid?: boolean;
+  /** v3 크기: 높이 56·모서리 20·글자 16 (마이 하위 화면) */
+  lg?: boolean;
 };
 
 export default function TextField({
@@ -34,6 +38,8 @@ export default function TextField({
   revealable,
   revealStyle = "text",
   below,
+  invalid,
+  lg,
   type = "text",
   className = "",
   ...rest
@@ -42,17 +48,28 @@ export default function TextField({
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
-  // 입력이 있거나 포커스면 민트 테두리, 에러면 빨간 테두리
-  const border = error ? "border-error" : focused || value ? "border-primary" : "border-line";
+  // 에러면 빨간 테두리. lg(v3)는 입력 중인 칸만 청록 · 글자만 있으면 진한 회색, 기존 크기는 입력이 있거나 포커스면 민트
+  const border =
+    error || invalid
+      ? "border-error"
+      : lg
+        ? focused
+          ? "border-[1.5px] border-primary"
+          : value
+            ? "border-ink-muted"
+            : "border-line"
+        : focused || value
+          ? "border-primary"
+          : "border-line";
 
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-[13px] text-ink-sub">
+        <label htmlFor={id} className={lg ? "mb-2 block px-2 text-sm font-medium text-ink-sub" : "mb-1.5 block text-[13px] text-ink-sub"}>
           {label}
         </label>
       )}
-      <div className={`flex h-[52px] items-center rounded-[10px] border bg-white px-4 transition-colors ${border}`}>
+      <div className={`flex items-center border bg-white transition-colors ${lg ? "h-14 rounded-[20px] px-3" : "h-[52px] rounded-[10px] px-4"} ${border}`}>
         <input
           id={id}
           value={value}
@@ -61,27 +78,27 @@ export default function TextField({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           aria-invalid={!!error}
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-muted"
+          className={`min-w-0 flex-1 bg-transparent text-ink outline-none ${lg ? "text-base placeholder:text-ink-sub" : "text-[15px] placeholder:text-ink-muted"}`}
           {...rest}
         />
-        {/* 눈 아이콘: 미입력 회색 사선 눈(누를 수 없음) · 숨김 청록 사선 눈 · 공개 청록 열린 눈 */}
+        {/* 눈 아이콘: 회색. 미입력·숨김 = 사선 눈(미입력은 누를 수 없음) · 공개 = 열린 눈 */}
         {revealable && (
           <button
             type="button"
             disabled={revealStyle === "icon" && !value}
             onClick={() => setRevealed((v) => !v)}
             aria-label={revealed ? "비밀번호 숨기기" : "비밀번호 보기"}
-            className={`ml-2 shrink-0 ${revealStyle === "icon" ? "text-primary disabled:text-ink-muted" : "text-[13px] font-semibold text-ink"}`}
+            className={`ml-2 shrink-0 ${revealStyle === "icon" ? "text-[#999]" : "text-[13px] font-semibold text-ink"}`}
           >
             {revealStyle === "icon" ? <EyeIcon className="h-5 w-5" off={!value || !revealed} /> : "보기"}
           </button>
         )}
         {right}
       </div>
-      {error && <p className="mt-1.5 text-xs font-medium text-error">{error}</p>}
+      {error && <p className={lg ? "mt-2 px-2 text-[13px] font-medium text-error" : "mt-1.5 text-xs font-medium text-error"}>{error}</p>}
       {below}
       {!error && !below && hint && (
-        <p className="mt-1.5 text-xs text-ink-muted">
+        <p className={lg ? "mt-2 px-2 text-[13px] leading-[1.4] font-medium text-ink-muted" : "mt-1.5 text-xs text-ink-muted"}>
           {hint}
           {hintOk && " ✓"}
         </p>

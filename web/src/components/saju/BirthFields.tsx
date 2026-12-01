@@ -6,6 +6,7 @@ import { CalendarIcon, PinIcon } from "@/components/icons";
 import { formatBirthDate } from "@/lib/format";
 import CityPicker from "./CityPicker";
 import DatePicker, { type BirthDate } from "./DatePicker";
+import DateSheet from "./DateSheet";
 import TimeSheet from "./TimeSheet";
 
 export type BirthFieldsValue = {
@@ -28,14 +29,15 @@ type BirthFieldsProps = {
   openTimeOnStart?: boolean;
   /** 시간 모름을 체크하면 칸 아래에 안내 문구 */
   unknownTimeHint?: string;
-  /** 마이에서 열 때 달력·도시 화면의 위쪽 제목 */
-  pickerTitles?: { date?: string; place?: string };
+  /** 마이 > 내 사주 정보: 생년월일은 휠 시트, 도시 화면 제목은 "태어난 곳 바꾸기", 태어난 곳 안내 문구 없음 */
+  my?: boolean;
   /** 칸 사이에 끼워 넣을 내용 (예: 태어난 시간 다음에 성별) */
   after?: Partial<Record<Field, ReactNode>>;
 };
 
-export const fieldLabel = "mb-2 block text-[14px] font-semibold text-ink";
-const box = "flex h-[54px] w-full items-center rounded-[10px] border px-4 text-left text-[15px]";
+export const fieldLabel = "mb-2 block px-2 text-sm font-medium text-ink-sub";
+const box = "flex h-14 w-full items-center gap-2 rounded-[20px] px-3 text-left text-base";
+const filled = (on: boolean) => (on ? "border-[1.5px] border-primary" : "border border-line");
 
 // 생년월일 · 태어난 시간 · 태어난 곳 입력 칸
 export default function BirthFields({
@@ -44,7 +46,7 @@ export default function BirthFields({
   fields = ["date", "time", "place"],
   openTimeOnStart = false,
   unknownTimeHint,
-  pickerTitles,
+  my = false,
   after,
 }: BirthFieldsProps) {
   const [datePicker, setDatePicker] = useState(false);
@@ -60,7 +62,7 @@ export default function BirthFields({
           type="button"
           onClick={() => setDatePicker(true)}
           aria-label={date ? `생년월일 ${formatBirthDate(date)}, 달력 열기` : "생년월일 선택, 달력 열기"}
-          className={`${box} ${date ? "border-primary text-ink" : "border-line text-ink-muted"}`}
+          className={`${box} ${filled(!!date)} ${date ? "text-ink" : "text-ink-muted"}`}
         >
           <span className="flex-1">{date ? formatBirthDate(date) : "YYYY / MM / DD"}</span>
           <CalendarIcon className="h-5 w-5 text-primary" />
@@ -70,25 +72,21 @@ export default function BirthFields({
     time: (
       <div key="time">
         <span className={fieldLabel}>태어난 시간</span>
-        <div className={`${box} ${time || unknownTime ? "border-primary" : "border-line"}`}>
+        <div className={`${box} ${filled(!!time || unknownTime)}`}>
           <button
             type="button"
             disabled={unknownTime}
             onClick={() => setTimeSheet(true)}
             aria-label={time ? `태어난 시간 ${time}, 바꾸기` : "태어난 시간 선택"}
-            className={`h-full flex-1 text-left text-[15px] ${unknownTime || time ? "text-ink" : "text-ink-muted"}`}
+            className={`h-full flex-1 text-left ${unknownTime || time ? "text-ink" : "text-ink-muted"}`}
           >
             {unknownTime ? "시간 모름" : (time ?? "시간 선택")}
           </button>
-          <Checkbox
-            checked={unknownTime}
-            onChange={(c) => onChange({ ...value, unknownTime: c })}
-            className="[&>span:last-child]:text-[15px] [&>span:last-child]:text-ink"
-          >
+          <Checkbox lg checked={unknownTime} onChange={(c) => onChange({ ...value, unknownTime: c })}>
             시간 모름
           </Checkbox>
         </div>
-        {unknownTime && unknownTimeHint && <p className="mt-2 text-[12px] text-ink-sub">{unknownTimeHint}</p>}
+        {unknownTime && unknownTimeHint && <p className="mt-2 px-2 text-[13px] font-medium text-ink-sub">{unknownTimeHint}</p>}
       </div>
     ),
     place: (
@@ -98,12 +96,12 @@ export default function BirthFields({
           type="button"
           onClick={() => setCityPicker(true)}
           aria-label={place ? `태어난 곳 ${place}, 바꾸기` : "태어난 도시 선택"}
-          className={`${box} ${place ? "border-primary text-ink" : "border-line text-ink-muted"}`}
+          className={`${box} ${filled(!!place)} ${place ? "text-ink" : "text-ink-muted"}`}
         >
           <span className="flex-1">{place ?? "태어난 도시를 선택해 주세요"}</span>
           <PinIcon className="h-5 w-5 text-primary" />
         </button>
-        <p className="mt-2 text-[12px] text-ink-sub">태어난 시간을 지역에 맞춰 계산하는 데 써요</p>
+        {!my && <p className="mt-2 px-2 text-[13px] font-medium text-ink-sub">태어난 시간을 지역에 맞춰 계산하는 데 써요</p>}
       </div>
     ),
   };
@@ -119,22 +117,34 @@ export default function BirthFields({
         ))}
       </div>
 
-      {datePicker && (
-        <DatePicker
+      {my ? (
+        <DateSheet
+          key={String(datePicker)}
+          open={datePicker}
           initial={date}
-          headerTitle={pickerTitles?.date}
-          onBack={() => setDatePicker(false)}
+          onClose={() => setDatePicker(false)}
           onDone={(d) => {
             onChange({ ...value, date: d });
             setDatePicker(false);
           }}
         />
+      ) : (
+        datePicker && (
+          <DatePicker
+            initial={date}
+            onBack={() => setDatePicker(false)}
+            onDone={(d) => {
+              onChange({ ...value, date: d });
+              setDatePicker(false);
+            }}
+          />
+        )
       )}
 
       {cityPicker && (
         <CityPicker
           initial={place}
-          headerTitle={pickerTitles?.place}
+          headerTitle={my ? "태어난 곳 바꾸기" : undefined}
           onBack={() => setCityPicker(false)}
           onDone={(p) => {
             onChange({ ...value, place: p });

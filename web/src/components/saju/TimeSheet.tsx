@@ -24,14 +24,13 @@ export default function TimeSheet({ open, value, onClose, onApply }: TimeSheetPr
 
   return (
     <BottomSheet open={open} onClose={onClose}>
-      <h2 className="text-[20px] font-bold">태어난 시간을 알려주세요</h2>
-      <p className="mt-2 text-[13px] text-ink-sub">24시간제로 1분 단위까지 골라 주세요.</p>
-      <div className="mt-5 flex gap-4">
+      <h2 className="pl-2 text-[22px] leading-[1.35] font-bold">태어난 시간을 알려주세요</h2>
+      <div className="mt-4 flex gap-4">
         <WheelPicker label="시" items={HOURS} value={hour} onChange={setHour} format={pad} visible={5} itemHeight={44} />
         <WheelPicker label="분" items={MINUTES} value={minute} onChange={setMinute} format={pad} visible={5} itemHeight={44} />
       </div>
       <Button className="mt-4" onClick={() => onApply(`${pad(hour)}:${pad(minute)}`)}>
-        적용
+        선택 완료
       </Button>
     </BottomSheet>
   );

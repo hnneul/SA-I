@@ -6,7 +6,7 @@ import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import CharacterImage from "@/components/CharacterImage";
 import Header from "@/components/Header";
-import { ElementIcon, MeTag, PageDots, PageTitle, Rich } from "@/components/saju-map/parts";
+import { ElementIcon, MeTag, PageDots, PageTitle, Rich, SwitchView } from "@/components/saju-map/parts";
 import { SajuError, SajuLoading } from "@/components/saju-map/Status";
 import { callName } from "@/lib/format";
 import { ELEMENT_STYLE, type EasyCell, type EasyMap } from "@/lib/sajuMap";
@@ -42,14 +42,16 @@ export default function SajuMapEasyPage() {
   const d = flow.decade;
   const di = decade ?? d.current;
   const opt = d.options[di];
+  const steps = energy.length ? [0, 1, 2, 3] : [0, 2, 3]; // ② 후보가 없으면 건너뜀
+  const step = steps[page];
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <Header back onBack={() => (page > 0 ? setPage(page - 1) : router.back())} title="나의 사주 맵" />
-      <PageDots total={4} page={page} />
+      <Header back onBack={() => (page > 0 ? setPage(page - 1) : router.back())} title="나의 사주 맵" right={<SwitchView to="table" />} />
+      <PageDots total={steps.length} page={page} />
 
       <div className="flex flex-1 flex-col px-6 pb-8">
-        {page === 0 && (
+        {step === 0 && (
           <>
             <PageTitle>내 사주 표</PageTitle>
             <div className="mt-5 grid grid-cols-4 gap-2">
@@ -63,6 +65,16 @@ export default function SajuMapEasyPage() {
                 table.columns.map((c, i) => {
                   const it = c[row];
                   const me = table.me.column === i && table.me.row === row;
+                  if (!it.element)
+                    return (
+                      <div
+                        key={`${row}${i}`}
+                        aria-label={`${c.label} ${row === "top" ? "윗칸" : "아랫칸"} 모름`}
+                        className="flex h-[82px] items-center justify-center rounded-[14px] bg-[#f2f3f3] text-[20px] font-bold text-ink-sub"
+                      >
+                        ?
+                      </div>
+                    );
                   const st = ELEMENT_STYLE[it.element];
                   return (
                     <button
@@ -82,6 +94,7 @@ export default function SajuMapEasyPage() {
                 }),
               )}
             </div>
+            {table.note && <p className="mt-3 text-center text-[12px] text-ink-sub">{table.note}</p>}
             <div className="mt-8 rounded-[16px] border border-line px-4 py-4">
               <p className="text-[15px] font-bold">사주 표 읽는 법</p>
               <p className="mt-2 text-[13px] leading-[1.65] text-ink-sub">
@@ -95,7 +108,7 @@ export default function SajuMapEasyPage() {
           </>
         )}
 
-        {page === 1 && (
+        {step === 1 && (
           <>
             <PageTitle>내 사주 속 기운</PageTitle>
             {energy.map((e, i) => (
@@ -114,7 +127,7 @@ export default function SajuMapEasyPage() {
           </>
         )}
 
-        {page === 2 && (
+        {step === 2 && (
           <>
             <PageTitle>시기별 흐름</PageTitle>
             <section className="mt-5 border-b border-line pb-5">
@@ -127,7 +140,7 @@ export default function SajuMapEasyPage() {
                   <button
                     key={o.range}
                     type="button"
-                    disabled={!o.title}
+                    disabled={!o.ganji}
                     aria-pressed={i === di}
                     onClick={() => setDecade(i)}
                     className={`flex min-h-[40px] flex-col items-center justify-center rounded-[10px] px-1 py-1.5 text-[12px] ${i === di ? "bg-[#e8eef6] font-bold text-[#2b3f5c]" : "bg-[#f2f3f3] text-ink-sub"}`}
@@ -149,7 +162,7 @@ export default function SajuMapEasyPage() {
           </>
         )}
 
-        {page === 3 && (
+        {step === 3 && (
           <>
             <PageTitle>생활 속의 내 사주</PageTitle>
             <div className="relative mt-4 flex h-[170px] items-center border-b border-line">
@@ -181,10 +194,15 @@ export default function SajuMapEasyPage() {
         )}
 
         <div className="mt-auto pt-8">
-          {page < 3 ? (
+          {page < steps.length - 1 ? (
             <Button onClick={() => setPage(page + 1)}>다음</Button>
           ) : (
-            <Button onClick={() => router.push("/chat/room")}>{name}에게 더 물어보기</Button>
+            <>
+              <Button onClick={() => router.push("/chat/room")}>{name}에게 더 물어보기</Button>
+              <button type="button" onClick={() => router.push("/home")} className="mt-3 w-full py-2 text-[14px] font-semibold text-ink-sub">
+                홈으로
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -193,7 +211,7 @@ export default function SajuMapEasyPage() {
         {cell?.detail && (
           <>
             <div className="flex items-center gap-3">
-              <ElementIcon element={cell.element} className="h-11 w-11" />
+              {cell.element && <ElementIcon element={cell.element} className="h-11 w-11" />}
               <div>
                 <h2 className="text-[17px] font-bold">{cell.detail.title}</h2>
                 <p className="mt-0.5 text-[12px] text-ink-sub">{cell.detail.sub}</p>

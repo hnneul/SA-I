@@ -36,18 +36,26 @@ export default function SummonPage() {
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
   const onMeet = async () => {
     // Figma: 버튼은 늘 눌리고, 조건에 안 맞으면 아래에 빨간 안내
     setTried(true);
     if (!isCharacterName(name) || saving) return;
     setSaving(true);
     setFailed(false);
+    setServerError(null);
     try {
       await submitCharacter(name);
       router.replace("/home");
-    } catch {
-      // ponytail: 실패 화면·문구는 명세 [미정], 정해지면 교체
-      setFailed(true);
+    } catch (e) {
+      const { status, message } = e as Error & { status: number };
+      // 로그인 만료 → 로그인(F-09), 사주 없음 → 사주 입력(03-A)
+      if (status === 401) return router.replace("/login/email");
+      if (status === 409) return router.replace("/saju/input");
+      // 서버 이름 검사에 걸림 → 입력칸 아래 오류 문구
+      if (status === 400) setServerError(message);
+      // 연결 끊김·느림·서버 오류 → 안내 + 같은 버튼으로 재시도
+      else setFailed(true);
       setSaving(false);
     }
   };
@@ -113,7 +121,7 @@ export default function SummonPage() {
     );
   }
 
-  const error = characterNameError(name) ?? (tried && !name ? "2자 이상 입력해 주세요." : null);
+  const error = characterNameError(name) ?? serverError ?? (tried && !name ? "2자 이상 입력해 주세요." : null);
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-white">
       {/* 아래쪽 민트빛 */}
@@ -129,7 +137,10 @@ export default function SummonPage() {
       <div className="relative mx-auto mt-[38px] w-[203px]">
         <input
           value={name}
-          onChange={(e) => setName(e.target.value.slice(0, 20))}
+          onChange={(e) => {
+            setName(e.target.value.slice(0, 20));
+            setServerError(null);
+          }}
           aria-label="캐릭터 닉네임"
           aria-invalid={!!error}
           aria-describedby="name-help"
@@ -143,11 +154,11 @@ export default function SummonPage() {
       <div className="relative mt-auto px-6 pb-[43px]">
         {failed && (
           <p role="alert" className="mb-3 text-center text-[13px] text-error">
-            캐릭터를 만들지 못했어요. 다시 시도해 주세요.
+            연결이 불안정해요. 다시 시도해 주세요.
           </p>
         )}
         <Button disabled={saving} onClick={onMeet}>
-          캐릭터 만나러 가기
+          {failed ? "다시 시도" : "캐릭터 만나러 가기"}
         </Button>
       </div>
     </main>

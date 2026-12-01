@@ -42,22 +42,22 @@ export default function Dialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className="relative w-full rounded-2xl bg-white px-5 pt-6 pb-5 text-center animate-[pop-in_.2s_ease-out]"
+        className="relative w-full rounded-[24px] bg-white px-5 pt-7 pb-5 text-center animate-[pop-in_.2s_ease-out]"
       >
-        <h2 id="dialog-title" className={`text-[17px] font-bold ${pill ? "text-left" : ""}`}>
+        <h2 id="dialog-title" className={`text-lg font-bold ${pill ? "text-left" : ""}`}>
           {title}
         </h2>
-        {message && <p className="mt-2 text-[13px] leading-5 whitespace-pre-line text-ink-sub">{message}</p>}
+        {message && <p className="mt-2 text-sm leading-[1.5] whitespace-pre-line text-ink-sub">{message}</p>}
         {children}
-        <div className="mt-5 flex gap-2">
-          <button type="button" onClick={onCancel} className={`h-11 flex-1 rounded-full border border-line text-[17px] font-bold`}>
+        <div className="mt-6 flex gap-2">
+          <button type="button" onClick={onCancel} className={`h-11 flex-1 rounded-[20px] border border-line text-[19px] font-bold`}>
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             disabled={confirmDisabled}
-            className={`h-11 flex-1 rounded-full text-[17px] font-bold text-white disabled:bg-disabled ${confirmTone === "dark" ? "bg-ink" : confirmTone === "danger" ? "bg-[#f0626a]" : "bg-primary"}`}
+            className={`h-11 flex-1 rounded-[20px] text-[19px] font-bold text-white disabled:bg-disabled ${confirmTone === "dark" ? "bg-ink" : confirmTone === "danger" ? "bg-[#f0626a]" : "bg-primary"}`}
           >
             {confirmLabel}
           </button>

@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
-  if (!isCharacterName(name)) return NextResponse.json({ message: "이름은 2~8자 한글과 숫자로 지어 주세요." }, { status: 400 });
+  if (!isCharacterName(name)) return NextResponse.json({ message: "2~8자 한글과 숫자로 지어 주세요." }, { status: 400 });
 
   const saju = await supabase.from("saju").select("result").eq("user_id", user.id).maybeSingle();
   if (saju.error) return fail();
