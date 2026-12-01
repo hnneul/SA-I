@@ -6,7 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import Button from "@/components/Button";
 import Constellation from "@/components/galaxy/Constellation";
 import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
+import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
 import { ZODIAC_LABEL, type Zodiac } from "@/lib/characters";
 import { CONSTELLATIONS } from "@/lib/constellations";
 import { allDays, ConstellationRequired, fetchGalaxy, parseKey, saveToday, type GalaxyMonth } from "@/lib/records";
@@ -237,16 +237,6 @@ function Galaxy() {
         <p className="sr-only" aria-live="polite">
           오늘의 부적을 은하계에 저장하고 있어요
         </p>
-      )}
-
-      {justSaved && !sheet && (
-        <div
-          role="status"
-          className="absolute inset-x-6 bottom-[max(48px,env(safe-area-inset-bottom))] z-10 flex h-12 items-center gap-2.5 rounded-[14px] bg-[#0f2c44]/95 px-5 text-[14px] animate-[fade-in_.3s_ease-out]"
-        >
-          <CheckIcon className="h-4 w-4 text-logo" strokeWidth={3} />
-          오늘의 부적을 은하계에 저장했어요.
-        </div>
       )}
 
       {mode === "saved" && sheet && <div className="absolute inset-0 z-10 bg-black/40 animate-[fade-in_.3s_ease-out]" aria-hidden="true" />}

@@ -214,53 +214,38 @@ body {
   }
 }
 
-/* 은하계: 오늘 생긴 점 — 아래에서 떠오르며 잠깐 밝게 */
-@keyframes dot-rise {
+/* 은하계: 오늘 생긴 점 — 제자리에서 은은하게 빛나며 켜짐 */
+@keyframes dot-glow {
   0% {
     opacity: 0;
-    transform: translateY(5px) scale(0.2);
+    transform: scale(0.6);
   }
-  55% {
+  35% {
     opacity: 1;
-    transform: translateY(0) scale(1.9);
+    transform: scale(1.15);
     fill: #fff;
+    filter: drop-shadow(0 0 1.6px #cfefff);
   }
   100% {
     opacity: 0.6;
-    transform: translateY(0) scale(1);
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 transparent);
   }
 }
 
-/* 은하계: 새 점·별 자리에서 퍼지는 빛 고리 */
-@keyframes ring-out {
+/* 은하계: 오늘 켜진 별 — 빛 번짐이 천천히 커지며 자리 잡음 */
+@keyframes star-bloom {
   0% {
     opacity: 0;
-    transform: scale(0.3);
+    transform: scale(0.5);
   }
-  20% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
-
-/* 은하계: 오늘 켜진 별 — 떠오르며 크게 반짝 */
-@keyframes star-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(8px) scale(0.2);
-  }
-  50% {
+  60% {
     opacity: 1;
-    transform: translateY(0) scale(1.6);
-  }
-  75% {
-    transform: scale(0.9);
+    transform: scale(1.12);
   }
   100% {
     opacity: 1;
     transform: scale(1);
   }
 }
+
