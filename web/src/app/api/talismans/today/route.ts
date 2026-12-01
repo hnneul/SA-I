@@ -45,7 +45,16 @@ export async function GET() {
 export async function POST() {
   const ctx = await load();
   if (ctx.error) return ctx.error;
-  const t = talismanFor(ctx.dayPillar, today());
+  // 지난 부적으로 후보 중 하나를 고름 (열흘마다 같은 부적이 나오지 않게)
+  const past = await ctx.supabase
+    .from("daily_records")
+    .select("talisman")
+    .eq("user_id", ctx.user.id)
+    .lt("date", today())
+    .order("date", { ascending: false })
+    .limit(30);
+  if (past.error) return fail(past.error);
+  const t = talismanFor(ctx.dayPillar, today(), past.data.map((r) => r.talisman));
   const { error } = await ctx.supabase
     .from("daily_records")
     .insert({ user_id: ctx.user.id, date: t.date, iljin: t.iljin, ten_god: t.tenGod, talisman: t.talisman });
