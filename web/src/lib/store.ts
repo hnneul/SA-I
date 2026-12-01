@@ -53,6 +53,8 @@ export type AppState = {
     nickname: string;
     email: string;
     joinedAt: string;
+    /** 15-A 프로필 사진 주소 (없으면 캐릭터 이미지) */
+    avatarUrl?: string | null;
   } | null;
   saju: SajuInfo | null;
   /** 서버가 계산한 사주 결과 (POST /api/saju 응답) */
@@ -206,6 +208,22 @@ export async function renameUser(name: string) {
   if (!res.ok) throw new Error(`rename user ${res.status}`);
   const saved = (await res.json()).name as string;
   setState((s) => (s.user ? { user: { ...s.user, name: saved, nickname: saved } } : {}));
+}
+
+// 15-A 프로필 사진 올리기(잘라 낸 JPEG) · null이면 캐릭터 이미지로 되돌리기
+export async function setAvatar(photo: Blob | null) {
+  let avatarUrl: string | null = null;
+  if (photo) {
+    const body = new FormData();
+    body.append("file", photo, "avatar.jpg");
+    const res = await fetch("/api/users/me/avatar", { method: "POST", body });
+    if (!res.ok) throw new Error(`avatar ${res.status}`);
+    avatarUrl = (await res.json()).avatarUrl;
+  } else {
+    const res = await fetch("/api/users/me/avatar", { method: "DELETE" });
+    if (!res.ok) throw new Error(`avatar ${res.status}`);
+  }
+  setState((s) => (s.user ? { user: { ...s.user, avatarUrl } } : {}));
 }
 
 export type TodayTalisman = { date: string; iljin: string; talisman: TalismanId; myElement: ElementKey; todayElement: ElementKey };

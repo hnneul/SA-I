@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { AVATAR_BUCKET, avatarPathOf, avatarUrlOf } from "@/lib/server/avatar";
 import { createClient } from "@/lib/supabase/server";
 import { isUserName } from "@/lib/validate";
 
@@ -17,7 +18,7 @@ export async function GET() {
     return NextResponse.json({ message: "로그인이 필요해요." }, { status: 401 });
   }
 
-  const { data: profile, error } = await supabase.from("profiles").select("name, progress").eq("id", user.id).single();
+  const { data: profile, error } = await supabase.from("profiles").select("name, progress, avatar_updated_at").eq("id", user.id).single();
 
   if (error || !profile) {
     return NextResponse.json({ message: "프로필을 불러오지 못했어요." }, { status: 500 });
@@ -28,6 +29,7 @@ export async function GET() {
     progress: profile.progress,
     email: user.email ?? "",
     joinedAt: joinedAtOf(user.created_at),
+    avatarUrl: avatarUrlOf(profile.avatar_updated_at),
   });
 }
 
@@ -56,6 +58,8 @@ export async function DELETE() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ message: "로그인이 필요해요." }, { status: 401 });
 
+  // 사진 파일은 cascade로 지워지지 않아서 먼저 지움 (없으면 그냥 넘어감)
+  await supabase.storage.from(AVATAR_BUCKET).remove([avatarPathOf(user.id)]);
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return NextResponse.json({ message: "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 500 });
 

@@ -9,6 +9,7 @@ type MeResponse = {
   progress: Progress;
   email: string;
   joinedAt: string;
+  avatarUrl: string | null;
 };
 
 /** 로그인(가입) 완료 후 공통 처리 - 다음에 갈 화면 주소를 돌려줌 */
@@ -26,6 +27,7 @@ export async function completeLogin(params: { method: "email"; keepLogin: boolea
       nickname: prev?.nickname || me.name || params.name || "",
       email: me.email,
       joinedAt: me.joinedAt,
+      avatarUrl: me.avatarUrl,
     },
   });
   if (me.progress === "signed_up") return "/saju";
