@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import CharacterImage from "@/components/CharacterImage";
+import ProfileAvatar from "@/components/ProfileAvatar";
 import Dialog from "@/components/Dialog";
 import { ChevronRightIcon } from "@/components/icons";
 import MenuRow, { MenuSection } from "@/components/my/MenuRow";
@@ -24,9 +24,7 @@ export default function MyPage() {
       <h1 className="flex h-14 items-center pl-8 text-[22px] font-bold">마이</h1>
       <div className="flex-1 px-6 pt-2 pb-6">
         <Link href="/my/profile" className="flex items-center gap-4 py-2 pl-2">
-          <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-line bg-white">
-            {character && <CharacterImage zodiac={character.zodiac} element={character.element} size={64} avatar className="h-16 w-16" />}
-          </span>
+          <ProfileAvatar photo={user?.avatarUrl} character={character} size={64} />
           {/* 내 이름 + 오른쪽에 캐릭터 이름 (누르면 15-A 프로필 수정) */}
           <span className="min-w-0 flex-1 truncate text-lg font-bold">{user?.name || user?.nickname || "이름 없음"}</span>
           {character && <span className="text-sm text-ink-sub">{callName(character.name)}</span>}
