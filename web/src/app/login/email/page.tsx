@@ -66,6 +66,7 @@ export default function EmailLoginPage() {
             placeholder="비밀번호"
             autoComplete="current-password"
             revealable
+            revealStyle="icon"
             value={password}
             onChange={setPassword}
             error={pwError}

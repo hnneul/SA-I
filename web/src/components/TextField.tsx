@@ -64,14 +64,14 @@ export default function TextField({
           className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-muted"
           {...rest}
         />
-        {/* 눈 아이콘: 미입력 회색 사선 눈(누를 수 없음) · 숨김 청록 사선 눈 · 공개 청록 열린 눈 */}
+        {/* 눈 아이콘: 회색. 미입력·숨김 = 사선 눈(미입력은 누를 수 없음) · 공개 = 열린 눈 */}
         {revealable && (
           <button
             type="button"
             disabled={revealStyle === "icon" && !value}
             onClick={() => setRevealed((v) => !v)}
             aria-label={revealed ? "비밀번호 숨기기" : "비밀번호 보기"}
-            className={`ml-2 shrink-0 ${revealStyle === "icon" ? "text-primary disabled:text-ink-muted" : "text-[13px] font-semibold text-ink"}`}
+            className={`ml-2 shrink-0 ${revealStyle === "icon" ? "text-[#999]" : "text-[13px] font-semibold text-ink"}`}
           >
             {revealStyle === "icon" ? <EyeIcon className="h-5 w-5" off={!value || !revealed} /> : "보기"}
           </button>
