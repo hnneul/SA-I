@@ -159,16 +159,67 @@ body {
     transform: translateY(0);
   }
 }
-@keyframes unfold {
-  from {
-    transform: scaleY(0.2);
+/* 06-D 캡슐 열기 (시안 「뽑는 모션」 1826:10200 → 1868:11834 → 1867:11810 → 1867:11791, 전체 1.33초)
+   0~49% 캡슐 1.3배·빛 커짐·글자 흐려짐 (.65s) → 잠깐 멈춤 (.12s) → 58~88% 캡슐 사라지고 흰 빛이 채움 (.4s) → 공개 화면이 스며듦 */
+@keyframes cap-zoom {
+  0% {
+    transform: scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  49%,
+  58% {
+    transform: scale(1.3);
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  88%,
+  100% {
+    transform: scale(1.3);
     opacity: 0;
   }
-  to {
-    transform: scaleY(1);
+}
+@keyframes glow-grow {
+  0% {
+    transform: scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  49%,
+  58% {
+    transform: scale(1.18);
+    animation-timing-function: ease-in-out;
+  }
+  88%,
+  100% {
+    transform: scale(1.47);
+  }
+}
+@keyframes dim-out {
+  0% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  49%,
+  58% {
+    opacity: 0.35;
+    animation-timing-function: ease-in-out;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes light-in {
+  0%,
+  58% {
+    opacity: 0;
+    animation-timing-function: ease-in-out;
+  }
+  88%,
+  100% {
     opacity: 1;
   }
 }
+
 
 /* 동작 줄이기 설정을 켠 사용자는 애니메이션 최소화 */
 @media (prefers-reduced-motion: reduce) {

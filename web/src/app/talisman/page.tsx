@@ -75,7 +75,7 @@ function Talisman() {
     const t = setTimeout(() => {
       saveDraw(key, fortune.talisman);
       setStep("reveal");
-    }, 700);
+    }, 1330);
     return () => clearTimeout(t);
   }, [step, fortune, key]);
 
@@ -127,11 +127,11 @@ function Talisman() {
   if (step === "reveal" && fortune) {
     const t = TALISMANS[fortune.talisman];
     return (
-      <main className="flex min-h-dvh flex-col">
+      <main className="flex min-h-dvh flex-col animate-[fade-in_.7s_ease-in-out]">
         <Header back onBack={() => router.push("/home")} title="오늘의 부적" />
         <div className="flex flex-1 flex-col items-center px-5 pb-[43px]">
           <p className="mt-6 text-[13px] font-medium text-ink-sub">{longDate(key)}</p>
-          <div className="relative mt-[47px] origin-bottom animate-[unfold_.5s_ease-out]">
+          <div className="relative mt-[47px]">
             <div
               className="absolute -inset-14 rounded-full"
               style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,230,170,0.3) 42%, rgba(255,255,255,0) 70%)" }}
@@ -146,7 +146,7 @@ function Talisman() {
             <Chip>오늘 기운 · {fortune.todayElement}</Chip>
           </div>
           <button type="button" onClick={openReason} className="mt-[11px] text-[13px] font-bold text-primary-dark">
-            {name} 고른 이유 ›
+            {withSubject(name)} 고른 이유 ›
           </button>
           <div className="mt-auto w-full pt-8">
             <p className="mb-2 text-center text-[13px] font-medium text-ink-sub">
@@ -214,33 +214,43 @@ function Talisman() {
     );
   }
 
+  // 캡슐 열기 (시안 「뽑는 모션」): 누르면 캡슐이 1.3배로 커지고 흰 빛이 채운 뒤 공개 화면이 스며듦 (cap-zoom 등 1.33초)
   if (step === "capsule" || step === "opening") {
+    const open = step === "opening";
     return (
       <main className="flex min-h-dvh flex-col">
         <Header back title="오늘의 부적" />
         <div className="flex flex-1 flex-col items-center px-5 pb-8">
-          <h1 className="mt-6 text-[22px] leading-[1.35] font-bold" aria-live="polite">
-            부적이 나왔어요!
-          </h1>
-          <p className="mt-2 text-[14px] text-ink-sub">캡슐을 눌러 열어 보세요</p>
+          <div className={`flex flex-col items-center ${open ? "animate-[dim-out_1.33s_both]" : ""}`}>
+            <h1 className="mt-6 text-[22px] leading-[1.35] font-bold" aria-live="polite">
+              부적이 나왔어요!
+            </h1>
+            <p className="mt-2 text-[14px] text-ink-sub">캡슐을 눌러 열어 보세요</p>
+          </div>
           <button
             type="button"
             aria-label="캡슐 열기"
             onClick={() => setStep("opening")}
-            disabled={step === "opening"}
+            disabled={open}
             className="relative mt-[86px] flex h-[340px] w-[340px] items-center justify-center"
           >
             <span
-              className="absolute inset-0 rounded-full"
+              className={`absolute inset-0 rounded-full ${open ? "animate-[glow-grow_1.33s_both]" : ""}`}
               style={{ background: "radial-gradient(circle, rgba(255,214,120,0.55) 0%, rgba(255,255,255,0) 68%)" }}
             />
             <Image
-              src={step === "opening" ? "/images/talisman/capsule-open.webp" : "/images/talisman/capsule.webp"}
+              src="/images/talisman/capsule.webp"
               alt=""
               width={260}
               height={260}
-              className="relative w-[260px] mix-blend-multiply animate-[drop-bounce_.6s_ease-out]"
+              className={`relative w-[260px] mix-blend-multiply ${open ? "animate-[cap-zoom_1.33s_both]" : "animate-[drop-bounce_.6s_ease-out]"}`}
             />
+            {open && (
+              <span
+                className="absolute h-[290px] w-[290px] rounded-full animate-[light-in_1.33s_both]"
+                style={{ background: "radial-gradient(circle, #fff 0%, rgba(255,253,242,0.9) 60%, rgba(255,247,217,0) 100%)" }}
+              />
+            )}
           </button>
         </div>
       </main>
