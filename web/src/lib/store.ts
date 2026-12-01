@@ -170,13 +170,18 @@ export async function submitSaju(saju: SajuInfo): Promise<SajuResult> {
 }
 
 /** F-02 캐릭터 생성 요청 → 서버가 정한 캐릭터(띠·오행)와 이름을 저장. 실패하면 throw */
+/** 캐릭터 생성. 실패하면 status(0 = 연결 끊김·시간 초과)와 서버 문구를 담아 throw */
 export async function submitCharacter(name: string) {
   const res = await fetch("/api/characters", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name }),
-  });
-  if (!res.ok) throw new Error(`characters ${res.status}`);
+    signal: AbortSignal.timeout(15000),
+  }).catch(() => null);
+  if (!res?.ok) {
+    const message = res ? ((await res.json().catch(() => null))?.message as string | undefined) : undefined;
+    throw Object.assign(new Error(message ?? "characters"), { status: res?.status ?? 0 });
+  }
   const character = (await res.json()) as NonNullable<AppState["character"]>;
   setState({ character });
 }
