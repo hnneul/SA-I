@@ -27,7 +27,8 @@ function toFortune(r: TodayTalisman, name: string): TodayFortune {
     talisman: r.talisman,
     myElement: my,
     todayElement: today,
-    reason: `오늘은 ${today} 기운이 들어오는 날이라, 내 ${my} 기운과 어떻게 만나는지 봤어요.\n그래서 ${withSubject(name)} ${TALISMANS[r.talisman].name} 부적을 골랐어요.`,
+    // 기운 이름은 칩에만. 관계 → 고른 이유 → 오늘 해 볼 일
+    reason: `오늘의 기운이 내 기운과 어떻게 만나는지 살펴봤어요.\n그래서 ${withSubject(name)} ${TALISMANS[r.talisman].name} 부적을 골랐어요.\n${TALISMANS[r.talisman].tip}`,
   };
 }
 
