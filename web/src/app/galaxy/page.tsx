@@ -9,7 +9,7 @@ import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
 import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
 import { ZODIAC_LABEL, type Zodiac } from "@/lib/characters";
 import { CONSTELLATIONS } from "@/lib/constellations";
-import { allDays, ConstellationRequired, fetchGalaxy, parseKey, saveDay, type GalaxyMonth } from "@/lib/records";
+import { allDays, ConstellationRequired, fetchGalaxy, parseKey, saveDay, shortDate, type GalaxyMonth } from "@/lib/records";
 import { todayKey, useAppState } from "@/lib/store";
 
 const ZODIACS: Zodiac[] = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"];
@@ -105,7 +105,9 @@ function Galaxy() {
   }, []);
   const justSaved = mode === "saved" && revealed;
   const shown = dotsFor(mode === "saved" && !revealed ? monthDays.length - 1 : monthDays.length);
-  const memoCount = monthDays.filter((k) => s.days[k].memo).length;
+  // 켜진 별 i번째 = 이번 달 i번째로 조각을 남긴 날 → 누르면 그날 조각 (09-B)
+  const memoDays = monthDays.filter((k) => s.days[k].memo);
+  const memoCount = memoDays.length;
   const lit = shape ? Math.min(shape.stars.length, memoCount) : 0;
   // 오늘 생긴 점·별은 떠오르는 모션으로 (어디에 생겼는지 알아보기 쉽게)
   const freshDots: [number, number] | undefined = justSaved ? [dotsFor(monthDays.length - 1), shown] : undefined;
@@ -198,7 +200,15 @@ function Galaxy() {
         ) : current ? (
           <>
             <div className="mt-[14dvh] flex justify-center">
-              <Constellation zodiac={current} shown={shown} lit={lit} freshDots={freshDots} freshStar={freshStar} className="w-[88%] max-w-[360px]" />
+              <Constellation
+                zodiac={current}
+                shown={shown}
+                lit={lit}
+                freshDots={freshDots}
+                freshStar={freshStar}
+                starLinks={memoDays.map((k) => ({ label: `${shortDate(k)}의 조각 보기`, onClick: () => leave(() => router.push(`/galaxy/memo?date=${k}`)) }))}
+                className="w-[88%] max-w-[360px]"
+              />
             </div>
           </>
         ) : pastMonths.length > 0 ? (

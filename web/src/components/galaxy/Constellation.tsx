@@ -1,3 +1,4 @@
+import type React from "react";
 import { useId } from "react";
 import type { Zodiac } from "@/lib/characters";
 import { CONSTELLATIONS } from "@/lib/constellations";
@@ -12,12 +13,14 @@ type Props = {
   freshDots?: [number, number];
   /** 오늘 새로 켜진 별 번호 (켜지는 순서 기준) — 빛 번짐이 천천히 커짐 */
   freshStar?: number;
+  /** 켜진 별을 누르면 그날 조각 보기 (켜지는 순서 기준). 없으면 누를 수 없는 그림 */
+  starLinks?: { label: string; onClick: () => void }[];
   className?: string;
 };
 
 // 십이지신 별자리 (Figma "09 은하계 · ○ 완료"): 점이 이어져 캐릭터 모양이 되고, 조각을 남길수록 큰 별이 켜짐
 // 오늘 생긴 점·별은 제자리에서 은은하게 빛나며 켜짐
-export default function Constellation({ zodiac, shown, lit, freshDots, freshStar, className = "" }: Props) {
+export default function Constellation({ zodiac, shown, lit, freshDots, freshStar, starLinks, className = "" }: Props) {
   const gid = useId();
   const { dots, stars } = CONSTELLATIONS[zodiac];
   const n = shown ?? dots.length;
@@ -36,7 +39,7 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
       : {};
 
   return (
-    <svg viewBox="-6 -6 112 112" className={`overflow-visible ${className}`} aria-hidden="true">
+    <svg viewBox="-6 -6 112 112" className={`overflow-visible ${className}`} aria-hidden={starLinks ? undefined : true}>
       <defs>
         <radialGradient id={`${gid}g`}>
           <stop offset="0%" stopColor="#fff" stopOpacity="1" />
@@ -54,8 +57,23 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
         const [x, y, r] = stars[si];
         if (i >= on) return near[si] < n ? <circle key={`s${i}`} cx={x} cy={y} r={r * 0.55} fill="#dde3ff" opacity={0.6} {...rise(near[si])} /> : null;
         const isNew = i === freshStar;
+        const link = starLinks?.[i];
         return (
-          <g key={`s${i}`}>
+          <g
+            key={`s${i}`}
+            {...(link && {
+              role: "button",
+              tabIndex: 0,
+              "aria-label": link.label,
+              className: "group cursor-pointer outline-none",
+              onClick: link.onClick,
+              onKeyDown: (e: React.KeyboardEvent) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), link.onClick()),
+            })}
+          >
+            {/* 별이 작아서 손가락으로 누를 자리를 넓힘 */}
+            {link && <circle cx={x} cy={y} r={6} fill="transparent" />}
+            {/* 브라우저 기본 테두리 대신, 키보드로 고를 때만 얇은 원 */}
+            {link && <circle cx={x} cy={y} r={r * 2.2} fill="none" stroke="#fff" strokeWidth={0.6} className="opacity-0 group-focus-visible:opacity-100" />}
             <g
               className={isNew ? "animate-[star-bloom_1.8s_cubic-bezier(.22,1,.36,1)_.9s_both]" : ""}
               style={isNew ? { transformBox: "fill-box", transformOrigin: "center" } : undefined}
