@@ -142,9 +142,13 @@ function Talisman() {
             {t.headline}
           </h1>
           <p className="relative mt-2 text-[13px] text-ink-sub">{t.tip}</p>
-          <button type="button" onClick={openReason} className="mt-4 text-[13px] font-bold text-primary-dark">
-            이 부적이 나온 이유 보기 ›
-          </button>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <Chip>내 기운 · {fortune.myElement}</Chip>
+            <Chip>오늘 기운 · {fortune.todayElement}</Chip>
+            <button type="button" onClick={openReason} className="px-1 text-[13px] font-bold text-primary-dark">
+              {name} 고른 이유 ›
+            </button>
+          </div>
           <div className="mt-auto w-full pt-8">
             <p className="mb-3 text-center text-[12px] text-ink-sub">
               {alreadySaved
@@ -190,21 +194,21 @@ function Talisman() {
         )}
 
         <BottomSheet open={reason} onClose={() => setReason(false)}>
-          <h2 className="text-[18px] font-bold">이 부적이 나온 이유</h2>
+          <h2 className="text-[18px] font-bold">{withSubject(name)} 고른 이유</h2>
           <div className="mt-3 flex gap-2">
-            <span className="rounded-full border border-primary px-3 py-1.5 text-[13px] text-ink-sub">나의 기운 · {fortune.myElement}</span>
-            <span className="rounded-full border border-primary px-3 py-1.5 text-[13px] text-ink-sub">오늘의 기운 · {fortune.todayElement}</span>
+            <Chip>내 기운 · {fortune.myElement}</Chip>
+            <Chip>오늘 기운 · {fortune.todayElement}</Chip>
           </div>
           <p className="mt-4 text-[13px] leading-[1.65] whitespace-pre-line text-ink-sub">{fortune.reason}</p>
-          <p className="mt-3 text-[13px] leading-[1.65] text-ink-sub">부적은 내 사주와 오늘의 기운으로 정해져서, 같은 날에도 사람마다 달라요.</p>
+          {/* 시트에서 바로 저장까지 (이미 저장한 날은 닫기만) */}
           <Button
             className="mt-5"
             onClick={() => {
               setReason(false);
-              saveToGalaxy();
+              if (!alreadySaved) saveToGalaxy();
             }}
           >
-            확인
+            {alreadySaved ? "확인" : "오늘의 부적 저장하기"}
           </Button>
         </BottomSheet>
       </main>
@@ -225,7 +229,7 @@ function Talisman() {
             aria-label="캡슐 열기"
             onClick={() => setStep("opening")}
             disabled={step === "opening"}
-            className="relative mt-[62px] flex h-[376px] w-[376px] items-center justify-center"
+            className="relative my-auto flex h-[376px] w-[376px] items-center justify-center"
           >
             <span
               className="absolute inset-0 rounded-full"
@@ -239,11 +243,6 @@ function Talisman() {
               className="relative w-[240px] mix-blend-multiply animate-[drop-bounce_.6s_ease-out]"
             />
           </button>
-          <div className="mt-auto w-full pt-8">
-            <Button disabled={step === "opening"} onClick={() => setStep("opening")}>
-              캡슐 열기
-            </Button>
-          </div>
         </div>
       </main>
     );
@@ -300,6 +299,10 @@ function Talisman() {
       )}
     </main>
   );
+}
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return <span className="rounded-full border border-primary px-3 py-1.5 text-[13px] text-ink-sub">{children}</span>;
 }
 
 export default function TalismanPage() {
