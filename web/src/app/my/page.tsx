@@ -21,16 +21,15 @@ export default function MyPage() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <div className="flex-1 px-5 pb-6">
-        <h1 className="pt-12 text-[24px] font-bold">마이</h1>
-
-        <Link href="/my/profile" className="mt-5 flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-line bg-mint-50">
-            {character && <CharacterImage zodiac={character.zodiac} element={character.element} size={56} avatar className="h-14 w-14" />}
+      <h1 className="flex h-14 items-center pl-8 text-[22px] font-bold">마이</h1>
+      <div className="flex-1 px-6 pt-2 pb-6">
+        <Link href="/my/profile" className="flex items-center gap-4 py-2 pl-2">
+          <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-line bg-white">
+            {character && <CharacterImage zodiac={character.zodiac} element={character.element} size={64} avatar className="h-16 w-16" />}
           </span>
           {/* 내 이름 + 오른쪽에 캐릭터 이름 (누르면 15-A 프로필 수정) */}
-          <span className="flex-1 text-[17px] font-bold">{user?.name || user?.nickname || "이름 없음"}</span>
-          {character && <span className="text-[13px] text-ink-sub">{callName(character.name)}</span>}
+          <span className="min-w-0 flex-1 truncate text-lg font-bold">{user?.name || user?.nickname || "이름 없음"}</span>
+          {character && <span className="text-sm text-ink-sub">{callName(character.name)}</span>}
           <ChevronRightIcon className="h-5 w-5 text-ink-muted" />
         </Link>
 
@@ -47,7 +46,7 @@ export default function MyPage() {
           <MenuRow label="앱 버전" value="1.0.0" />
         </MenuSection>
 
-        <button type="button" onClick={() => setLogout(true)} className="mt-6 py-2 text-[13px] text-ink-sub">
+        <button type="button" onClick={() => setLogout(true)} className="mt-6 flex h-11 items-center px-2 text-sm text-ink-sub">
           로그아웃
         </button>
       </div>

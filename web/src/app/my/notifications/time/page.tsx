@@ -33,9 +33,9 @@ export default function NotificationTimePage() {
   return (
     <main className="flex min-h-dvh flex-col">
       <Header back title="알림 시간" />
-      <div className="flex flex-1 flex-col px-5 pt-4 pb-8">
-        <h1 className="text-[20px] font-bold">몇 시에 알려 드릴까요?</h1>
-        <p className="mt-1.5 text-[13px] text-ink-sub">매일 이 시간에 오늘의 운세를 보내 드려요.</p>
+      <div className="flex flex-1 flex-col px-6 pt-3 pb-8">
+        <h1 className="px-2 text-[22px] leading-[1.35] font-bold">몇 시에 알려 드릴까요?</h1>
+        <p className="mt-2 px-2 text-sm leading-[1.5] text-ink-sub">매일 이 시간에 오늘의 운세를 보내 드려요.</p>
 
         <div className="mt-6 grid grid-cols-2 gap-2" role="radiogroup" aria-label="오전 오후">
           {[false, true].map((v) => (
@@ -45,26 +45,29 @@ export default function NotificationTimePage() {
               role="radio"
               aria-checked={pm === v}
               onClick={() => setPm(v)}
-              className={`h-11 rounded-full text-[14px] ${pm === v ? "bg-primary font-bold text-white" : "border border-line text-ink-sub"}`}
+              className={`h-11 rounded-full ${pm === v ? "bg-primary text-base font-bold text-white" : "border border-line text-sm font-medium text-ink-sub"}`}
             >
               {v ? "오후" : "오전"}
             </button>
           ))}
         </div>
 
-        <div className="mt-5 flex gap-3">
-          <WheelPicker label="시" items={HOURS} value={hour} onChange={setHour} format={pad} itemHeight={44} />
-          <WheelPicker label="분" items={MINUTES} value={minute} onChange={setMinute} format={pad} itemHeight={44} />
+        <div className="mt-6 flex gap-4">
+          <WheelPicker label="시" items={HOURS} value={hour} onChange={setHour} format={pad} itemHeight={48} labelCenter />
+          <WheelPicker label="분" items={MINUTES} value={minute} onChange={setMinute} format={pad} itemHeight={48} labelCenter />
         </div>
 
         {inQuiet && (
-          <div className="mt-5 flex gap-2 rounded-xl border border-line px-4 py-3">
-            <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <p className="text-xs leading-5 text-ink-sub">
-              <b className="text-ink">&apos;밤에는 조용히&apos;가 켜져 있어요</b>
-              <br />
-              오후 9시부터 오전 8시 사이로 정하면 오전 8시에 보내 드려요.
-            </p>
+          <div className="mt-6 flex gap-2 rounded-[20px] border border-line p-3">
+            <InfoIcon className="h-5 w-5 shrink-0 text-primary" />
+            <div className="flex flex-col gap-1 font-medium leading-[1.4]">
+              <p className="text-sm">&apos;밤에는 조용히&apos;가 켜져 있어요</p>
+              <p className="text-[13px] text-ink-sub">
+                오후 9시부터 오전 8시 사이로 정하면
+                <br />
+                오전 8시에 보내 드려요.
+              </p>
+            </div>
           </div>
         )}
 
