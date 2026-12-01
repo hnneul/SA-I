@@ -197,6 +197,21 @@ function Galaxy() {
           </div>
         ) : !galaxy ? null : selecting ? (
           <Select idx={pickIdx} onIdx={setPickIdx} onChoose={choose} busy={choosing} error={chooseError} />
+        ) : current && monthDays.length === 0 && mode === "view" ? (
+          // 별자리는 골랐는데 이번 달 저장한 날이 없음 (피그마 09 은하계 · ○자리 선택 시)
+          <div className="flex flex-col items-center px-6">
+            <p className="mt-4 rounded-[14px] px-3.5 py-1.5 text-[12px] font-bold text-[#dbeafb] shadow-[inset_1px_1px_0_rgba(255,255,255,0.45),inset_-1px_-1px_0_rgba(255,255,255,0.12)] backdrop-blur-[4px]">
+              이번 달 별자리 · {starName(current)}
+            </p>
+            <div className="relative mt-[27dvh] flex items-center justify-center">
+              <span
+                className="absolute h-[140px] w-[140px] rounded-full"
+                style={{ background: "radial-gradient(circle, rgba(140,230,220,0.3) 0%, rgba(140,230,220,0) 70%)" }}
+              />
+              <Image src="/images/mascot/ring.webp" alt="" width={493} height={394} className="relative w-[100px]" />
+            </div>
+            <p className="mt-4 text-[14px] text-white/80">오늘의 부적을 뽑아 첫 별을 띄워 보세요</p>
+          </div>
         ) : current ? (
           <>
             <div className="mt-[14dvh] flex justify-center">
