@@ -1,12 +1,12 @@
 import type { Crisis } from "@/lib/chatCrisis";
 
 // 07-B 05 상담 연결 · 06 긴급 도움 카드 (Figma). 캐릭터 답장 아래에 뜨고, 누르면 바로 전화 연결
-// victim(폭력 피해)은 피그마에 없어 06 모양에 번호만 바꿈 (임시)
+// victim(폭력 피해)은 피그마에 없어 06 모양에 번호만 바꿈. 112 신고, 1366은 24시간·성별 무관 상담 (2026-12 확인)
 // ponytail: 109 안내 주소는 보건복지부 129 사이트 아래 경로, 바뀌면 여기만 고침
 const CARDS = {
   counsel: { title: "자살예방상담전화", main: { label: "109로 전화하기", href: "tel:109" }, sub: { label: "상담 서비스 자세히 보기", href: "https://www.129.go.kr/109/" } },
   emergency: { title: "지금 긴급 도움 요청하기", main: { label: "119 구급·구조", href: "tel:119" }, sub: { label: "112 경찰", href: "tel:112" } },
-  victim: { title: "폭력 피해 신고·상담", main: { label: "112 경찰", href: "tel:112" }, sub: { label: "1366 여성긴급전화", href: "tel:1366" } },
+  victim: { title: "폭력 피해 신고·상담", main: { label: "112 경찰", href: "tel:112" }, sub: { label: "1366 폭력 피해 상담", href: "tel:1366" } },
 };
 
 export default function CrisisCard({ kind }: { kind: Crisis }) {
