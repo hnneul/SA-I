@@ -186,6 +186,12 @@ function Galaxy() {
           )}
         </header>
         {subtitle && <p className="text-center text-[13px] text-white/85">{subtitle}</p>}
+        {/* 이번 달 별자리 칩: 별이 없을 때(피그마 09 ○자리 선택 시)도, 점이 이어진 뒤에도 */}
+        {!failed && galaxy && current && !selecting && (
+          <p className="mx-auto mt-4 rounded-[14px] px-3.5 py-1.5 text-[12px] font-bold text-[#dbeafb] shadow-[inset_1px_1px_0_rgba(255,255,255,0.45),inset_-1px_-1px_0_rgba(255,255,255,0.12)] backdrop-blur-[4px]">
+            이번 달 별자리 · {starName(current)}
+          </p>
+        )}
 
         {failed ? (
           <div className="mt-[30dvh] flex flex-col items-center px-6 text-center" role="alert">
@@ -200,9 +206,6 @@ function Galaxy() {
         ) : current && monthDays.length === 0 && mode === "view" ? (
           // 별자리는 골랐는데 이번 달 저장한 날이 없음 (피그마 09 은하계 · ○자리 선택 시)
           <div className="flex flex-col items-center px-6">
-            <p className="mt-4 rounded-[14px] px-3.5 py-1.5 text-[12px] font-bold text-[#dbeafb] shadow-[inset_1px_1px_0_rgba(255,255,255,0.45),inset_-1px_-1px_0_rgba(255,255,255,0.12)] backdrop-blur-[4px]">
-              이번 달 별자리 · {starName(current)}
-            </p>
             <div className="relative mt-[27dvh] flex items-center justify-center">
               <span
                 className="absolute h-[140px] w-[140px] rounded-full"
@@ -214,7 +217,7 @@ function Galaxy() {
           </div>
         ) : current ? (
           <>
-            <div className="mt-[14dvh] flex justify-center">
+            <div className="mt-[9dvh] flex justify-center">
               <Constellation
                 zodiac={current}
                 shown={shown}
