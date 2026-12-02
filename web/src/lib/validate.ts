@@ -16,12 +16,11 @@ export function userNameError(v: string): string | undefined {
   return undefined;
 }
 
-/** 새 비밀번호 조건 3가지 (영문+숫자, 8자 이상, 이전/현재 비밀번호와 다르게) */
-export function passwordRules(pw: string, old?: string) {
+/** 새 비밀번호 조건 2가지 (영문+숫자, 8자 이상) */
+export function passwordRules(pw: string) {
   return {
     mix: /[a-zA-Z]/.test(pw) && /\d/.test(pw),
     length: pw.length >= 8,
-    different: !!pw && (old === undefined || pw !== old),
   };
 }
 
