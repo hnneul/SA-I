@@ -1,15 +1,6 @@
+import { parseMapChatContext } from "@/lib/mapChatContext";
 import { NextResponse } from "next/server";
-import {
-  DAILY_LIMIT,
-  fixedReply,
-  generateReply,
-  GREETING,
-  kstMidnight,
-  MAX_LEN,
-  titleOf,
-  type Crisis,
-  type Turn,
-} from "@/lib/server/chat";
+import { DAILY_LIMIT, fixedReply, generateReply, GREETING, kstMidnight, MAX_LEN, titleOf, type Crisis, type Turn } from "@/lib/server/chat";
 import { createClient } from "@/lib/supabase/server";
 
 const COLS = "id, sender, content, crisis, created_at";
@@ -25,10 +16,10 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ message: "로그인이 필요해요." }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
+  const mapContext = parseMapChatContext(body.mapContext);
   const content = typeof body.content === "string" ? body.content.trim() : "";
   if (!content) return NextResponse.json({ message: "하고 싶은 말을 적어 줘." }, { status: 400 });
-  if (content.length > MAX_LEN)
-    return NextResponse.json({ message: `메시지는 ${MAX_LEN}자까지 보낼 수 있어요.` }, { status: 400 });
+  if (content.length > MAX_LEN) return NextResponse.json({ message: `메시지는 ${MAX_LEN}자까지 보낼 수 있어요.` }, { status: 400 });
   const sessionId = typeof body.sessionId === "string" ? body.sessionId : null;
   // 폴더 안에서 「새 대화」를 시작하면 그 폴더에 넣음
   let folderId: string | null = null;
@@ -38,14 +29,9 @@ export async function POST(req: Request) {
   }
 
   // 하루 한도 (RLS로 본인 메시지만 셈)
-  const used = await supabase
-    .from("chat_messages")
-    .select("id", { count: "exact", head: true })
-    .eq("sender", "me")
-    .gte("created_at", kstMidnight());
+  const used = await supabase.from("chat_messages").select("id", { count: "exact", head: true }).eq("sender", "me").gte("created_at", kstMidnight());
   if (used.error) return fail(used.error);
-  if ((used.count ?? 0) >= DAILY_LIMIT)
-    return NextResponse.json({ message: "오늘은 여기까지 이야기할 수 있어요. 내일 또 만나자." }, { status: 429 });
+  if ((used.count ?? 0) >= DAILY_LIMIT) return NextResponse.json({ message: "오늘은 여기까지 이야기할 수 있어요. 내일 또 만나자." }, { status: 429 });
 
   // 대화 잡기: 답을 만드는 중(1분 이내)이면 막음. 서버가 중간에 죽어도 1분 뒤엔 풀림
   const now = new Date().toISOString();
@@ -75,26 +61,27 @@ export async function POST(req: Request) {
       .single();
     if (s.error) return fail(s.error);
     session = s.data;
-    const g = await supabase
-      .from("chat_messages")
-      .insert({ session_id: session.id, sender: "bot", content: GREETING })
-      .select(COLS)
-      .single();
-    if (g.error) return fail(g.error, session.id, true);
-    created.push(g.data);
+    if (!mapContext) {
+      const g = await supabase.from("chat_messages").insert({ session_id: session.id, sender: "bot", content: GREETING }).select(COLS).single();
+      if (g.error) return fail(g.error, session.id, true);
+      created.push(g.data);
+    }
   }
 
-  const me = await supabase
-    .from("chat_messages")
-    .insert({ session_id: session.id, sender: "me", content })
-    .select(COLS)
-    .single();
+  const me = await supabase.from("chat_messages").insert({ session_id: session.id, sender: "me", content }).select(COLS).single();
   if (me.error) return fail(me.error, session.id, !sessionId);
   created.push(me.data);
 
   // 직접 위기 표현·안전 확인 선택지는 AI 없이 고정 답변 (앞 캐릭터 말풍선의 단계를 봄)
   const prev = sessionId
-    ? await supabase.from("chat_messages").select("crisis").eq("session_id", session.id).eq("sender", "bot").order("id", { ascending: false }).limit(1).maybeSingle()
+    ? await supabase
+        .from("chat_messages")
+        .select("crisis")
+        .eq("session_id", session.id)
+        .eq("sender", "bot")
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle()
     : null;
   const fixed = fixedReply(content, (prev?.data?.crisis ?? null) as Crisis);
   let replies = fixed ? [fixed.reply] : [];
@@ -106,6 +93,15 @@ export async function POST(req: Request) {
       supabase.from("characters").select("name").eq("user_id", user.id).maybeSingle(),
     ]);
     if (history.error || !saju.data) return fail(history.error ?? "saju 없음", session.id, !sessionId, me.data.id);
+    // 화면에서 온 풀이 맥락도 사용자 입력으로 취급한다. system 지시로 쓰지 않는다.
+    const turns = (history.data as Turn[]).reverse();
+    if (mapContext && turns.length) {
+      const last = turns[turns.length - 1];
+      turns[turns.length - 1] = {
+        ...last,
+        content: `사주맵에서 보고 있던 내용: ${mapContext.source}\n${mapContext.title}\n${mapContext.summary}\n\n질문: ${last.content}`,
+      };
+    }
     try {
       ({ replies, crisis } = await generateReply(
         {
@@ -114,7 +110,7 @@ export async function POST(req: Request) {
           elements: saju.data.result.elements,
           pillars: saju.data.result.pillars,
         },
-        (history.data as Turn[]).reverse(),
+        turns,
       ));
     } catch (e) {
       return fail(e, session.id, !sessionId, me.data.id);

@@ -2,6 +2,9 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { parseMapChatContext } from "@/lib/mapChatContext";
+import type { MapChatContext } from "@/lib/sajuMap";
+import mapStyles from "@/components/saju-map/saju-map.module.css";
 import ChatMessages from "@/components/chat/ChatMessages";
 import ChatPanel from "@/components/chat/ChatPanel";
 import Header from "@/components/Header";
@@ -24,7 +27,14 @@ const toMessage = (r: Row): ChatMessage => ({
 function ChatRoom() {
   const router = useRouter();
   const params = useSearchParams();
-  const q = params.get("q");
+  const [mapContext, setMapContext] = useState<MapChatContext | null>(() => {
+    try {
+      return parseMapChatContext(JSON.parse(params.get("map") ?? sessionStorage.getItem(`saju-map:chat:${params.get("id")}`) ?? "null"));
+    } catch {
+      return null;
+    }
+  });
+  const q = params.get("q") ?? mapContext?.question;
   const { character } = useAppState();
   const name = callName(character?.name ?? "몽이");
 
@@ -32,9 +42,7 @@ function ChatRoom() {
   const [folder, setFolder] = useState(params.get("folder"));
   const [panel, setPanel] = useState(false);
   const [title, setTitle] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>(() =>
-    params.get("id") ? [] : [{ from: "bot", text: GREETING, date: todayKey() }],
-  );
+  const [messages, setMessages] = useState<ChatMessage[]>(() => (params.get("id") || mapContext ? [] : [{ from: "bot", text: GREETING, date: todayKey() }]));
   const [loading, setLoading] = useState(!!params.get("id"));
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
@@ -53,6 +61,11 @@ function ChatRoom() {
         if (!r.ok) throw new Error((await r.json()).message);
         const chat = await r.json();
         setTitle(chat.title);
+        try {
+          setMapContext(parseMapChatContext(JSON.parse(sessionStorage.getItem(`saju-map:chat:${first}`) ?? "null")));
+        } catch {
+          /* The transcript is still available without browser storage. */
+        }
         setFolder(chat.folder_id);
         setMessages(chat.messages.map(toMessage));
       })
@@ -81,7 +94,7 @@ function ChatRoom() {
       const r = await fetch("/api/chats/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: id, content: t, folderId: folder }),
+        body: JSON.stringify({ sessionId: id, content: t, folderId: folder, mapContext }),
       });
       const body = await r.json();
       if (!r.ok) throw new Error(body.message);
@@ -92,6 +105,13 @@ function ChatRoom() {
         setId(body.session.id);
         setTitle(body.session.title);
         adopted = body.session.id;
+        if (mapContext) {
+          try {
+            sessionStorage.setItem(`saju-map:chat:${body.session.id}`, JSON.stringify(mapContext));
+          } catch {
+            /* Context remains in memory for this conversation. */
+          }
+        }
         router.replace(`/chat/room?id=${body.session.id}`); // 새로고침해도 같은 대화
       }
     } catch (e) {
@@ -106,7 +126,7 @@ function ChatRoom() {
 
   // 다른 화면에서 질문을 들고 들어온 경우 (예: 사주 맵에서 더 물어보기)
   useEffect(() => {
-    if (q && !asked.current) {
+    if (q && !params.get("id") && !asked.current) {
       asked.current = true;
       send(q);
     }
@@ -114,10 +134,10 @@ function ChatRoom() {
   }, [q]);
 
   return (
-    <main className="flex h-dvh flex-col bg-gradient-to-b from-mint-100 via-mint-50 to-white">
+    <main className={`flex h-dvh flex-col bg-gradient-to-b from-mint-100 via-mint-50 to-white ${mapContext ? mapStyles.theme : ""}`}>
       <Header
         back
-        title={title ? roomTitle(title) : name}
+        title={mapContext ? `${name}와 ${mapContext.source.includes("십성") ? "십성" : "사주"} 이야기` : title ? roomTitle(title) : name}
         right={
           <button type="button" onClick={() => setPanel(true)} aria-label="전체 대화 기록 열기" className="p-1">
             <MenuIcon className="h-6 w-6" />
@@ -126,7 +146,7 @@ function ChatRoom() {
       />
 
       <div className="flex-1 overflow-y-auto px-6 pb-4">
-        <ChatMessages messages={messages} character={character} name={name} onChoose={send} />
+        <ChatMessages messages={messages} character={character} name={name} onChoose={send} context={mapContext ?? undefined} />
         {typing && (
           <div className="flex gap-2 pt-4 pl-10" aria-label={`${withSubject(name)} 답을 쓰고 있어요`}>
             <span className="flex gap-1 rounded-[12px] rounded-tl-[4px] border border-[#d8e2e0] bg-white px-4 py-3">
@@ -139,7 +159,7 @@ function ChatRoom() {
         <div ref={endRef} />
       </div>
 
-      {!talked && !id && (
+      {!mapContext && !talked && !id && (
         <div className="px-6 pb-3">
           <p className="mb-2 text-[13px] text-ink-sub">추천 질문</p>
           <div className="space-y-2">
@@ -168,7 +188,7 @@ function ChatRoom() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           maxLength={500}
-          placeholder={talked ? "이어서 이야기하기" : "하고 싶은 말을 적어 줘"}
+          placeholder={talked || mapContext ? "이어서 이야기하기" : "하고 싶은 말을 적어 줘"}
           aria-label="메시지 입력"
           className="h-11 min-w-0 flex-1 rounded-[20px] border border-[#cbd4d2] px-4 text-[14px] outline-none placeholder:text-[#6e7774] focus:border-primary"
         />
