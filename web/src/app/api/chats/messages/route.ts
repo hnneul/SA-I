@@ -1,6 +1,6 @@
 import { parseMapChatContext } from "@/lib/mapChatContext";
 import { NextResponse } from "next/server";
-import { DAILY_LIMIT, fixedReply, generateReply, GREETING, kstMidnight, MAX_LEN, titleOf, type Crisis, type Turn } from "@/lib/server/chat";
+import { DAILY_LIMIT, fixedReply, generateReply, GREETING, kstDate, MAX_LEN, titleOf, type Crisis, type Turn } from "@/lib/server/chat";
 import { createClient } from "@/lib/supabase/server";
 
 const COLS = "id, sender, content, crisis, created_at";
@@ -28,10 +28,11 @@ export async function POST(req: Request) {
     folderId = f.data?.id ?? null;
   }
 
-  // 하루 한도 (RLS로 본인 메시지만 셈)
-  const used = await supabase.from("chat_messages").select("id", { count: "exact", head: true }).eq("sender", "me").gte("created_at", kstMidnight());
+  // 하루 한도: 대화를 지워도 줄지 않는 chat_usage 로 셈 (답을 받을 때마다 count_chat 으로 1 올림)
+  // ponytail: 확인과 올리기가 따로라 여러 대화에 동시에 보내면 몇 번 넘을 수 있음, 엄격해야 하면 rpc 하나로 합침
+  const used = await supabase.from("chat_usage").select("count").eq("day", kstDate()).maybeSingle();
   if (used.error) return fail(used.error);
-  if ((used.count ?? 0) >= DAILY_LIMIT) return NextResponse.json({ message: "오늘은 여기까지 이야기할 수 있어요. 내일 또 만나자." }, { status: 429 });
+  if ((used.data?.count ?? 0) >= DAILY_LIMIT) return NextResponse.json({ message: "오늘은 여기까지 이야기할 수 있어요. 내일 또 만나자." }, { status: 429 });
 
   // 대화 잡기: 답을 만드는 중(1분 이내)이면 막음. 서버가 중간에 죽어도 1분 뒤엔 풀림
   const now = new Date().toISOString();
@@ -125,6 +126,7 @@ export async function POST(req: Request) {
     .order("id");
   if (bot.error) return fail(bot.error, session.id, !sessionId, me.data.id);
 
+  await supabase.rpc("count_chat");
   await supabase.from("chat_sessions").update({ replying_at: null, updated_at: new Date().toISOString() }).eq("id", session.id);
   return NextResponse.json({ session, messages: [...created, ...bot.data] });
 }
