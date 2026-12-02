@@ -20,6 +20,19 @@ type Props = {
   className?: string;
 };
 
+// 완성 강조 때만 나타나는 주변 빛 입자. 위치를 고정해 재렌더링에도 흔들리지 않게 함.
+const COMPLETION_PARTICLES = Array.from({ length: 14 }, (_, i) => {
+  const angle = i * 2.4;
+  return {
+    x: 50 + Math.cos(angle) * 48,
+    y: 50 + Math.sin(angle) * 57,
+    dx: Math.cos(angle) * 5,
+    dy: Math.sin(angle) * 5,
+    // 기존 윤곽 빛(0.8~3.8초)이 끝난 뒤, 큰 별 발광과 함께 재생.
+    delay: 3.88 + (i % 4) * 0.06,
+  };
+});
+
 // 십이지신 별자리 (Figma "09 은하계 · ○ 완료"): 점이 이어져 캐릭터 모양이 되고, 조각을 남길수록 큰 별이 켜짐
 // 오늘 생긴 점·별은 제자리에서 은은하게 빛나며 켜짐
 export default function Constellation({ zodiac, shown, lit, freshDots, freshStar, starLinks, celebrate, className = "" }: Props) {
@@ -69,6 +82,12 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
           <stop offset="55%" stopColor="#d9f3ff" stopOpacity="0.35" />
           <stop offset="100%" stopColor="#d9f3ff" stopOpacity="0" />
         </radialGradient>
+        {celebrate && (
+          <radialGradient id={`${gid}particle`}>
+            <stop offset="0%" stopColor="#c3fff1" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#c3fff1" stopOpacity="0" />
+          </radialGradient>
+        )}
       </defs>
 
       {dots.slice(0, n).map(([x, y, r], i) => (
@@ -117,6 +136,20 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
           </g>
         );
       })}
+      {celebrate && (
+        <g pointerEvents="none" aria-hidden="true">
+          {COMPLETION_PARTICLES.map(({ x, y, dx, dy, delay }, i) => (
+            <g
+              key={`particle${i}`}
+              className="galaxy-completion-particle"
+              style={{ "--particle-x": `${dx}px`, "--particle-y": `${dy}px`, animationDelay: `${delay}s` } as React.CSSProperties}
+            >
+              <circle cx={x} cy={y} r={1.8} fill={`url(#${gid}particle)`} />
+              <circle cx={x} cy={y} r={0.4} fill="#c3fff1" />
+            </g>
+          ))}
+        </g>
+      )}
     </svg>
   );
   if (!starLinks) return svg;

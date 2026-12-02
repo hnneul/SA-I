@@ -305,6 +305,32 @@ body {
   }
 }
 
+/* 은하계 완성 강조: 주변의 작은 빛 입자가 나타나 퍼진 뒤 사라짐 */
+.galaxy-completion-particle {
+  opacity: 0;
+  animation: galaxy-completion-particle 2.05s ease-in-out both;
+}
+
+@keyframes galaxy-completion-particle {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  35% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--particle-x), var(--particle-y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-completion-particle {
+    display: none;
+  }
+}
+
 /* 은하계 별똥별 안내 (피그마 03): 오른쪽 위에서 날아와 자리 잡음 */
 @keyframes shot-in {
   from {
