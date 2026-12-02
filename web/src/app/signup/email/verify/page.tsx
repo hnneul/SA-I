@@ -69,7 +69,7 @@ function VerifyEmail() {
   return (
     <main className="flex min-h-dvh flex-col">
       <Header back />
-      <div className="relative flex flex-1 flex-col px-5 pb-8">
+      <div className="relative flex flex-1 flex-col px-6 pb-8">
         <Image src="/images/mascot/letter.webp" alt="" width={120} height={120} className="mx-auto mt-14 w-[150px]" priority />
         <h2 className="mt-5 text-center text-[22px] font-bold">이메일을 확인해주세요</h2>
         <p className="mt-2 text-center text-[14px] leading-[1.55] text-ink-sub">

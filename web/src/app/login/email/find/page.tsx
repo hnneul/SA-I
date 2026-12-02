@@ -24,6 +24,7 @@ function FindPassword() {
   const timer = useCountdown(0);
   const resendLock = useCountdown(0);
   const expired = sent && timer.left === 0;
+  const expiredMsg = "입력 시간이 지났어요. 인증번호를 다시 받아 주세요.";
 
   const onSend = async () => {
     if (!isEmail(email)) {
@@ -47,10 +48,6 @@ function FindPassword() {
   };
 
   const onVerify = async () => {
-    if (expired) {
-      setCodeError("입력 시간이 지났어요. 인증번호를 다시 받아 주세요.");
-      return;
-    }
     setLoading(true);
     const res = await verifyCode(email, code, "recovery");
     setLoading(false);
@@ -110,7 +107,7 @@ function FindPassword() {
                 setCode(v.replace(/\D/g, "").slice(0, 6));
                 setCodeError("");
               }}
-              error={codeError || undefined}
+              error={codeError || (expired ? expiredMsg : undefined)}
             />
             {sent && (
               <>
@@ -142,7 +139,7 @@ function FindPassword() {
         </div>
 
         <div className="mt-auto pt-8">
-          <Button disabled={!sent || code.length < 6 || loading || !!codeError} onClick={onVerify}>
+          <Button disabled={!sent || expired || code.length < 6 || loading || !!codeError} onClick={onVerify}>
             인증 완료
           </Button>
         </div>
