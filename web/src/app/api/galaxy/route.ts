@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     supabase.from("constellations").select("zodiac").eq("user_id", user.id).eq("month", month).maybeSingle(),
     supabase
       .from("daily_records")
-      .select("date, talisman, saved, mood, memo, memo_at")
+      .select("date, talisman, saved, moods, memo, memo_at")
       .eq("user_id", user.id)
       .gte("date", `${month}-01`)
       .lt("date", `${next}-01`)
@@ -31,5 +31,5 @@ export async function GET(req: Request) {
     console.error("galaxy", constellation.error ?? days.error);
     return NextResponse.json({ message: "은하계를 불러오지 못했어요. 다시 불러와 주세요." }, { status: 500 });
   }
-  return NextResponse.json({ month, constellation: constellation.data?.zodiac ?? null, days: days.data });
+  return NextResponse.json({ userId: user.id, month, constellation: constellation.data?.zodiac ?? null, days: days.data });
 }

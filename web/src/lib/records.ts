@@ -9,8 +9,8 @@ export function allDays(s: AppState = getState()): Record<string, DayRecord> {
   return s.days;
 }
 
-export type GalaxyRow = { date: string; talisman: DayRecord["talisman"]; saved: boolean; mood: Mood | null; memo: string | null; memo_at: string | null };
-export type GalaxyMonth = { month: string; constellation: Zodiac | null; days: GalaxyRow[] };
+export type GalaxyRow = { date: string; talisman: DayRecord["talisman"]; saved: boolean; moods: Mood[]; memo: string | null; memo_at: string | null };
+export type GalaxyMonth = { userId: string; month: string; constellation: Zodiac | null; days: GalaxyRow[] };
 
 /** 서버 기록을 이 기기 상태에 덮어씀 (홈·기록 모아보기·그날 기록이 같은 값을 보게) */
 function syncRows(rows: GalaxyRow[]) {
@@ -19,7 +19,7 @@ function syncRows(rows: GalaxyRow[]) {
     for (const r of rows) {
       const rest = { ...days[r.date] };
       delete rest.memo;
-      days[r.date] = { ...rest, talisman: r.talisman, saved: r.saved, ...(r.memo ? { memo: { text: r.memo, mood: r.mood ?? undefined, at: r.memo_at ?? r.date } } : {}) };
+      days[r.date] = { ...rest, talisman: r.talisman, saved: r.saved, ...(r.memo ? { memo: { text: r.memo, moods: r.moods ?? [], at: r.memo_at ?? r.date } } : {}) };
     }
     return { days };
   });
@@ -37,8 +37,17 @@ export async function fetchGalaxy(month?: string): Promise<GalaxyMonth> {
 /** 이번 달 별자리를 아직 안 골라서 저장 못 함 → /galaxy/constellation 으로 보냄 */
 export class ConstellationRequired extends Error {}
 
-/** 오늘의 부적을 은하계에 저장 (+ 조각) */
-export async function saveToday(body: { mood?: Mood | null; memo?: string | null } = {}): Promise<void> {
+/** 기록 모아보기: 은하계에 저장한 날 전체, 최신 날짜부터 */
+export async function fetchRecords(): Promise<GalaxyRow[]> {
+  const res = await fetch("/api/galaxy/records", { cache: "no-store" });
+  if (!res.ok) throw new Error(`galaxy records ${res.status}`);
+  const rows = (await res.json()) as GalaxyRow[];
+  syncRows(rows);
+  return rows;
+}
+
+/** 그날 부적을 은하계에 저장 (+ 조각). date 없으면 오늘, 과거 날짜는 저장한 날의 조각 수정 */
+export async function saveDay(body: { date?: string; moods?: Mood[]; memo?: string | null } = {}): Promise<void> {
   const res = await fetch("/api/galaxy/today", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (res.status === 409 && (await res.clone().json()).code === "constellation_required") throw new ConstellationRequired();
   if (!res.ok) throw new Error(`galaxy today ${res.status}`);
@@ -87,19 +96,6 @@ export function saveToGalaxy(key: string) {
     return { days: { ...p.days, [key]: { ...r, saved: true } } };
   });
 }
-
-/** 예시 기록이어도 내 기록으로 옮겨서 고침 */
-function patchDay(key: string, patch: Partial<DayRecord>) {
-  setState((p) => {
-    const base = p.days[key] ?? allDays(p)[key] ?? { talisman: talismanForDate(key), saved: true };
-    return { days: { ...p.days, [key]: { ...base, ...patch } } };
-  });
-}
-
-export function saveMemo(key: string, text: string, mood?: Mood) {
-  patchDay(key, { saved: true, memo: { text, mood, at: new Date().toISOString() } });
-}
-
 
 const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
 export const parseKey = (key: string) => {
