@@ -9,8 +9,8 @@ import type { TalismanId } from "@/mocks/talisman";
 import type { Zodiac } from "./characters";
 import type { SajuResult } from "./server/saju";
 
-// 백엔드 연동 전까지 쓰는 임시 저장소 (브라우저 localStorage)
-// 나중에 API가 생기면 이 파일의 함수들을 API 호출로 바꾸면 됨
+// 화면에서 공유하는 상태와 기기 설정을 브라우저 localStorage에 저장한다.
+// 사주·캐릭터·부적 등 서버 데이터는 API로 조회·저장하고 화면 상태에 반영한다.
 
 export type CalendarType = "solar" | "lunar";
 export type Gender = "female" | "male";

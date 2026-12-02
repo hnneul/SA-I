@@ -10,7 +10,7 @@ import {
   getTenGod,
 } from "manseryeok";
 import type { EarthlyBranch, FiveElement, HeavenlyStem, TenGod } from "manseryeok";
-import type { EasyCell, EasyMap, ElementKey, RichText } from "@/lib/sajuMap";
+import type { EasyCell, EasyMap, ElementKey } from "@/lib/sajuMap";
 import { fourPillarsOf, type SajuInput, type SajuResult } from "./saju";
 
 // F-11 사주 맵 쉬운 버전 01 내 사주 표 · 02 내 사주 속 기운 · 03 대운 구간 (서버 전용)

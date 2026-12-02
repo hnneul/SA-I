@@ -197,6 +197,7 @@ npm ci
 8. [008_delete_account.sql](web/supabase/migrations/008_delete_account.sql)
 9. [009_chat_safety_steps.sql](web/supabase/migrations/009_chat_safety_steps.sql)
 10. [009_profile_avatar.sql](web/supabase/migrations/009_profile_avatar.sql)
+11. [010_moods.sql](web/supabase/migrations/010_moods.sql)
 
 `009`로 시작하는 파일은 두 개이므로 둘 다 실행한다. 테이블 권한과 RLS 정책도 SQL에 들어 있다. 프로필 사진 SQL을 실행하면 비공개 `avatars` 버킷과 사용자별 파일 접근 정책이 함께 만들어진다.
 
