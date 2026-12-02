@@ -61,7 +61,7 @@ export default function NotificationTimePage() {
           <div className="mt-6 flex gap-2 rounded-[20px] border border-line p-3">
             <InfoIcon className="h-5 w-5 shrink-0 text-primary" />
             <div className="flex flex-col gap-1 font-medium leading-[1.4]">
-              <p className="text-sm">&apos;밤에는 조용히&apos;가 켜져 있어요</p>
+              <p className="text-sm">‘밤에는 조용히’가 켜져 있어요</p>
               <p className="text-[13px] text-ink-sub">
                 오후 9시부터 오전 8시 사이로 정하면
                 <br />

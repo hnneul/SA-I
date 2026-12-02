@@ -22,7 +22,7 @@ function authMessage(error: AuthError, fallback: string) {
     case "same_password":
       return "이전 비밀번호와 같아요. 다른 비밀번호를 입력해 주세요.";
     case "otp_expired":
-      return "인증번호가 맞지 않아요.";
+      return "인증번호가 맞지 않아요. 다시 확인해 주세요.";
     default:
       return fallback;
   }
@@ -51,7 +51,7 @@ export async function verifyCode(email: string, code: string, type: CodeType): P
     type,
   });
 
-  return error ? { ok: false, message: authMessage(error, "인증번호가 맞지 않아요.") } : { ok: true };
+  return error ? { ok: false, message: authMessage(error, "인증번호가 맞지 않아요. 다시 확인해 주세요.") } : { ok: true };
 }
 
 export async function saveSignupProfile(params: { name: string; marketing: boolean }): Promise<Result> {

@@ -71,7 +71,6 @@ function FindPassword() {
 
         <div className="mt-6 space-y-4">
           <TextField
-            lg
             label="이메일"
             type="email"
             inputMode="email"
@@ -101,7 +100,6 @@ function FindPassword() {
           />
           <div>
             <TextField
-              lg
               label="인증번호"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -133,11 +131,9 @@ function FindPassword() {
                 <div className="mt-6 flex gap-2 rounded-[20px] border border-line p-4">
                   <InfoIcon className="h-5 w-5 shrink-0 text-primary" />
                   <p className="text-sm leading-[1.5] text-ink-sub">
-                    이메일이 수신되지 않은 경우
+                    메일이 오지 않으면 스팸 메일함을 확인하거나,
                     <br />
-                    스팸 메일함을 살펴보시거나
-                    <br />
-                    입력한 메일이 맞는지 다시 확인해 주세요.
+                    입력한 이메일이 맞는지 다시 확인해 주세요.
                   </p>
                 </div>
               </>

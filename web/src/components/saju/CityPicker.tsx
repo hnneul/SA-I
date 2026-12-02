@@ -25,7 +25,7 @@ export default function CityPicker({ initial, headerTitle, onBack, onDone }: Cit
     <div className="fixed inset-0 z-30 mx-auto flex max-w-app flex-col bg-white">
       <Header back onBack={onBack} title={headerTitle} />
       <div className="flex min-h-0 flex-1 flex-col px-6 pt-2">
-        <h2 className="px-2 text-[22px] leading-[1.35] font-bold">태어난 도시를 알려주세요</h2>
+        <h2 className="px-2 text-[22px] leading-[1.35] font-bold">태어난 도시를 알려 주세요</h2>
 
         <label className={`mt-6 flex h-14 shrink-0 items-center gap-2 rounded-[20px] pl-3 ${q ? "border-[1.5px] border-primary pr-1" : "border border-line pr-3"}`}>
           <SearchIcon className="h-5 w-5 shrink-0 text-ink-sub" />

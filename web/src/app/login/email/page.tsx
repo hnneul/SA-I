@@ -46,11 +46,11 @@ export default function EmailLoginPage() {
   return (
     <main className="flex min-h-dvh flex-col">
       <Header back />
-      <div className="flex flex-1 flex-col px-5 pt-4 pb-8">
-        <h2 className="text-[22px] font-bold">만나서 반가워요</h2>
-        <p className="mt-1.5 text-[13px] text-ink-sub">가입한 이메일로 나의 우주에 들어가세요.</p>
+      <div className="flex flex-1 flex-col px-6 pt-4 pb-8">
+        <h2 className="px-2 text-[22px] leading-[1.35] font-bold">만나서 반가워요</h2>
+        <p className="mt-2 px-2 text-sm leading-[1.5] text-ink-sub">가입한 이메일로 나의 우주에 들어가세요.</p>
 
-        <div className="mt-8 space-y-5">
+        <div className="mt-6 space-y-6">
           <TextField
             label="이메일"
             type="email"
@@ -73,11 +73,11 @@ export default function EmailLoginPage() {
           />
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-8 flex items-center justify-between">
           <Checkbox checked={keep} onChange={setKeep}>
             로그인 상태 유지
           </Checkbox>
-          <Link href="/login/email/find" className="text-[13px] font-semibold underline underline-offset-2">
+          <Link href="/login/email/find" className="text-sm font-medium underline underline-offset-2">
             비밀번호 찾기
           </Link>
         </div>

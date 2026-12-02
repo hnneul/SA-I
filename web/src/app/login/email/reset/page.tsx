@@ -60,7 +60,6 @@ function ResetPassword() {
 
         <div className="mt-6 space-y-6">
           <TextField
-            lg
             aria-label="새 비밀번호"
             placeholder="새 비밀번호"
             autoComplete="new-password"
@@ -85,7 +84,6 @@ function ResetPassword() {
             }
           />
           <TextField
-            lg
             aria-label="비밀번호 확인"
             placeholder="새 비밀번호를 한 번 더 입력해 주세요"
             autoComplete="new-password"
@@ -94,7 +92,7 @@ function ResetPassword() {
             value={confirm}
             onChange={setConfirm}
             invalid={!!confirm && !match}
-            below={<PasswordRules value={confirm} items={[{ ok: match, label: "비밀번호 일치" }]} />}
+            below={<PasswordRules value={confirm} items={[{ ok: match, label: !confirm || match ? "비밀번호 일치" : "비밀번호가 일치하지 않아요" }]} />}
           />
         </div>
 
