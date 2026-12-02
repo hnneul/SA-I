@@ -92,6 +92,12 @@
   <img src="web/docs/screenshots/galaxy.png" width="220" alt="나의 은하계" />
 </p>
 
+**십이지신 별자리 12종**
+
+<p align="center">
+  <img src="web/docs/screenshots/galaxy-constellations.png" width="100%" alt="십이지신 별자리 12종 선택 화면" />
+</p>
+
 ## 4. 기능별 코드
 
 기능별 코드는 아래 링크에서 볼 수 있다.
