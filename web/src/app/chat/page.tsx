@@ -37,7 +37,8 @@ export default function ChatTabPage() {
             천천히 말해도 괜찮아
           </SpeechBubble>
           {character && (
-            <div className="absolute top-[67px] -left-[35px]">
+            // 피그마는 말풍선 67px 아래 345×346 칸. 우리 이미지는 4:5에 위쪽 34%가 빈 여백이라 그만큼(98px) 올려 그림 위치를 맞춤
+            <div className="absolute -top-[31px] -left-[35px]">
               <CharacterImage zodiac={character.zodiac} element={character.element} size={345} priority />
             </div>
           )}

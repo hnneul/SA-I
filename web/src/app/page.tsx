@@ -2,35 +2,17 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import type React from "react";
 import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import { getState } from "@/lib/store";
 
-// F-13 앱 진입: 로고 화면(01-B, 링 구슬) → 구슬은 몸통 자리로 · 링은 몸을 감싸는 자리로 → 마스코트 → 캐릭터 인트로(02-A)
-type Step = "ring" | "move" | "land" | "intro";
+// F-13 앱 진입: 로고 화면(01-B, 링 구슬) → 구슬이 마스코트 몸통 자리로 커지며 마스코트 그림으로 겹쳐 바뀜 → 캐릭터 인트로(02-A)
+type Step = "ring" | "move" | "intro";
 
-// 마스코트(intro.webp 402×515) 좌표계에서 잡은 자리. 앞은 로고 화면의 구슬 자리, 뒤는 마스코트 자리
+// 마스코트(intro.webp 402×515) 좌표계에서 잡은 자리. 앞은 로고 화면의 구슬 자리, 뒤는 마스코트 몸통 자리
 type Box = { x: number; y: number; w: number; h: number };
 const pct = (b: Box) => ({ left: `${(b.x / 402) * 100}%`, top: `${(b.y / 515) * 100}%`, width: `${(b.w / 402) * 100}%`, height: `${(b.h / 515) * 100}%` });
-// 링 구슬 그림 (구슬 몸통과 함께 움직이다 서서히 사라짐)
 const ORB = { from: { x: 112.5, y: 136, w: 177, h: 173.9 }, to: { x: 75.4, y: 62.8, w: 302.9, h: 297.6 } };
-// 팔다리 달린 몸통 (구슬 크기 → 마스코트 몸통 크기)
-const BODY = { from: { x: 85.1, y: 139.6, w: 221.4, h: 196.6 }, to: { x: 28.4, y: 69.3, w: 378.9, h: 336.4 } };
-// 구슬 안 링 → 마스코트를 감싸는 기울어진 링
-const RING = { from: { x: 127.5, y: 190.3, w: 156, h: 66.7 }, to: { x: -9.1, y: 142.6, w: 533.9, h: 221.1 } };
-
-/** 이동하는 링 (연하게 · 처음엔 구슬 안 링과 겹쳐 있다가 빠져나옴) */
-function ringStyle(moved: boolean, step: Step): React.CSSProperties {
-  const ease = "cubic-bezier(.55,0,.25,1)";
-  return {
-    ...pct(moved ? RING.to : RING.from),
-    transform: moved ? "rotate(-25deg)" : "none",
-    transformOrigin: "49.1% 42.3%",
-    opacity: step === "move" ? 0.7 : 0,
-    transition: `left 2.2s ${ease}, top 2.2s ${ease}, width 2.2s ${ease}, height 2.2s ${ease}, transform 2.2s ${ease}, opacity ${step === "land" ? "1.4s" : ".6s"} ${ease}`,
-  };
-}
 
 export default function SplashPage() {
   const router = useRouter();
@@ -46,19 +28,19 @@ export default function SplashPage() {
       }
       setStep("move");
     }, 2000);
-    const t2 = setTimeout(() => setStep((v) => (v === "move" ? "land" : v)), 4100);
-    const t3 = setTimeout(() => setStep((v) => (v === "land" ? "intro" : v)), 5900);
+    // 구슬 이동 2.2s가 끝날 즈음 글자·버튼
+    const t2 = setTimeout(() => setStep((v) => (v === "move" ? "intro" : v)), 4400);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
-      clearTimeout(t3);
     };
   }, [router]);
 
   const ring = step === "ring";
-  const moved = step !== "ring"; // 구슬·링이 마스코트 자리로 감
-  const landed = step === "land" || step === "intro"; // 진짜 마스코트 그림으로 바뀜
+  const moved = !ring; // 구슬이 마스코트 자리로 커짐
   const shown = step === "intro";
+  // 구슬이 절반쯤 커졌을 때부터 구슬 ↔ 마스코트 겹쳐 바뀜
+  const swap = `opacity 1.2s ${"cubic-bezier(.4,0,.2,1)"} .8s`;
   const ease = "cubic-bezier(.55,0,.25,1)";
   const move = `left 2.2s ${ease}, top 2.2s ${ease}, width 2.2s ${ease}, height 2.2s ${ease}, transform 2.2s ${ease}`;
 
@@ -84,49 +66,17 @@ export default function SplashPage() {
         <h1 className="mt-[289px] text-[44px] leading-[1.4] font-extrabold tracking-[0.04em] text-logo">SA : I</h1>
       </div>
 
-      {/* 로고 구슬이 마스코트로: 구슬은 몸통 자리로, 안의 링은 연하게 빠져나와 몸을 감싸는 자리로 */}
-      <div className="pointer-events-none absolute top-[83px] left-0 aspect-[402/515] w-full max-w-[402px]" aria-hidden="true">
-        {/* 링 뒤쪽 (몸 뒤로 지나감) */}
-        <div className="absolute" style={ringStyle(moved, step)}>
-          <Image src="/images/mascot/morph-ring.webp" alt="" fill sizes="402px" className="object-fill" />
-        </div>
-        <div
-          className="absolute"
-          style={{
-            ...pct(moved ? BODY.to : BODY.from),
-            opacity: moved ? (landed ? 0 : 1) : 0,
-            transition: `${move}, opacity ${landed ? `1.2s ${ease} .5s` : `1s ${ease} .3s`}`,
-          }}
-        >
-          <Image src="/images/mascot/morph-body.webp" alt="" fill sizes="402px" className="object-fill" />
-        </div>
-        <div className="absolute" style={{ ...pct(moved ? ORB.to : ORB.from), opacity: ring ? 1 : 0, transition: `${move}, opacity 1.1s ${ease} .3s` }}>
-          <Image src="/images/mascot/orb-ring.webp" alt="" fill priority sizes="180px" className="object-fill" />
-        </div>
-        {/* 링 앞쪽 (아래 반만 몸 앞으로) */}
-        <div
-          className="absolute"
-          style={{
-            ...ringStyle(moved, step),
-            maskImage: "linear-gradient(to bottom, transparent 40%, #000 47%)",
-            WebkitMaskImage: "linear-gradient(to bottom, transparent 40%, #000 47%)",
-          }}
-        >
-          <Image src="/images/mascot/morph-ring.webp" alt="" fill sizes="402px" className="object-fill" />
+      {/* 02-A 마스코트: 구슬이 커지는 동안 겹쳐 나타남 */}
+      <div className="absolute top-[83px] left-0 w-full max-w-[402px]" style={{ opacity: moved ? 1 : 0, transition: swap }}>
+        <div className={shown ? "animate-[float_3s_ease-in-out_infinite]" : ""}>
+          <Image src="/images/mascot/intro.webp" alt="SA:I 마스코트" width={402} height={515} priority className="w-full" />
         </div>
       </div>
 
-      {/* 02-A 마스코트: 흐릿하고 연한 상태에서 천천히 또렷해지며 얼굴이 떠오름 */}
-      <div
-        className="absolute top-[83px] left-0 w-full max-w-[402px]"
-        style={{
-          opacity: landed ? 1 : 0,
-          filter: landed ? "blur(0) saturate(1) brightness(1)" : "blur(6px) saturate(.4) brightness(1.25)",
-          transition: `opacity 1.6s ${ease}, filter 1.8s ${ease}`,
-        }}
-      >
-        <div className={shown ? "animate-[float_3s_ease-in-out_infinite]" : ""}>
-          <Image src="/images/mascot/intro.webp" alt="SA:I 마스코트" width={402} height={515} priority className="w-full" />
+      {/* 로고 구슬: 마스코트 몸통 자리로 커지며 옅어짐 */}
+      <div className="pointer-events-none absolute top-[83px] left-0 aspect-[402/515] w-full max-w-[402px]" aria-hidden="true">
+        <div className="absolute" style={{ ...pct(moved ? ORB.to : ORB.from), opacity: moved ? 0 : 1, transition: `${move}, ${swap}` }}>
+          <Image src="/images/mascot/orb-ring.webp" alt="" fill priority sizes="402px" className="object-fill" />
         </div>
       </div>
 
