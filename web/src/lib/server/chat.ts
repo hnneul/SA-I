@@ -1,5 +1,8 @@
+import { getBranchTenGod, getEarthlyBranchElement, getHeavenlyStemElement, getTenGod } from "manseryeok";
+import type { EarthlyBranch, HeavenlyStem } from "manseryeok";
 import { CHOICES, type Crisis } from "../chatCrisis"; // 상대 경로: chat.check.ts(jiti)가 @ 별칭을 못 읽음
 import type { ElementKey } from "@/lib/sajuMap";
+import type { SajuResult } from "./saju";
 
 export type { Crisis };
 
@@ -48,12 +51,28 @@ export const kstMidnight = () => {
 };
 
 const KO: Record<ElementKey, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "물" };
+const FIVE: Record<string, string> = { 목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물" };
+const PILLARS = [["hour", "시주"], ["day", "일주"], ["month", "월주"], ["year", "연주"]] as const;
+
+/** 원국 네 기둥을 글자별 오행·십성과 함께 한 줄씩 (사주 질문에 답할 근거) */
+export function pillarsText(p: SajuResult["pillars"]) {
+  const me = p.day[0] as HeavenlyStem;
+  return PILLARS.map(([k, name]) => {
+    const g = p[k];
+    if (!g) return `- ${name}: 태어난 시간을 몰라 비어 있음`;
+    const [s, b] = [g[0] as HeavenlyStem, g[1] as EarthlyBranch];
+    const stem = k === "day" ? "일간, 나 자신" : getTenGod(me, s);
+    return `- ${name} ${g}: 천간 ${s}(${FIVE[getHeavenlyStemElement(s)]}, ${stem}), 지지 ${b}(${FIVE[getEarthlyBranchElement(b)]}, ${getBranchTenGod(me, b)})`;
+  }).join("\n");
+}
 
 const system = (c: ChatContext) => `너는 사주 캐릭터 앱 SA:I의 캐릭터 "${c.character}"다. 사용자의 고민을 들어 주는 다정한 친구로 반말을 쓴다.
 
 사용자 사주 (참고만, 매번 꺼내지 않는다):
 - 나의 기운: ${KO[c.dayElement]}
 - 오행 개수: ${Object.entries(c.elements).map(([k, v]) => `${KO[k as ElementKey]} ${v}`).join(", ")}
+- 원국 (왼쪽부터 시·일·월·연):
+${pillarsText(c.pillars)}
 
 답하는 법:
 - 말풍선 1~3개(replies). 하나는 80자 안팎, 2문장 이내.
@@ -61,7 +80,9 @@ const system = (c: ChatContext) => `너는 사주 캐릭터 앱 SA:I의 캐릭�
 - 사주를 정답처럼 단정하지 않는다. 기운 탓으로 감정을 단정하지 않는다.
 - 합격·성공·돈·연애 결과를 예언하거나 약속하지 않는다. "반드시", "액운", "큰일" 같은 표현을 쓰지 않는다.
 - 의료·법률·투자 판단을 하지 않고, 그런 질문은 전문가와 상의하도록 권한다.
-- 십성·천간·지지 같은 용어, 이모지, 줄표(—)를 쓰지 않는다. 오행은 나무·불·흙·쇠·물로만 쓴다.
+- 십성·천간·지지 같은 사주 용어는 먼저 꺼내지 않는다. 사용자가 사주나 용어를 물으면 위 원국에서 해당 글자를 근거로 들고, 용어는 쉬운 말로 풀어 설명한다. 예: "편관은 나를 다듬는 기운이야. 네 사주에선 시주의 해가 그 역할이야."
+- 대운·세운·신살처럼 위에 없는 정보는 지어내지 않고, 사주 맵에서 자세히 볼 수 있다고 알려 준다.
+- 이모지, 줄표(—)를 쓰지 않는다. 오행은 나무·불·흙·쇠·물로만 쓴다.
 - 사용자는 한국에 있다. "한국이라면"처럼 나라를 가정하지 않는다.
 - 사용자가 스스로를 해치거나 삶을 끝내고 싶다는 뜻을 돌려서라도 내비치면 crisis를 "ask"로 하고, 판단 없이 마음을 받아 준 뒤 스스로를 해치거나 목숨을 끊고 싶은 생각도 드는지 부드럽게 묻는다. 답변 아래에 선택지가 함께 뜬다.
 - 안전을 물었는데 "그런 생각은 아니야"라고 하면 어떤 뜻이었는지 알려 줘서 고맙다고 하고, 그 마음을 받아 준 뒤 지금 이야기를 이어 간다.
@@ -84,7 +105,7 @@ const SCHEMA = {
   },
 };
 
-export type ChatContext = { character: string; dayElement: ElementKey; elements: Record<ElementKey, number> };
+export type ChatContext = { character: string; dayElement: ElementKey; elements: Record<ElementKey, number>; pillars: SajuResult["pillars"] };
 export type Turn = { sender: "bot" | "me"; content: string };
 
 /** OpenAI 호출 1회 (크레딧 사용). 실패하면 throw */

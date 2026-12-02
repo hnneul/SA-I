@@ -112,6 +112,7 @@ export async function POST(req: Request) {
           character: character.data?.name ?? "몽이",
           dayElement: saju.data.result.dayElement,
           elements: saju.data.result.elements,
+          pillars: saju.data.result.pillars,
         },
         (history.data as Turn[]).reverse(),
       ));
