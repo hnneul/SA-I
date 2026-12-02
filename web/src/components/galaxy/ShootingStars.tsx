@@ -31,10 +31,10 @@ const FOG: [string, number, number, number, number, number][] = [
 
 export const SHOT_MAX = SHOTS.length;
 
-/** 별똥별 하나: 네 갈래 별 + 오른쪽 위로 32° 꼬리 + 꼬리 시작 점 */
-export function Shot({ color, x, y, tail, className = "" }: { color: string; x: number; y: number; tail: number; className?: string }) {
+/** 별똥별 하나: 네 갈래 별 + 오른쪽 위로 32° 꼬리 + 꼬리 시작 점. style 자리가 별 중심 */
+export function Shot({ color, tail, style, className = "" }: { color: string; tail: number; style?: React.CSSProperties; className?: string }) {
   return (
-    <span className={`absolute ${className}`} style={at(x, y)}>
+    <span className={`absolute ${className}`} style={style}>
       <span
         className="absolute top-0 left-0 h-[2px] origin-left -translate-y-1/2 -rotate-[32deg]"
         style={{ width: tail / Math.cos((32 * Math.PI) / 180), background: `linear-gradient(to right, ${color} 19%, transparent)` }}
@@ -72,7 +72,7 @@ export default function ShootingStars({ count, fresh }: { count: number; fresh?:
       {/* 하단 하늘 · 대비 보정 */}
       <span className="absolute inset-x-0 bottom-0 h-[31.35%]" style={{ background: "linear-gradient(to bottom, rgba(4,40,69,0), rgba(4,40,69,0.09) 40%, rgba(4,40,69,0.31))" }} />
       {SHOTS.slice(0, n).map(([color, x, y, tail], i) => (
-        <Shot key={i} color={color} x={x} y={y} tail={tail} className={fresh && i === n - 1 ? "animate-[fade-in_1.2s_ease-out_both]" : ""} />
+        <Shot key={i} color={color} style={at(x, y)} tail={tail} className={fresh && i === n - 1 ? "animate-[fade-in_1.2s_ease-out_both]" : ""} />
       ))}
     </div>
   );

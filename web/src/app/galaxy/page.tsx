@@ -131,11 +131,12 @@ function Galaxy() {
   const afterDone = monthDays.length - GOAL;
 
   // 저장 직후: 점이 생길 때 토스트로 알리고, 점·빛 고리가 끝난 뒤 아래 시트
-  // 완성 연출 중엔 미뤘다가, 화면을 눌러 별똥별 말풍선이 뜬 뒤에 올라옴
+  // 완성 연출 때는 말풍선까지 뜬 뒤(복귀 1.28s + 2.05s) 화면을 눌러야 올라옴
   const [sheet, setSheet] = useState(false);
+  const [guideReady, setGuideReady] = useState(false);
   useEffect(() => {
     if (!justSaved || (done && done !== "guide")) return;
-    const t = setTimeout(() => setSheet(true), 2600);
+    const t = done ? setTimeout(() => setGuideReady(true), 3330) : setTimeout(() => setSheet(true), 2600);
     return () => clearTimeout(t);
   }, [justSaved, done]);
 
@@ -190,11 +191,11 @@ function Galaxy() {
         {current && afterDone >= 0 && <ShootingStars count={afterDone} fresh={justSaved} />}
         {/* 완성 강조: 배경 42% 어둡게 (별자리는 선명하게 위에) */}
         <div
-          className={`pointer-events-none absolute inset-0 bg-black transition-opacity ${risen ? "opacity-[.42] duration-[1840ms]" : "opacity-0 duration-[1280ms]"}`}
+          className={`pointer-events-none absolute inset-0 bg-black ease-out transition-opacity ${risen ? "opacity-[.42] duration-[1840ms]" : "opacity-0 duration-[1280ms]"}`}
           aria-hidden="true"
         />
         {/* 완성 강조 중 위쪽 UI는 흐리고 옅게 */}
-        <div className={`relative flex shrink-0 flex-col transition-[filter,opacity] ${risen ? "opacity-25 blur-[4px] duration-[1840ms]" : "duration-[1280ms]"}`}>
+        <div className={`relative flex shrink-0 flex-col ease-out transition-[filter,opacity] ${risen ? "opacity-25 blur-[4px] duration-[1840ms]" : "duration-[1280ms]"}`}>
         <header className="relative flex h-14 shrink-0 items-center px-4">
           <button
             type="button"
@@ -246,8 +247,11 @@ function Galaxy() {
           <>
             {/* 헤더·칩 높이와 상관없이 화면 정중앙. 헤더 버튼은 눌려야 해서 빈 자리는 터치를 통과시킴 */}
             <div
-              className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-transform ${risen ? "-translate-y-3 scale-110 duration-[1840ms]" : "duration-[1280ms]"}`}
+              className={`pointer-events-none absolute inset-0 flex items-center justify-center ease-out transition-transform ${risen ? "-translate-y-3 scale-110 duration-[1840ms]" : "duration-[1280ms]"}`}
             >
+              <div className="pointer-events-auto relative w-[88%] max-w-[360px]">
+              {/* 완성 강조 · 은은한 빛 (피그마 02): 민트 12%, 흐림 64px */}
+              <span className={`pointer-events-none absolute inset-0 bg-[#61e6bf] blur-[64px] transition-opacity ease-out ${risen ? "opacity-[.12] duration-[1840ms]" : "opacity-0 duration-[1280ms]"}`} />
               <Constellation
                 zodiac={current}
                 celebrate={done === "play" || risen}
@@ -256,8 +260,26 @@ function Galaxy() {
                 freshDots={freshDots}
                 freshStar={freshStar}
                 starLinks={memoDays.map((k) => ({ label: `${shortDate(k)}의 조각 보기`, date: shortDate(k), onClick: () => leave(() => router.push(`/galaxy/memo?date=${k}`)) }))}
-                className="pointer-events-auto w-[88%] max-w-[360px]"
+                className="w-full"
               />
+              {/* 별똥별 안내 (피그마 03): 별자리 맨 위 점 15px 위, 가로 66% 자리에 노란 별똥별, 그 위로 유리 말풍선
+                  복귀(1.28s) 뒤 0.7s에 별똥별이 오른쪽 위에서 날아오고, 1.65s에 말풍선이 떠오름 */}
+              {done === "guide" && shape && (
+                <div
+                  className="pointer-events-none absolute -mt-[15px]"
+                  style={{ left: "66%", top: `${((Math.min(...shape.dots.map((p) => p[1])) + 6) / 112) * 100}%` }}
+                  aria-live="polite"
+                >
+                  <Shot color="#fff29a" tail={122} className="animate-[shot-in_.75s_ease-out_1.98s_both]" />
+                  <p className="absolute bottom-3 -left-[132px] w-[224px] rounded-[16px] border border-white/30 bg-white/[.04] px-4 py-3.5 text-[14px] leading-[1.5] text-[#f1fbf9] backdrop-blur-[4px] animate-[bubble-in_.4s_ease-out_2.93s_both]">
+                    다음 기록부터는
+                    <br />
+                    별똥별이 되어 쌓여요.
+                    <span className="absolute top-full left-[124px] border-x-[8px] border-t-[9px] border-x-transparent border-t-white/30" />
+                  </p>
+                </div>
+              )}
+              </div>
             </div>
           </>
         ) : pastMonths.length > 0 ? (
@@ -297,7 +319,7 @@ function Galaxy() {
           type="button"
           disabled={done !== "wait"}
           onClick={() => setDone("guide")}
-          className={`absolute inset-0 z-20 text-center transition-opacity ${risen ? "opacity-100 duration-[1840ms]" : "pointer-events-none opacity-0 duration-[1280ms]"}`}
+          className={`absolute inset-0 z-20 text-center ease-out transition-opacity ${risen ? "opacity-100 duration-[1840ms]" : "pointer-events-none opacity-0 duration-[1280ms]"}`}
         >
           <span className="absolute inset-x-6 top-[161px] block text-[13px] font-medium text-logo">스무 번의 하루가 모여</span>
           <span className="absolute inset-x-6 top-[194px] block text-[22px] leading-[1.35] font-bold text-[#f1fbf9]">{starName(current)}가 완성됐어요</span>
@@ -308,22 +330,12 @@ function Galaxy() {
           </span>
         </button>
       )}
-      {/* 별똥별 안내: 제자리로 돌아온 뒤 별자리 위 오른쪽에 유리 말풍선 + 노란 별똥별 미리보기 */}
-      {done === "guide" && (
-        <div className="pointer-events-none absolute inset-0 animate-[fade-in_.6s_ease-out_1.28s_both]" aria-live="polite">
-          <Shot color="#fff29a" x={258} y={315} tail={122} />
-          <p
-            className="absolute w-[224px] rounded-[16px] border border-white/30 bg-white/[.04] px-4 py-3.5 text-center text-[14px] leading-[1.5] text-[#f1fbf9] backdrop-blur-[4px]"
-            style={{ left: `${(126 / 402) * 100}%`, top: `${(228 / 874) * 100}%` }}
-          >
-            다음 기록부터는
-            <br />
-            별똥별이 되어 쌓여요.
-            <span className="absolute top-full left-[124px] border-x-[8px] border-t-[9px] border-x-transparent border-t-white/30" />
-          </p>
-        </div>
+      {guideReady && !sheet && (
+        // 03엔 탭 안내가 없지만 누를 줄 알 수 있게 02의 「화면을 눌러 계속」을 그대로 씀
+        <button type="button" onClick={() => setSheet(true)} className="absolute inset-0 z-20 animate-[fade-in_.6s_ease-out]">
+          <span className="absolute inset-x-6 bottom-[59px] block text-center text-[14px] leading-[1.5] text-[#f1fbf9]/75">화면을 눌러 계속</span>
+        </button>
       )}
-
       {mode === "saving" && current && (
         <p className="sr-only" aria-live="polite">
           오늘의 부적을 은하계에 저장하고 있어요
