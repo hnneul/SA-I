@@ -10,7 +10,7 @@ import MenuRow, { MenuSection } from "@/components/my/MenuRow";
 import TabBar from "@/components/TabBar";
 import { callName } from "@/lib/format";
 import { setState, useAppState } from "@/lib/store";
-import { logout as logoutFromSupabase } from "@/mocks/auth";
+import { logout as logoutFromSupabase } from "@/lib/auth";
 
 // F-18 마이 (15)
 export default function MyPage() {

@@ -9,7 +9,7 @@ import PasswordRules from "@/components/PasswordRules";
 import TextField from "@/components/TextField";
 import { useAppState } from "@/lib/store";
 import { passwordRules } from "@/lib/validate";
-import { changePassword, verifyCurrentPassword } from "@/mocks/auth";
+import { changePassword, verifyCurrentPassword } from "@/lib/auth";
 
 const WRONG_CURRENT = "현재 비밀번호가 맞지 않아요. 다시 입력해 주세요.";
 

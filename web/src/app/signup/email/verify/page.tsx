@@ -6,9 +6,8 @@ import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import CodeInput from "@/components/CodeInput";
 import Header from "@/components/Header";
-import { completeLogin } from "@/lib/auth";
 import { useCountdown } from "@/lib/useCountdown";
-import { saveSignupProfile, sendEmailCode, verifyCode } from "@/mocks/auth";
+import { completeLogin, saveSignupProfile, sendEmailCode, verifyCode } from "@/lib/auth";
 
 // F-09 이메일 인증 (E3 · E4, 인증번호 재전송)
 function VerifyEmail() {

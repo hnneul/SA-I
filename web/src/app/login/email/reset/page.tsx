@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import PasswordRules from "@/components/PasswordRules";
 import TextField from "@/components/TextField";
 import { passwordRules } from "@/lib/validate";
-import { logout, resetPassword } from "@/mocks/auth";
+import { logout, resetPassword } from "@/lib/auth";
 
 // F-09 새 비밀번호 설정 (비밀번호 찾기 인증 후)
 function ResetPassword() {

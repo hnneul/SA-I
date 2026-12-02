@@ -8,7 +8,7 @@ import TextField from "@/components/TextField";
 import { InfoIcon } from "@/components/icons";
 import { useCountdown } from "@/lib/useCountdown";
 import { isEmail } from "@/lib/validate";
-import { sendResetCode, verifyCode } from "@/mocks/auth";
+import { sendResetCode, verifyCode } from "@/lib/auth";
 
 // F-09 비밀번호 찾기: 가입한 이메일로 인증번호 받기 → 인증 → 새 비밀번호 설정
 // ?from=my 이면 마이 > 비밀번호 변경에서 온 것 (위쪽 제목, 끝나면 마이로)

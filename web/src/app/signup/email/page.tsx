@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import PasswordRules from "@/components/PasswordRules";
 import TextField from "@/components/TextField";
 import { isEmail, isPassword, isUserName, passwordRules } from "@/lib/validate";
-import { sendEmailCode } from "@/mocks/auth";
+import { sendEmailCode } from "@/lib/auth";
 
 // F-09 이메일로 가입하기 (E1 · E2)
 export default function EmailSignupPage() {

@@ -7,9 +7,8 @@ import Button from "@/components/Button";
 import Checkbox from "@/components/Checkbox";
 import Header from "@/components/Header";
 import TextField from "@/components/TextField";
-import { completeLogin } from "@/lib/auth";
 import { isEmail, isPassword } from "@/lib/validate";
-import { loginWithEmail, sendEmailCode } from "@/mocks/auth";
+import { completeLogin, loginWithEmail, sendEmailCode } from "@/lib/auth";
 
 // F-09 이메일 로그인 (02-D)
 export default function EmailLoginPage() {
