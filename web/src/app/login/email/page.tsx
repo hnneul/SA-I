@@ -63,7 +63,14 @@ export default function EmailLoginPage() {
   return (
     <main className="flex min-h-dvh flex-col">
       <Header back />
-      <div className="flex flex-1 flex-col px-6 pt-4 pb-8">
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!loading) onSubmit();
+        }}
+        className="flex flex-1 flex-col px-6 pt-4 pb-8"
+      >
         <h2 className="px-2 text-[22px] leading-[1.35] font-bold">만나서 반가워요</h2>
         <p className="mt-2 px-2 text-sm leading-[1.5] text-ink-sub">가입한 이메일로 나의 우주에 들어가세요.</p>
 
@@ -119,7 +126,7 @@ export default function EmailLoginPage() {
         </div>
 
         <div className="mt-auto pt-10">
-          <Button disabled={loading} onClick={onSubmit}>
+          <Button type="submit" disabled={loading}>
             로그인
           </Button>
           <p className="mt-4 text-center text-[13px] text-ink">
@@ -129,7 +136,7 @@ export default function EmailLoginPage() {
             </Link>
           </p>
         </div>
-      </div>
+      </form>
     </main>
   );
 }
