@@ -3,16 +3,16 @@
 import type { AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
-export type Result = { ok: true } | { ok: false; message: string };
+export type Result = { ok: true } | { ok: false; message: string; code?: string };
 
 type CodeType = "signup" | "recovery";
 
 function authMessage(error: AuthError, fallback: string) {
   switch (error.code) {
     case "email_not_confirmed":
-      return "이메일 인증을 완료해 주세요.";
+      return "이메일 인증이 아직 안 됐어요.";
     case "invalid_credentials":
-      return "이메일 또는 비밀번호가 맞지 않아요.";
+      return "이메일 또는 비밀번호가 올바르지 않아요.";
     case "user_already_exists":
       return "이미 가입된 이메일이에요.";
     case "over_email_send_rate_limit":
@@ -29,14 +29,14 @@ function authMessage(error: AuthError, fallback: string) {
 }
 
 /** 가입 인증번호 발송. 첫 요청은 signUp, 재전송은 resend를 사용한다. */
-export async function sendEmailCode(params: { email: string; name?: string; password?: string }): Promise<Result> {
+export async function sendEmailCode(params: { email: string; name?: string; password?: string; marketing?: boolean }): Promise<Result> {
   const supabase = createClient();
   const email = params.email.trim();
   const { error } = params.password
     ? await supabase.auth.signUp({
         email,
         password: params.password,
-        options: { data: { name: params.name?.trim() ?? "" } },
+        options: { data: { name: params.name?.trim() ?? "", marketing: !!params.marketing } },
       })
     : await supabase.auth.resend({ type: "signup", email });
 
@@ -54,7 +54,8 @@ export async function verifyCode(email: string, code: string, type: CodeType): P
   return error ? { ok: false, message: authMessage(error, "인증번호가 맞지 않아요. 다시 확인해 주세요.") } : { ok: true };
 }
 
-export async function saveSignupProfile(params: { name: string; marketing: boolean }): Promise<Result> {
+/** 가입 때 계정 metadata에 적어 둔 이름·마케팅 동의를 profiles에 저장한다. */
+export async function saveSignupProfile(): Promise<Result> {
   const supabase = createClient();
   const {
     data: { user },
@@ -68,9 +69,9 @@ export async function saveSignupProfile(params: { name: string; marketing: boole
   const { error } = await supabase.from("profiles").upsert(
     {
       id: user.id,
-      name: params.name.trim(),
+      name: String(user.user_metadata.name ?? "").trim(),
       terms_agreed_at: new Date().toISOString(),
-      marketing_agreed: params.marketing,
+      marketing_agreed: !!user.user_metadata.marketing,
     },
     { onConflict: "id" },
   );
@@ -82,7 +83,7 @@ export async function loginWithEmail(email: string, password: string): Promise<R
   const supabase = createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
 
-  return error ? { ok: false, message: authMessage(error, "로그인하지 못했어요. 잠시 후 다시 시도해 주세요.") } : { ok: true };
+  return error ? { ok: false, code: error.code, message: authMessage(error, "로그인하지 못했어요. 잠시 후 다시 시도해 주세요.") } : { ok: true };
 }
 
 /** 가입 여부를 노출하지 않고 복구 인증번호를 보낸다. */
@@ -109,6 +110,15 @@ export async function resetPassword(password: string): Promise<Result> {
 }
 
 /** 마이 > 계정 > 비밀번호 변경 */
+/** 마이 > 비밀번호 변경 1단계: 현재 비밀번호 확인 (같은 계정으로 다시 로그인해 봄) */
+export async function verifyCurrentPassword(email: string, password: string): Promise<Result> {
+  const supabase = createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (!error) return { ok: true };
+  if (error.code === "invalid_credentials") return { ok: false, message: "현재 비밀번호가 맞지 않아요. 다시 입력해 주세요." };
+  return { ok: false, message: authMessage(error, "비밀번호를 확인하지 못했어요. 다시 시도해 주세요.") };
+}
+
 export async function changePassword(current: string, next: string): Promise<Result> {
   const supabase = createClient();
   const { error } = await supabase.auth.updateUser({

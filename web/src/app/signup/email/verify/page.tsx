@@ -50,16 +50,15 @@ function VerifyEmail() {
       setError(res.message);
       return;
     }
-    const saved = JSON.parse(sessionStorage.getItem("sai-signup") ?? "{}");
-    const profile = await saveSignupProfile({ name: saved.name ?? "", marketing: !!saved.marketing });
+    // 이름·마케팅 동의는 가입 때 계정 metadata에 적어 둠 (로그인 화면에서 넘어와도 그대로 저장)
+    const profile = await saveSignupProfile();
     if (!profile.ok) {
       setLoading(false);
       setError(profile.message);
       return;
     }
-    sessionStorage.removeItem("sai-signup");
     try {
-      const destination = await completeLogin({ method: "email", keepLogin: true, name: saved.name, email });
+      const destination = await completeLogin({ method: "email", keepLogin: true, email });
       router.replace(destination);
     } catch {
       setLoading(false);
