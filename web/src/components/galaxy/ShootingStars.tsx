@@ -29,6 +29,9 @@ const FOG: [string, number, number, number, number, number][] = [
   ["121,207,255", 90, 370, 280, 410, 0.24],
 ];
 
+// 피그마 값보다 안개를 진하게 (1이면 피그마 그대로)
+const FOG_BOOST = 1.5;
+
 export const SHOT_MAX = SHOTS.length;
 
 /** 별똥별 하나: 네 갈래 별 + 오른쪽 위로 32° 꼬리 + 꼬리 시작 점. style 자리가 별 중심 */
@@ -65,7 +68,7 @@ export default function ShootingStars({ count, fresh }: { count: number; fresh?:
             height: `${(h / H) * 100}%`,
             // 안개 k번째는 2k번째 기록부터 짙어져 11번째에 다 참
             opacity: Math.min(1, Math.max(0, (n - 2 * k) / (SHOT_MAX - 2 * k))),
-            background: `radial-gradient(closest-side, rgba(${rgb},${a}), rgba(${rgb},${a * 0.45}) 45%, rgba(${rgb},0))`,
+            background: `radial-gradient(closest-side, rgba(${rgb},${a * FOG_BOOST}), rgba(${rgb},${a * FOG_BOOST * 0.45}) 45%, rgba(${rgb},0))`,
           }}
         />
       ))}
