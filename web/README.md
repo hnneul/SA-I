@@ -1,12 +1,15 @@
 # SA:I 웹 앱
 
-Next.js (App Router) + TypeScript + Tailwind CSS로 만든 풀스택 웹 앱
+Next.js(App Router), TypeScript, Tailwind CSS, Supabase로 만든 웹 앱이다.
+
+프로젝트 소개와 기능 설명, 실행에 필요한 설정은 [루트 README](../README.md)에 정리했다.
 
 ## 실행 방법
 
+루트 README에 따라 설정을 마친 뒤 `web/`에서 아래 명령을 실행하면 된다.
+
 ```bash
-cd web
-npm install
+npm ci
 npm run dev
 ```
 
@@ -18,7 +21,7 @@ web/
 │  ├─ app/          화면(페이지) - 폴더 이름이 곧 주소
 │  │  └─ api/       서버 API (Route Handler)
 │  ├─ components/   여러 화면에서 같이 쓰는 UI
-│  ├─ mocks/        아직 연동 전인 기능의 임시 데이터
+│  ├─ mocks/        실제 API 호출 코드와 고정 데이터 혼재
 │  └─ lib/          Supabase와 공통 코드
 ├─ supabase/         데이터베이스 migration
 ├─ middleware.ts    로그인 세션 갱신
@@ -27,13 +30,13 @@ web/
 
 ## 참고
 
-- 디자인 색상은 `src/app/globals.css`의 `@theme`에 모아 두었어요. (`bg-primary`, `text-logo` 처럼 사용)
-- 캐릭터는 띠(`zodiac`) + 오행(`element`) 두 값으로 정해져요. 경로는 `src/lib/characterAssets.ts`에서 만들어요 (`/rive/fire/dog.riv`, `/images/characters/fire/dog.webp`). 자세한 건 `docs/character-rive.md` 참고.
-- 계정 기능은 Supabase와 연결되어 있고, 사주·부적·운세·은하계 기록은 아직 `src/mocks/`의 임시 데이터와 브라우저 저장소(localStorage)로 보여줘요.
-- 오늘의 부적 그림 16종은 `public/images/talisman/v4/`에 있어요.
-- 사주 맵 화면은 백엔드가 보내 준 글자·문구를 그대로 띄워요. 받는 모양은 `src/lib/sajuMap.ts`, 지금 쓰는 임시 응답은 `src/mocks/sajuMap.ts` (Figma 예시 문구).
-- 챗 위기 상담 카드는 답장에 `crisis: true`가 오면 떠요. 지금은 `src/mocks/chat.ts`에서 단어로 임시 판단해요.
-- API 주소 같은 값은 `.env.local`에 적고, 절대 올리지 않기 (`.env.example` 참고)
+- 디자인 색상은 `src/app/globals.css`의 `@theme`에 모아 둔다.
+- 캐릭터는 일지의 동물(`zodiac`)과 일간의 오행(`element`)으로 정한다. 리소스 경로는 `src/lib/characterAssets.ts`에서 관리한다. [캐릭터 리소스 안내](docs/character-rive.md)를 참고한다.
+- 인증은 Supabase Auth를 사용한다. 사주·캐릭터·부적·은하계·대화 기록은 서버 API를 통해 Supabase에 저장하고, 일부 화면 상태와 기기 설정은 브라우저에 저장한다.
+- `src/mocks/`에는 실제 API 호출 코드와 고정 데이터가 섞여 있다. 인증 코드는 `src/lib/auth.ts`에서 관리한다.
+- 사주 맵 응답 타입은 `src/lib/sajuMap.ts`, 실제 API 호출은 `src/mocks/sajuMap.ts`에 있다.
+- 대화의 안전 확인 흐름은 `src/lib/server/chat.ts`, 함께 쓰는 단계 정의는 `src/lib/chatCrisis.ts`에서 관리한다.
+- 환경변수 예시와 실행 설정은 [루트 README](../README.md#6-설치-및-실행)를 참고한다.
 
 ## 주요 화면 주소
 
