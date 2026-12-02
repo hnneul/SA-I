@@ -114,7 +114,7 @@ function Galaxy() {
   const freshStar = params.get("lit") && s.days[today]?.memo ? lit - 1 : undefined;
 
   // 별자리 완성 (피그마 05): 이번 달 20번째 저장 때 한 번만. 다시 들어오면 쌓인 상태만 보임
-  // play 마지막 점·빛 흐름 → rise 앞으로 떠오름(2.96s) → wait 화면 탭 기다림(5.6s) → guide 제자리로, 별똥별 안내
+  // play 마지막 점·빛 흐름 → rise 앞으로 떠오름(3.64s) → wait 화면 탭 기다림(6.28s) → guide 제자리로, 별똥별 안내
   const [done, setDone] = useState<"" | "play" | "rise" | "wait" | "guide">("");
   useEffect(() => {
     if (!justSaved || monthDays.length !== GOAL) return;
@@ -122,7 +122,8 @@ function Galaxy() {
     if (localStorage.getItem(key)) return;
     localStorage.setItem(key, "1");
     setDone("play");
-    const ts = [setTimeout(() => setDone("rise"), 2960), setTimeout(() => setDone("wait"), 5600)];
+    // 빛 흐름을 피그마(2.32s)보다 느리게 3s로 늘려 이후 연출도 0.68s씩 밀림
+    const ts = [setTimeout(() => setDone("rise"), 3640), setTimeout(() => setDone("wait"), 6280)];
     return () => ts.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justSaved]);
@@ -245,9 +246,10 @@ function Galaxy() {
           </div>
         ) : current ? (
           <>
-            {/* 헤더·칩 높이와 상관없이 화면 정중앙. 헤더 버튼은 눌려야 해서 빈 자리는 터치를 통과시킴 */}
+            {/* 헤더·칩 높이와 상관없이 화면 정중앙. 헤더 버튼은 눌려야 해서 빈 자리는 터치를 통과시킴
+                완성 강조 때는 피그마 E1처럼 안내 문구 아래(맨 위 점 318px)로 내려오며 1.1배 */}
             <div
-              className={`pointer-events-none absolute inset-0 flex items-center justify-center ease-out transition-transform ${risen ? "-translate-y-3 scale-110 duration-[1840ms]" : "duration-[1280ms]"}`}
+              className={`pointer-events-none absolute inset-0 flex items-center justify-center ease-out transition-transform ${risen ? "translate-y-[calc(318px+min(43.2vw,174px)-50%)] scale-110 duration-[1840ms]" : "duration-[1280ms]"}`}
             >
               <div className="pointer-events-auto relative w-[88%] max-w-[360px]">
               {/* 완성 강조 · 은은한 빛 (피그마 02): 민트 12%, 흐림 64px */}
@@ -325,15 +327,13 @@ function Galaxy() {
           <span className="absolute inset-x-6 top-[194px] block text-[22px] leading-[1.35] font-bold text-[#f1fbf9]">{starName(current)}가 완성됐어요</span>
           <span className="absolute inset-x-6 top-[236px] block text-[14px] leading-[1.5] text-[#cbd4d2]">기록이 모여 하나의 별자리가 되었어요.</span>
           <span className="absolute inset-x-0 bottom-0 block h-[176px]" style={{ background: "linear-gradient(to bottom, rgba(0,21,29,0), rgba(0,21,29,0.4))" }} />
-          <span className={`absolute inset-x-6 bottom-[59px] block text-[14px] leading-[1.5] text-[#f1fbf9]/75 transition-opacity ${done === "wait" ? "opacity-100" : "opacity-0"}`}>
-            화면을 눌러 계속
-          </span>
+          <span className={`${tapHint} transition-opacity ${done === "wait" ? "opacity-100" : "opacity-0"}`}>화면을 눌러 계속</span>
         </button>
       )}
       {guideReady && !sheet && (
         // 03엔 탭 안내가 없지만 누를 줄 알 수 있게 02의 「화면을 눌러 계속」을 그대로 씀
         <button type="button" onClick={() => setSheet(true)} className="absolute inset-0 z-20 animate-[fade-in_.6s_ease-out]">
-          <span className="absolute inset-x-6 bottom-[59px] block text-center text-[14px] leading-[1.5] text-[#f1fbf9]/75">화면을 눌러 계속</span>
+          <span className={tapHint}>화면을 눌러 계속</span>
         </button>
       )}
       {mode === "saving" && current && (
@@ -374,6 +374,10 @@ function Galaxy() {
     </main>
   );
 }
+
+// 「화면을 눌러 계속」 (피그마 E1 화면 탭 안내): 채우기 없는 알약 유리(빛 -45°), 아래에서 43px
+const tapHint =
+  "absolute inset-x-6 bottom-[43px] flex h-[53px] items-center justify-center rounded-full bg-[#232323]/20 text-[14px] leading-[1.5] text-[#f1fbf9]/75 shadow-[inset_1px_1px_0_rgba(255,255,255,0.45),inset_-1px_-1px_0_rgba(255,255,255,0.12)] backdrop-blur-[4px]";
 
 function GlassButton({ children, onClick, className = "", disabled = false }: { children: React.ReactNode; onClick: () => void; className?: string; disabled?: boolean }) {
   return (

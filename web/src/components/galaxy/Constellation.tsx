@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Zodiac } from "@/lib/characters";
 import { CONSTELLATIONS } from "@/lib/constellations";
 
@@ -15,7 +15,7 @@ type Props = {
   freshStar?: number;
   /** 켜진 별을 누르면 그날 조각 보기 (켜지는 순서 기준). 없으면 누를 수 없는 그림 */
   starLinks?: { label: string; date: string; onClick: () => void }[];
-  /** 별자리 완성 연출 (피그마 05): 0.8s부터 윤곽 점을 따라 빛이 지나가고, 3.2s에 큰 별이 한 번 밝아짐 */
+  /** 별자리 완성 연출 (피그마 05): 0.8s부터 3s 동안 윤곽 점을 따라 빛이 지나가고, 3.88s에 큰 별이 한 번 밝아짐 */
   celebrate?: boolean;
   className?: string;
 };
@@ -42,11 +42,19 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
   // 큰 별마다 가장 가까운 점 → 그 점이 이어진 순서대로 켜지고, 안 켜진 별은 그 점까지 이어지면 작은 점으로 보임
   const near = stars.map(([x, y]) => dots.reduce((b, [dx, dy], i) => ((dx - x) ** 2 + (dy - y) ** 2 < (dots[b][0] - x) ** 2 + (dots[b][1] - y) ** 2 ? i : b), 0));
   const order = stars.map((_, i) => i).sort((a, b) => near[a] - near[b]);
+  // 완성 빛은 바깥 윤곽 점만 따라 돎: 점 순서 번호(-1이면 안쪽 점)
+  const edge = useMemo(() => {
+    if (!celebrate) return [];
+    const flags = outerDots(dots);
+    let j = 0;
+    return flags.map((f) => (f ? j++ : -1));
+  }, [celebrate, dots]);
+  const edgeCount = Math.max(1, ...edge);
   const rise = (i: number) => {
     const a = [];
     if (i >= fa && i < fb) a.push(`dot-glow 1.2s cubic-bezier(.22,1,.36,1) ${(i - fa) * step}s both`);
-    // 빛 흐름 0.8~3.12s: 점 순서대로 0.5s씩 (채움 없이 원래 밝기로 돌아옴)
-    if (celebrate) a.push(`dot-flow .5s ease-in-out ${0.8 + (i / Math.max(1, n - 1)) * 1.82}s`);
+    // 빛 흐름 0.8~3.8s (피그마 2.32s보다 느리게): 바깥 윤곽 점 순서대로 0.5s씩 (채움 없이 원래 밝기로 돌아옴)
+    if (celebrate && edge[i] >= 0) a.push(`dot-flow .5s ease-in-out ${0.8 + (edge[i] / edgeCount) * 2.5}s`);
     return a.length ? { style: { transformBox: "fill-box" as const, transformOrigin: "center", animation: a.join(",") } } : {};
   };
 
@@ -71,6 +79,8 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
         const [x, y, r] = stars[si];
         if (i >= on) return near[si] < n ? <circle key={`s${i}`} cx={x} cy={y} r={r * 0.55} fill="#dde3ff" opacity={0.6} {...rise(near[si])} /> : null;
         const isNew = i === freshStar;
+        // 눈(큰 별 0·1번)까지 번쩍이면 무서워 보여서 완성 빛에서 뺌
+        const glow = celebrate && si > 1;
         const link = starLinks?.[i];
         return (
           <g
@@ -98,8 +108,8 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
             {/* 브라우저 기본 테두리 대신, 키보드로 고를 때만 얇은 원 */}
             {link && <circle cx={x} cy={y} r={r * 2.2} fill="none" stroke="#fff" strokeWidth={0.6} className="opacity-0 group-focus-visible:opacity-100" />}
             <g
-              className={isNew ? "animate-[star-bloom_1.8s_cubic-bezier(.22,1,.36,1)_.9s_both]" : celebrate ? "animate-[star-glow_2.24s_ease-in-out_3.2s]" : ""}
-              style={isNew || celebrate ? { transformBox: "fill-box", transformOrigin: "center" } : undefined}
+              className={isNew ? "animate-[star-bloom_1.8s_cubic-bezier(.22,1,.36,1)_.9s_both]" : glow ? "animate-[star-glow_2.24s_ease-in-out_3.88s]" : ""}
+              style={isNew || glow ? { transformBox: "fill-box", transformOrigin: "center" } : undefined}
             >
               <circle cx={x} cy={y} r={r * 1.9} fill={`url(#${gid}g)`} />
               <circle cx={x} cy={y} r={r * 0.75} fill="#fff" />
@@ -131,4 +141,29 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
       )}
     </div>
   );
+}
+
+/** 바깥 윤곽 점 찾기: 점을 반지름 3.6만큼 부풀려 그림 둘레를 막고, 바깥에서 빈칸을 채워 들어가 닿는 점만 윤곽 (얼굴·안쪽 선은 못 닿음) */
+function outerDots(dots: readonly (readonly number[])[], R = 3.6, T = 4.8) {
+  const N = 112, o = 6;
+  const blocked = new Uint8Array(N * N), seen = new Uint8Array(N * N);
+  for (const [dx, dy] of dots)
+    for (let y = Math.max(0, Math.floor(dy + o - R)); y <= Math.min(N - 1, dy + o + R); y++)
+      for (let x = Math.max(0, Math.floor(dx + o - R)); x <= Math.min(N - 1, dx + o + R); x++)
+        if ((dx + o - x) ** 2 + (dy + o - y) ** 2 < R * R) blocked[y * N + x] = 1;
+  const q = [0];
+  seen[0] = 1;
+  while (q.length) {
+    const c = q.pop()!, x = c % N, y = (c - x) / N;
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      const k = ny * N + nx;
+      if (nx >= 0 && ny >= 0 && nx < N && ny < N && !seen[k] && !blocked[k]) (seen[k] = 1), q.push(k);
+    }
+  }
+  return dots.map(([dx, dy]) => {
+    for (let y = Math.max(0, Math.floor(dy + o - T)); y <= Math.min(N - 1, dy + o + T); y++)
+      for (let x = Math.max(0, Math.floor(dx + o - T)); x <= Math.min(N - 1, dx + o + T); x++)
+        if (seen[y * N + x] && (dx + o - x) ** 2 + (dy + o - y) ** 2 <= T * T) return true;
+    return false;
+  });
 }
