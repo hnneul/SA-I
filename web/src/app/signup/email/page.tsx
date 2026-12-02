@@ -7,7 +7,7 @@ import Button from "@/components/Button";
 import Header from "@/components/Header";
 import PasswordRules from "@/components/PasswordRules";
 import TextField from "@/components/TextField";
-import { isEmail, isPassword, isUserName, passwordRules, userNameError } from "@/lib/validate";
+import { isEmail, isPassword, isUserName, passwordRules } from "@/lib/validate";
 import { sendEmailCode } from "@/mocks/auth";
 
 // F-09 이메일로 가입하기 (E1 · E2)
@@ -22,8 +22,7 @@ export default function EmailSignupPage() {
   const [submitError, setSubmitError] = useState("");
 
   // 입력을 시작한 칸만 에러 표시
-  const nameError = userNameError(name);
-  const emailError = email && !isEmail(email) ? "이메일 형식을 확인해 주세요" : undefined;
+  const emailError = email && !isEmail(email) ? "이메일 형식을 확인해 주세요." : undefined;
   const match = confirm === password;
   const rules = passwordRules(password);
 
@@ -55,8 +54,8 @@ export default function EmailSignupPage() {
             autoComplete="name"
             value={name}
             onChange={setName}
-            error={nameError}
-            hint="한글·영문·숫자 1~8자"
+            invalid={!!name.trim() && !isUserName(name)}
+            below={<PasswordRules value={name} items={[{ ok: isUserName(name), label: "한글·영문·숫자 1~8자" }]} />}
           />
           <TextField
             aria-label="이메일"

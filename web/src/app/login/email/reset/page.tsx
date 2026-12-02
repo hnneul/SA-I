@@ -6,9 +6,8 @@ import Button from "@/components/Button";
 import Header from "@/components/Header";
 import PasswordRules from "@/components/PasswordRules";
 import TextField from "@/components/TextField";
-import { completeLogin } from "@/lib/auth";
 import { passwordRules } from "@/lib/validate";
-import { resetPassword } from "@/mocks/auth";
+import { logout, resetPassword } from "@/mocks/auth";
 
 // F-09 새 비밀번호 설정 (비밀번호 찾기 인증 후)
 function ResetPassword() {
@@ -23,7 +22,7 @@ function ResetPassword() {
 
   const rules = passwordRules(pw);
   const match = !!confirm && confirm === pw;
-  const valid = rules.mix && rules.length && rules.different && match;
+  const valid = rules.mix && rules.length && match;
 
   const onSubmit = async () => {
     setLoading(true);
@@ -33,17 +32,9 @@ function ResetPassword() {
       setServerError(res.message);
       return;
     }
-    if (fromMy) {
-      router.replace("/my/account/password/done");
-      return;
-    }
-    try {
-      const destination = await completeLogin({ method: "email", keepLogin: true, email });
-      router.replace(destination);
-    } catch {
-      setLoading(false);
-      setServerError("사용자 정보를 불러오지 못했어요. 다시 시도해 주세요.");
-    }
+    // 로그인에서 왔으면 복구 세션을 끊고 완료 화면에서 로그인 화면으로 보냄 (E4-M3)
+    if (!fromMy) await logout();
+    router.replace(fromMy ? "/my/account/password/done" : "/my/account/password/done?from=login");
   };
 
   return (
@@ -78,7 +69,6 @@ function ResetPassword() {
                 items={[
                   { ok: rules.mix, label: "영문·숫자 포함" },
                   { ok: rules.length, label: "8자 이상" },
-                  { ok: rules.different, label: "이전 비밀번호와 다르게" },
                 ]}
               />
             }
@@ -98,7 +88,7 @@ function ResetPassword() {
 
         <div className="mt-auto pt-8">
           <Button disabled={!valid || loading} onClick={onSubmit}>
-            {fromMy ? "비밀번호 변경" : "비밀번호 변경하고 로그인"}
+            비밀번호 변경
           </Button>
         </div>
       </div>
