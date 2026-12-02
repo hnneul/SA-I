@@ -15,12 +15,14 @@ type Props = {
   freshStar?: number;
   /** 켜진 별을 누르면 그날 조각 보기 (켜지는 순서 기준). 없으면 누를 수 없는 그림 */
   starLinks?: { label: string; date: string; onClick: () => void }[];
+  /** 별자리 완성 연출 (피그마 05): 0.8s부터 윤곽 점을 따라 빛이 지나가고, 3.2s에 큰 별이 한 번 밝아짐 */
+  celebrate?: boolean;
   className?: string;
 };
 
 // 십이지신 별자리 (Figma "09 은하계 · ○ 완료"): 점이 이어져 캐릭터 모양이 되고, 조각을 남길수록 큰 별이 켜짐
 // 오늘 생긴 점·별은 제자리에서 은은하게 빛나며 켜짐
-export default function Constellation({ zodiac, shown, lit, freshDots, freshStar, starLinks, className = "" }: Props) {
+export default function Constellation({ zodiac, shown, lit, freshDots, freshStar, starLinks, celebrate, className = "" }: Props) {
   const gid = useId();
   // 날짜 말풍선을 띄운 별 (켜지는 순서 기준). 마우스 올리기·키보드 포커스·폰 첫 탭
   const [tip, setTip] = useState<number | null>(null);
@@ -40,13 +42,13 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
   // 큰 별마다 가장 가까운 점 → 그 점이 이어진 순서대로 켜지고, 안 켜진 별은 그 점까지 이어지면 작은 점으로 보임
   const near = stars.map(([x, y]) => dots.reduce((b, [dx, dy], i) => ((dx - x) ** 2 + (dy - y) ** 2 < (dots[b][0] - x) ** 2 + (dots[b][1] - y) ** 2 ? i : b), 0));
   const order = stars.map((_, i) => i).sort((a, b) => near[a] - near[b]);
-  const rise = (i: number) =>
-    i >= fa && i < fb
-      ? {
-          className: "animate-[dot-glow_1.2s_cubic-bezier(.22,1,.36,1)_both]",
-          style: { transformBox: "fill-box" as const, transformOrigin: "center", animationDelay: `${(i - fa) * step}s` },
-        }
-      : {};
+  const rise = (i: number) => {
+    const a = [];
+    if (i >= fa && i < fb) a.push(`dot-glow 1.2s cubic-bezier(.22,1,.36,1) ${(i - fa) * step}s both`);
+    // 빛 흐름 0.8~3.12s: 점 순서대로 0.5s씩 (채움 없이 원래 밝기로 돌아옴)
+    if (celebrate) a.push(`dot-flow .5s ease-in-out ${0.8 + (i / Math.max(1, n - 1)) * 1.82}s`);
+    return a.length ? { style: { transformBox: "fill-box" as const, transformOrigin: "center", animation: a.join(",") } } : {};
+  };
 
   const tipStar = tip !== null && tip < on ? stars[order[tip]] : null;
 
@@ -96,8 +98,8 @@ export default function Constellation({ zodiac, shown, lit, freshDots, freshStar
             {/* 브라우저 기본 테두리 대신, 키보드로 고를 때만 얇은 원 */}
             {link && <circle cx={x} cy={y} r={r * 2.2} fill="none" stroke="#fff" strokeWidth={0.6} className="opacity-0 group-focus-visible:opacity-100" />}
             <g
-              className={isNew ? "animate-[star-bloom_1.8s_cubic-bezier(.22,1,.36,1)_.9s_both]" : ""}
-              style={isNew ? { transformBox: "fill-box", transformOrigin: "center" } : undefined}
+              className={isNew ? "animate-[star-bloom_1.8s_cubic-bezier(.22,1,.36,1)_.9s_both]" : celebrate ? "animate-[star-glow_2.24s_ease-in-out_3.2s]" : ""}
+              style={isNew || celebrate ? { transformBox: "fill-box", transformOrigin: "center" } : undefined}
             >
               <circle cx={x} cy={y} r={r * 1.9} fill={`url(#${gid}g)`} />
               <circle cx={x} cy={y} r={r * 0.75} fill="#fff" />

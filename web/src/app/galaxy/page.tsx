@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import Constellation from "@/components/galaxy/Constellation";
 import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
+import ShootingStars, { Shot } from "@/components/galaxy/ShootingStars";
 import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
 import { ZODIAC_LABEL, type Zodiac } from "@/lib/characters";
 import { CONSTELLATIONS } from "@/lib/constellations";
@@ -112,12 +113,30 @@ function Galaxy() {
   const freshDots: [number, number] | undefined = justSaved ? [dotsFor(monthDays.length - 1), shown] : undefined;
   const freshStar = params.get("lit") && s.days[today]?.memo ? lit - 1 : undefined;
 
-  // 저장 직후: 점이 생길 때 토스트로 알리고, 점·빛 고리가 끝난 뒤 아래 시트
+  // 별자리 완성 (피그마 05): 이번 달 20번째 저장 때 한 번만. 다시 들어오면 쌓인 상태만 보임
+  // play 마지막 점·빛 흐름 → rise 앞으로 떠오름(2.96s) → wait 화면 탭 기다림(5.6s) → guide 제자리로, 별똥별 안내
+  const [done, setDone] = useState<"" | "play" | "rise" | "wait" | "guide">("");
+  useEffect(() => {
+    if (!justSaved || monthDays.length !== GOAL) return;
+    const key = `galaxy-complete-${month}`;
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    setDone("play");
+    const ts = [setTimeout(() => setDone("rise"), 2960), setTimeout(() => setDone("wait"), 5600)];
+    return () => ts.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [justSaved]);
+  const risen = done === "rise" || done === "wait";
+  // 완성 후 기록 수 = 별똥별 수 (최대 11)
+  const afterDone = monthDays.length - GOAL;
+
+  // 저장 직후: 점이 생길 때 토스트로 알리고, 점·빛 고리가 끝난 뒤 아래 시트 (완성 연출 중엔 안 띄움)
   const [sheet, setSheet] = useState(false);
   useEffect(() => {
-    if (!justSaved) return;
+    if (!justSaved || monthDays.length === GOAL) return;
     const t = setTimeout(() => setSheet(true), 2600);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justSaved]);
 
   const [choosing, setChoosing] = useState(false);
@@ -168,6 +187,14 @@ function Galaxy() {
       <div
         className={`flex min-h-0 flex-1 flex-col ${leaving ? "animate-[fade-out_.5s_ease-in_forwards]" : "animate-[focus-in_1s_cubic-bezier(.2,.7,.2,1)_.15s_both] motion-reduce:animate-[fade-in_.6s_ease-out_both]"}`}
       >
+        {current && afterDone >= 0 && <ShootingStars count={afterDone} fresh={justSaved} />}
+        {/* 완성 강조: 배경 42% 어둡게 (별자리는 선명하게 위에) */}
+        <div
+          className={`pointer-events-none absolute inset-0 bg-black transition-opacity ${risen ? "opacity-[.42] duration-[1840ms]" : "opacity-0 duration-[1280ms]"}`}
+          aria-hidden="true"
+        />
+        {/* 완성 강조 중 위쪽 UI는 흐리고 옅게 */}
+        <div className={`relative flex shrink-0 flex-col transition-[filter,opacity] ${risen ? "opacity-25 blur-[4px] duration-[1840ms]" : "duration-[1280ms]"}`}>
         <header className="relative flex h-14 shrink-0 items-center px-4">
           <button
             type="button"
@@ -191,6 +218,7 @@ function Galaxy() {
             이번 달 별자리 · {starName(current)}
           </p>
         )}
+        </div>
 
         {failed ? (
           <div className="mt-[30dvh] flex flex-col items-center px-6 text-center" role="alert">
@@ -217,9 +245,12 @@ function Galaxy() {
         ) : current ? (
           <>
             {/* 헤더·칩 높이와 상관없이 화면 정중앙. 헤더 버튼은 눌려야 해서 빈 자리는 터치를 통과시킴 */}
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div
+              className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-transform ${risen ? "-translate-y-3 scale-110 duration-[1840ms]" : "duration-[1280ms]"}`}
+            >
               <Constellation
                 zodiac={current}
+                celebrate={done === "play" || risen}
                 shown={shown}
                 lit={lit}
                 freshDots={freshDots}
@@ -260,6 +291,38 @@ function Galaxy() {
           </div>
         )}
       </div>
+
+      {(risen || done === "guide") && current && (
+        <button
+          type="button"
+          disabled={done !== "wait"}
+          onClick={() => setDone("guide")}
+          className={`absolute inset-0 z-20 text-center transition-opacity ${risen ? "opacity-100 duration-[1840ms]" : "pointer-events-none opacity-0 duration-[1280ms]"}`}
+        >
+          <span className="absolute inset-x-6 top-[161px] block text-[13px] font-medium text-logo">스무 번의 하루가 모여</span>
+          <span className="absolute inset-x-6 top-[194px] block text-[22px] leading-[1.35] font-bold text-[#f1fbf9]">{starName(current)}가 완성됐어요</span>
+          <span className="absolute inset-x-6 top-[236px] block text-[14px] leading-[1.5] text-[#cbd4d2]">기록이 모여 하나의 별자리가 되었어요.</span>
+          <span className="absolute inset-x-0 bottom-0 block h-[176px]" style={{ background: "linear-gradient(to bottom, rgba(0,21,29,0), rgba(0,21,29,0.4))" }} />
+          <span className={`absolute inset-x-6 bottom-[59px] block text-[14px] leading-[1.5] text-[#f1fbf9]/75 transition-opacity ${done === "wait" ? "opacity-100" : "opacity-0"}`}>
+            화면을 눌러 계속
+          </span>
+        </button>
+      )}
+      {/* 별똥별 안내: 제자리로 돌아온 뒤 별자리 위 오른쪽에 유리 말풍선 + 노란 별똥별 미리보기 */}
+      {done === "guide" && (
+        <div className="pointer-events-none absolute inset-0 animate-[fade-in_.6s_ease-out_1.28s_both]" aria-live="polite">
+          <Shot color="#fff29a" x={258} y={315} tail={122} />
+          <p
+            className="absolute w-[224px] rounded-[16px] border border-white/30 bg-white/[.04] px-4 py-3.5 text-center text-[14px] leading-[1.5] text-[#f1fbf9] backdrop-blur-[4px]"
+            style={{ left: `${(126 / 402) * 100}%`, top: `${(228 / 874) * 100}%` }}
+          >
+            다음 기록부터는
+            <br />
+            별똥별이 되어 쌓여요.
+            <span className="absolute top-full left-[124px] border-x-[8px] border-t-[9px] border-x-transparent border-t-white/30" />
+          </p>
+        </div>
+      )}
 
       {mode === "saving" && current && (
         <p className="sr-only" aria-live="polite">
