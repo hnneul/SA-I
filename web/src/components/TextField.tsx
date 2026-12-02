@@ -23,8 +23,6 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & 
   below?: ReactNode;
   /** 문구 없이 테두리만 빨간색 (조건 목록이 대신 알려 줄 때) */
   invalid?: boolean;
-  /** v3 크기: 높이 56·모서리 20·글자 16 (마이 하위 화면) */
-  lg?: boolean;
 };
 
 export default function TextField({
@@ -39,7 +37,6 @@ export default function TextField({
   revealStyle = "text",
   below,
   invalid,
-  lg,
   type = "text",
   className = "",
   ...rest
@@ -48,28 +45,17 @@ export default function TextField({
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
-  // 에러면 빨간 테두리. lg(v3)는 입력 중인 칸만 청록 · 글자만 있으면 진한 회색, 기존 크기는 입력이 있거나 포커스면 민트
-  const border =
-    error || invalid
-      ? "border-error"
-      : lg
-        ? focused
-          ? "border-[1.5px] border-primary"
-          : value
-            ? "border-ink-muted"
-            : "border-line"
-        : focused || value
-          ? "border-primary"
-          : "border-line";
+  // v3: 에러면 빨간 테두리, 입력 중인 칸만 청록, 글자만 있으면 진한 회색
+  const border = error || invalid ? "border-error" : focused ? "border-[1.5px] border-primary" : value ? "border-ink-muted" : "border-line";
 
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className={lg ? "mb-2 block px-2 text-sm font-medium text-ink-sub" : "mb-1.5 block text-[13px] text-ink-sub"}>
+        <label htmlFor={id} className="mb-2 block px-2 text-sm font-medium text-ink-sub">
           {label}
         </label>
       )}
-      <div className={`flex items-center border bg-white transition-colors ${lg ? "h-14 rounded-[20px] px-3" : "h-[52px] rounded-[10px] px-4"} ${border}`}>
+      <div className={`flex items-center border bg-white transition-colors h-14 rounded-[20px] px-3 ${border}`}>
         <input
           id={id}
           value={value}
@@ -78,7 +64,7 @@ export default function TextField({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           aria-invalid={!!error}
-          className={`min-w-0 flex-1 bg-transparent text-ink outline-none ${lg ? "text-base placeholder:text-ink-sub" : "text-[15px] placeholder:text-ink-muted"}`}
+          className={`min-w-0 flex-1 bg-transparent text-ink outline-none text-base placeholder:text-ink-sub`}
           {...rest}
         />
         {/* 눈 아이콘: 회색. 미입력·숨김 = 사선 눈(미입력은 누를 수 없음) · 공개 = 열린 눈 */}
@@ -95,10 +81,10 @@ export default function TextField({
         )}
         {right}
       </div>
-      {error && <p className={lg ? "mt-2 px-2 text-[13px] font-medium text-error" : "mt-1.5 text-xs font-medium text-error"}>{error}</p>}
+      {error && <p className="mt-2 px-2 text-[13px] font-medium text-error">{error}</p>}
       {below}
       {!error && !below && hint && (
-        <p className={lg ? "mt-2 px-2 text-[13px] leading-[1.4] font-medium text-ink-muted" : "mt-1.5 text-xs text-ink-muted"}>
+        <p className="mt-2 px-2 text-[13px] leading-[1.4] font-medium text-ink-muted">
           {hint}
           {hintOk && " ✓"}
         </p>

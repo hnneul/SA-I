@@ -30,7 +30,7 @@ export default function CodeInput({ value, onChange, length = 6, error }: CodeIn
         {Array.from({ length }).map((_, i) => (
           <div
             key={i}
-            className={`flex h-[52px] flex-1 items-center justify-center rounded-[10px] border bg-white text-lg font-semibold ${
+            className={`flex h-14 flex-1 items-center justify-center rounded-[20px] border bg-white text-lg font-semibold ${
               error ? "border-error" : i === active && value.length < length ? "border-[1.5px] border-primary" : "border-line"
             }`}
           >

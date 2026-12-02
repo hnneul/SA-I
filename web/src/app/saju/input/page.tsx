@@ -10,7 +10,7 @@ import GenderChips, { ExperienceChips } from "@/components/saju/GenderChips";
 import { getState, submitSaju, type Gender, type SajuExperience } from "@/lib/store";
 import { isUnder14 } from "@/lib/validate";
 
-// F-01 나의 사주를 알려주세요 (03) - 생년월일 · 태어난 시간 · 태어난 곳 · 성별 · 사주 경험
+// F-01 나의 사주를 알려 주세요 (03) - 생년월일 · 태어난 시간 · 태어난 곳 · 성별 · 사주 경험
 export default function SajuInputPage() {
   const router = useRouter();
   const saved = getState().saju;
@@ -68,7 +68,7 @@ export default function SajuInputPage() {
     <main className="flex min-h-dvh flex-col">
       <Header />
       <div className="flex flex-1 flex-col px-5 pt-2 pb-8">
-        <h2 className="text-[20px] font-bold">나의 사주를 알려주세요</h2>
+        <h2 className="text-[20px] font-bold">나의 사주를 알려 주세요</h2>
         <p className="mt-1.5 text-[13px] text-ink-sub">입력한 정보는 사주 풀이에만 사용해요.</p>
 
         <div className="mt-6">
@@ -78,7 +78,7 @@ export default function SajuInputPage() {
         <span className={`${fieldLabel} mt-6`}>성별</span>
         <GenderChips value={gender} onChange={setGender} />
 
-        <p className="mt-6 mb-2 text-[13px] text-ink">맞춤 풀이를 위해 사주 경험을 알려주세요.</p>
+        <p className="mt-6 mb-2 text-[13px] text-ink">맞춤 풀이를 위해 사주 경험을 알려 주세요.</p>
         <ExperienceChips value={experience} onChange={setExperience} />
 
         <div className="mt-auto pt-8">

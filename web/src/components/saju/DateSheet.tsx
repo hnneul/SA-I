@@ -49,7 +49,7 @@ export default function DateSheet({ open, initial, onClose, onDone }: DateSheetP
 
   return (
     <BottomSheet open={open} onClose={onClose}>
-      <h2 className="pl-2 text-[22px] leading-[1.35] font-bold">생년월일을 알려주세요</h2>
+      <h2 className="pl-2 text-[22px] leading-[1.35] font-bold">생년월일을 알려 주세요</h2>
 
       <div className="mt-4 flex gap-2" role="radiogroup" aria-label="달력 기준">
         {(["solar", "lunar"] as const).map((c) => (

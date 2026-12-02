@@ -32,13 +32,13 @@ export default function AgreeGroup({ value, onChange }: AgreeGroupProps) {
   const all = ITEMS.every((i) => value[i.key]);
   return (
     <div>
-      <Checkbox bold checked={all} onChange={(c) => onChange({ age: c, terms: c, privacy: c, marketing: c })}>
+      <Checkbox bold className="h-6" checked={all} onChange={(c) => onChange({ age: c, terms: c, privacy: c, marketing: c })}>
         전체 동의
       </Checkbox>
       <div className="my-3 h-px bg-line/70" />
       <div className="space-y-3">
         {ITEMS.map((i) => (
-          <div key={i.key} className="flex items-center">
+          <div key={i.key} className="flex h-6 items-center">
             <Checkbox className="flex-1" checked={value[i.key]} onChange={(c) => onChange({ ...value, [i.key]: c })}>
               {i.label}
             </Checkbox>
@@ -50,7 +50,6 @@ export default function AgreeGroup({ value, onChange }: AgreeGroupProps) {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[11px] leading-5 text-ink-muted">만 14세 미만은 가입할 수 없어요. 개인정보 처리방침은 마이 › 약관 및 정책에서 볼 수 있어요.</p>
 
       <BottomSheet open={!!doc} onClose={() => setDoc(null)}>
         {doc && (

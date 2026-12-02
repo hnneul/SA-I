@@ -59,7 +59,7 @@ export default function NotificationsPage() {
             <p className="text-sm leading-[1.5] text-ink-sub">
               휴대폰 설정에서 SA:I 알림이 꺼져 있어요.
               <br />
-              {"설정 > 알림 > SA:I에서 알림을 켜 주세요."}
+              {"설정 › 알림 › SA:I에서 알림을 켜 주세요."}
             </p>
           </div>
         )}

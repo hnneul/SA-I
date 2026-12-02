@@ -8,7 +8,7 @@ import TextField from "@/components/TextField";
 import { InfoIcon } from "@/components/icons";
 import { useCountdown } from "@/lib/useCountdown";
 import { isEmail } from "@/lib/validate";
-import { sendResetCode, verifyCode } from "@/mocks/auth";
+import { sendResetCode, verifyCode } from "@/lib/auth";
 
 // F-09 비밀번호 찾기: 가입한 이메일로 인증번호 받기 → 인증 → 새 비밀번호 설정
 // ?from=my 이면 마이 > 비밀번호 변경에서 온 것 (위쪽 제목, 끝나면 마이로)
@@ -24,6 +24,7 @@ function FindPassword() {
   const timer = useCountdown(0);
   const resendLock = useCountdown(0);
   const expired = sent && timer.left === 0;
+  const expiredMsg = "입력 시간이 지났어요. 인증번호를 다시 받아 주세요.";
 
   const onSend = async () => {
     if (!isEmail(email)) {
@@ -47,10 +48,6 @@ function FindPassword() {
   };
 
   const onVerify = async () => {
-    if (expired) {
-      setCodeError("입력 시간이 지났어요. 인증번호를 다시 받아 주세요.");
-      return;
-    }
     setLoading(true);
     const res = await verifyCode(email, code, "recovery");
     setLoading(false);
@@ -71,7 +68,6 @@ function FindPassword() {
 
         <div className="mt-6 space-y-4">
           <TextField
-            lg
             label="이메일"
             type="email"
             inputMode="email"
@@ -101,7 +97,6 @@ function FindPassword() {
           />
           <div>
             <TextField
-              lg
               label="인증번호"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -112,7 +107,7 @@ function FindPassword() {
                 setCode(v.replace(/\D/g, "").slice(0, 6));
                 setCodeError("");
               }}
-              error={codeError || undefined}
+              error={codeError || (expired ? expiredMsg : undefined)}
             />
             {sent && (
               <>
@@ -133,11 +128,9 @@ function FindPassword() {
                 <div className="mt-6 flex gap-2 rounded-[20px] border border-line p-4">
                   <InfoIcon className="h-5 w-5 shrink-0 text-primary" />
                   <p className="text-sm leading-[1.5] text-ink-sub">
-                    이메일이 수신되지 않은 경우
+                    메일이 오지 않으면 스팸 메일함을 확인하거나,
                     <br />
-                    스팸 메일함을 살펴보시거나
-                    <br />
-                    입력한 메일이 맞는지 다시 확인해 주세요.
+                    입력한 이메일이 맞는지 다시 확인해 주세요.
                   </p>
                 </div>
               </>
@@ -146,7 +139,7 @@ function FindPassword() {
         </div>
 
         <div className="mt-auto pt-8">
-          <Button disabled={!sent || code.length < 6 || loading || !!codeError} onClick={onVerify}>
+          <Button disabled={!sent || expired || code.length < 6 || loading || !!codeError} onClick={onVerify}>
             인증 완료
           </Button>
         </div>

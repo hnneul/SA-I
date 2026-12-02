@@ -6,9 +6,8 @@ import { Suspense, useState } from "react";
 import Button from "@/components/Button";
 import CodeInput from "@/components/CodeInput";
 import Header from "@/components/Header";
-import { completeLogin } from "@/lib/auth";
 import { useCountdown } from "@/lib/useCountdown";
-import { saveSignupProfile, sendEmailCode, verifyCode } from "@/mocks/auth";
+import { completeLogin, saveSignupProfile, sendEmailCode, verifyCode } from "@/lib/auth";
 
 // F-09 이메일 인증 (E3 · E4, 인증번호 재전송)
 function VerifyEmail() {
@@ -50,16 +49,15 @@ function VerifyEmail() {
       setError(res.message);
       return;
     }
-    const saved = JSON.parse(sessionStorage.getItem("sai-signup") ?? "{}");
-    const profile = await saveSignupProfile({ name: saved.name ?? "", marketing: !!saved.marketing });
+    // 이름·마케팅 동의는 가입 때 계정 metadata에 적어 둠 (로그인 화면에서 넘어와도 그대로 저장)
+    const profile = await saveSignupProfile();
     if (!profile.ok) {
       setLoading(false);
       setError(profile.message);
       return;
     }
-    sessionStorage.removeItem("sai-signup");
     try {
-      const destination = await completeLogin({ method: "email", keepLogin: true, name: saved.name, email });
+      const destination = await completeLogin({ method: "email", keepLogin: true, email });
       router.replace(destination);
     } catch {
       setLoading(false);
@@ -70,7 +68,7 @@ function VerifyEmail() {
   return (
     <main className="flex min-h-dvh flex-col">
       <Header back />
-      <div className="relative flex flex-1 flex-col px-5 pb-8">
+      <div className="relative flex flex-1 flex-col px-6 pb-8">
         <Image src="/images/mascot/letter.webp" alt="" width={120} height={120} className="mx-auto mt-14 w-[150px]" priority />
         <h2 className="mt-5 text-center text-[22px] font-bold">이메일을 확인해주세요</h2>
         <p className="mt-2 text-center text-[14px] leading-[1.55] text-ink-sub">

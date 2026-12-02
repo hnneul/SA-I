@@ -81,7 +81,6 @@ export default function ProfilePage() {
           }}
         />
         <TextField
-          lg
           className="mt-6"
           label="내 이름"
           value={userName}
@@ -90,12 +89,11 @@ export default function ProfilePage() {
             setFailed(null);
           }}
           error={userNameError(userName)}
-          hint="한글·영문·숫자로 8자까지 쓸 수 있어요."
+          hint="한글·영문·숫자 1~8자"
           right={<span className="ml-2 text-sm text-ink-muted tabular-nums">{userName.length}/8</span>}
         />
         {s.character && (
           <TextField
-            lg
             className="mt-6"
             label="캐릭터 이름"
             value={name}

@@ -32,7 +32,7 @@ export default function DatePicker({ initial, onBack, onDone }: DatePickerProps)
     <div className="fixed inset-0 z-30 mx-auto flex max-w-app flex-col overflow-y-auto bg-white">
       <Header back onBack={onBack} />
       <div className="flex flex-1 flex-col px-5 pt-2 pb-8">
-        <h2 className="text-[20px] font-bold">생년월일을 알려주세요</h2>
+        <h2 className="text-[20px] font-bold">생년월일을 알려 주세요</h2>
         <p className="mt-2 text-[13px] text-ink-sub">달력 기준을 먼저 고른 뒤 날짜를 선택해 주세요.</p>
 
         {/* 양력 / 음력 */}
