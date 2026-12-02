@@ -6,13 +6,20 @@ import { saveMapView } from "@/mocks/sajuMap";
 
 // 사주 맵(쉬운 버전·전통표) 공통 조각
 
-/** 위쪽 점 (지금 몇 번째 장인지) */
-export function PageDots({ total, page }: { total: number; page: number }) {
+/** 위쪽 점 (지금 몇 번째 장인지). onSelect가 있으면 눌러서 그 장으로 감 */
+export function PageDots({ total, page, onSelect }: { total: number; page: number; onSelect?: (i: number) => void }) {
   return (
     <div className="flex justify-center gap-1.5 pt-1" aria-label={`${total}장 중 ${page + 1}번째`}>
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === page ? "bg-primary" : "bg-line"}`} />
-      ))}
+      {Array.from({ length: total }, (_, i) => {
+        const dot = <span className={`block h-1.5 w-1.5 rounded-full ${i === page ? "bg-primary" : "bg-line"}`} />;
+        return onSelect ? (
+          <button key={i} type="button" onClick={() => onSelect(i)} aria-label={`${i + 1}번째 장`} aria-current={i === page} className="-m-1.5 p-1.5">
+            {dot}
+          </button>
+        ) : (
+          <span key={i}>{dot}</span>
+        );
+      })}
     </div>
   );
 }

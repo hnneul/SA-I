@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import Button from "@/components/Button";
 import CharacterImage from "@/components/CharacterImage";
@@ -25,6 +25,7 @@ export default function SajuMapEasyPage() {
   const [page, setPage] = useState(0);
   const [cell, setCell] = useState<EasyCell | null>(null);
   const [decade, setDecade] = useState<number | null>(null);
+  const pager = useRef<HTMLDivElement>(null);
 
   const load = () => {
     setFailed(false);
@@ -43,16 +44,21 @@ export default function SajuMapEasyPage() {
   const di = decade ?? d.current;
   const opt = d.options[di];
   const steps = energy.length ? [0, 1, 2, 3] : [0, 2, 3]; // ② 후보가 없으면 건너뜀
-  const step = steps[page];
+  const go = (i: number) => pager.current?.scrollTo({ left: i * pager.current.clientWidth, behavior: "smooth" });
 
   return (
-    <main className="flex min-h-dvh flex-col">
-      <Header back onBack={() => (page > 0 ? setPage(page - 1) : router.back())} title="나의 사주 맵" right={<SwitchView to="table" />} />
-      <PageDots total={steps.length} page={page} />
+    <main className="flex h-dvh flex-col">
+      <Header back onBack={() => router.push("/home")} title="나의 사주 맵" right={<SwitchView to="table" />} />
+      <PageDots total={steps.length} page={page} onSelect={go} />
 
-      <div className="flex flex-1 flex-col px-6 pb-8">
-        {step === 0 && (
-          <>
+      {/* 장 넘기기: 가로 스크롤 + scroll-snap (터치 스와이프·트랙패드·점·다음 버튼) */}
+      <div
+        ref={pager}
+        onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {steps.includes(0) && (
+          <section className={SLIDE}>
             <PageTitle>내 사주 표</PageTitle>
             <div className="mt-5 grid grid-cols-4 gap-2">
               {table.columns.map((c) => (
@@ -105,11 +111,11 @@ export default function SajuMapEasyPage() {
                 처음이라면 <strong className="font-bold text-primary-dark">‘나’ 표시가 있는 칸</strong>부터 눌러 보세요.
               </p>
             </div>
-          </>
+          </section>
         )}
 
-        {step === 1 && (
-          <>
+        {steps.includes(1) && (
+          <section className={SLIDE}>
             <PageTitle>내 사주 속 기운</PageTitle>
             {energy.map((e, i) => (
               <section key={e.title} className={`py-6 text-center ${i ? "border-t border-line" : ""}`}>
@@ -124,11 +130,11 @@ export default function SajuMapEasyPage() {
                 <p className="mt-6 text-[13px] leading-[1.6] whitespace-pre-line text-ink">{e.text}</p>
               </section>
             ))}
-          </>
+          </section>
         )}
 
-        {step === 2 && (
-          <>
+        {steps.includes(2) && (
+          <section className={SLIDE}>
             <PageTitle>시기별 흐름</PageTitle>
             <section className="mt-5 border-b border-line pb-5">
               <div className="flex items-center justify-between">
@@ -159,11 +165,11 @@ export default function SajuMapEasyPage() {
             </section>
             <FlowRow heading="올해의 흐름" {...flow.year} />
             <FlowRow heading="이번 달의 흐름" {...flow.month} last />
-          </>
+          </section>
         )}
 
-        {step === 3 && (
-          <>
+        {steps.includes(3) && (
+          <section className={SLIDE}>
             <PageTitle>생활 속의 내 사주</PageTitle>
             <div className="relative mt-4 flex h-[170px] items-center border-b border-line">
               <p className="relative z-10 text-[21px] leading-[1.45] font-bold whitespace-pre-line">{life.headline}</p>
@@ -190,21 +196,17 @@ export default function SajuMapEasyPage() {
               <p className="text-[13px] font-bold">{life.todo.title}</p>
               <p className="mt-1.5 text-[13px] leading-[1.6] whitespace-pre-line">{life.todo.body}</p>
             </div>
-          </>
+          </section>
         )}
 
-        <div className="mt-auto pt-8">
-          {page < steps.length - 1 ? (
-            <Button onClick={() => setPage(page + 1)}>다음</Button>
-          ) : (
-            <>
-              <Button onClick={() => router.push("/chat/room")}>{name}에게 더 물어보기</Button>
-              <button type="button" onClick={() => router.push("/home")} className="mt-3 w-full py-2 text-[14px] font-semibold text-ink-sub">
-                홈으로
-              </button>
-            </>
-          )}
-        </div>
+      </div>
+
+      <div className="px-6 pt-3 pb-8">
+        {page < steps.length - 1 ? (
+          <Button onClick={() => go(page + 1)}>다음</Button>
+        ) : (
+          <Button onClick={() => router.push("/chat/room")}>{name}에게 더 물어보기</Button>
+        )}
       </div>
 
       <BottomSheet open={!!cell} onClose={() => setCell(null)}>
@@ -233,6 +235,8 @@ export default function SajuMapEasyPage() {
     </main>
   );
 }
+
+const SLIDE = "w-full shrink-0 snap-start overflow-y-auto px-6 pb-4";
 
 function EnergyBox({ glyph, element, caption, me }: EasyMap["energy"][number]["from"]) {
   const st = ELEMENT_STYLE[element];
