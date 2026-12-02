@@ -10,7 +10,7 @@ export function allDays(s: AppState = getState()): Record<string, DayRecord> {
 }
 
 export type GalaxyRow = { date: string; talisman: DayRecord["talisman"]; saved: boolean; moods: Mood[]; memo: string | null; memo_at: string | null };
-export type GalaxyMonth = { month: string; constellation: Zodiac | null; days: GalaxyRow[] };
+export type GalaxyMonth = { userId: string; month: string; constellation: Zodiac | null; days: GalaxyRow[] };
 
 /** 서버 기록을 이 기기 상태에 덮어씀 (홈·기록 모아보기·그날 기록이 같은 값을 보게) */
 function syncRows(rows: GalaxyRow[]) {

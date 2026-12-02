@@ -24,6 +24,8 @@ const starName = (z: Zodiac) => `${ZODIAC_LABEL[z]}자리`;
 /** 저장 20번이면 별자리 완성 (한 달을 다 채우긴 어려워서) */
 const GOAL = 20;
 
+type PastConstellation = { zodiac: Zodiac; days: GalaxyMonth["days"] };
+
 type Mode = "view" | "saving" | "saved" | "select";
 
 // 나의 은하계 (Figma v4): 달마다 십이지신 별자리 하나를 골라, 부적을 저장한 날마다 점을 이어 감
@@ -42,7 +44,7 @@ function Galaxy() {
   const [galaxy, setGalaxy] = useState<GalaxyMonth | null>(null);
   const [failed, setFailed] = useState(false);
   // 이번 달 별자리를 아직 안 골랐을 때 보여 줄 지난 두 달 별자리
-  const [past, setPast] = useState<Record<string, Zodiac>>({});
+  const [past, setPast] = useState<Record<string, PastConstellation>>({});
   const current = galaxy?.constellation ?? undefined;
   const pastMonths = Object.keys(past).sort();
 
@@ -54,7 +56,7 @@ function Galaxy() {
         const d = parseKey(`${g.month}-01`);
         const prev = [1, 2].map((n) => todayKey(new Date(d.getFullYear(), d.getMonth() - n, 1)).slice(0, 7));
         const olds = await Promise.all(prev.map((m) => fetchGalaxy(m).catch(() => null)));
-        setPast(Object.fromEntries(olds.flatMap((o) => (o?.constellation ? [[o.month, o.constellation]] : []))));
+        setPast(Object.fromEntries(olds.flatMap((o) => (o?.constellation ? [[o.month, { zodiac: o.constellation, days: o.days }]] : []))));
       })
       .catch(() => setFailed(true));
   }, []);
@@ -113,20 +115,19 @@ function Galaxy() {
   const freshDots: [number, number] | undefined = justSaved ? [dotsFor(monthDays.length - 1), shown] : undefined;
   const freshStar = params.get("lit") && s.days[today]?.memo ? lit - 1 : undefined;
 
-  // 별자리 완성 (피그마 05): 이번 달 20번째 저장 때 한 번만. 다시 들어오면 쌓인 상태만 보임
+  // 별자리 완성 (피그마 05): 계정·월마다 20번째 저장 때 한 번만. 다른 계정의 기록과 구분
   // play 마지막 점·빛 흐름 → rise 앞으로 떠오름(3.64s) → wait 화면 탭 기다림(6.28s) → guide 제자리로, 별똥별 안내
   const [done, setDone] = useState<"" | "play" | "rise" | "wait" | "guide">("");
   useEffect(() => {
-    if (!justSaved || monthDays.length !== GOAL) return;
-    const key = `galaxy-complete-${month}`;
+    if (!justSaved || monthDays.length !== GOAL || !galaxy?.userId) return;
+    const key = `galaxy-complete-${galaxy.userId}-${month}`;
     if (localStorage.getItem(key)) return;
     localStorage.setItem(key, "1");
     setDone("play");
     // 빛 흐름을 피그마(2.32s)보다 느리게 3s로 늘려 이후 연출도 0.68s씩 밀림
     const ts = [setTimeout(() => setDone("rise"), 3640), setTimeout(() => setDone("wait"), 6280)];
     return () => ts.forEach(clearTimeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [justSaved]);
+  }, [justSaved, monthDays.length, month, galaxy?.userId]);
   const risen = done === "rise" || done === "wait";
   // 완성 후 기록 수 = 별똥별 수 (최대 11)
   const afterDone = monthDays.length - GOAL;
@@ -473,7 +474,7 @@ function Overview({
   onPick,
 }: {
   months: string[];
-  constellations: Record<string, Zodiac>;
+  constellations: Record<string, PastConstellation>;
   thisMonth: number;
   year: number;
   onPick: () => void;
@@ -486,12 +487,19 @@ function Overview({
         {year}년
         <span className="h-px flex-1 bg-white/25" />
       </div>
-      {recent.map((m, i) => (
-        <div key={m} className={`mt-4 flex w-[66%] flex-col items-center ${i % 2 ? "ml-auto" : ""}`}>
-          <Constellation zodiac={constellations[m]} className="w-full" />
-          <span className="mt-1 rounded-full border border-white/40 bg-white/10 px-4 py-0.5 text-[12px] font-bold">{Number(m.slice(5))}월</span>
-        </div>
-      ))}
+      {recent.map((m, i) => {
+        const { zodiac, days } = constellations[m];
+        const shape = CONSTELLATIONS[zodiac];
+        const saved = days.filter((day) => day.saved);
+        const shown = Math.ceil(shape.dots.length * Math.min(saved.length, GOAL) / GOAL);
+        const lit = Math.min(shape.stars.length, saved.filter((day) => day.memo).length);
+        return (
+          <div key={m} className={`mt-4 flex w-[66%] flex-col items-center ${i % 2 ? "ml-auto" : ""}`}>
+            <Constellation zodiac={zodiac} shown={shown} lit={lit} className="w-full" />
+            <span className="mt-1 rounded-full border border-white/40 bg-white/10 px-4 py-0.5 text-[12px] font-bold">{Number(m.slice(5))}월</span>
+          </div>
+        );
+      })}
       <div className={`mt-6 flex w-[40%] flex-col items-center ${recent.length % 2 ? "ml-auto" : ""}`}>
         <button
           type="button"
