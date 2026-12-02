@@ -119,7 +119,7 @@ export default function BirthFields({
 
       {my ? (
         <DateSheet
-          key={String(datePicker)}
+          key={`date-${datePicker}`}
           open={datePicker}
           initial={date}
           onClose={() => setDatePicker(false)}
@@ -154,7 +154,7 @@ export default function BirthFields({
       )}
 
       <TimeSheet
-        key={String(timeSheet)}
+        key={`time-${timeSheet}`}
         open={timeSheet}
         value={time}
         onClose={() => setTimeSheet(false)}
