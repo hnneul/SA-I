@@ -1,6 +1,6 @@
 // 사주 맵 화면에 띄우는 내용 (백엔드 응답 모양)
 // 프론트는 계산하지 않고, 백엔드가 보내 준 글자·문구를 그대로 화면에 그림
-// 쉬운 버전(나의 사주 맵 4장) · 전통표(전통 만세력 6장)
+// 쉬운 버전 4장 · 전통표 3개 탭 (Figma 사주맵 1754:18346)
 
 export type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 
@@ -18,11 +18,14 @@ export type EasyCell = {
   ko: string;
   /** 누르면 아래에서 올라오는 설명 (없으면 누를 수 없음) */
   detail?: { title: string; sub: string; paragraphs: RichText[] };
+  reading?: { title: string; body: string; caution?: string };
 };
 
 export type EasyMap = {
   /** ① 내 사주 표: 왼쪽부터 태어난 시간·날·달·해 */
   table: {
+    headline?: string;
+    summary?: { title: string; body: string };
     columns: { label: string; sub: string; top: EasyCell; bottom: EasyCell }[];
     /** "나" 표시가 붙는 칸 (보통 태어난 날 윗칸) */
     me: { column: number; row: "top" | "bottom" };
@@ -38,7 +41,7 @@ export type EasyMap = {
   }[];
   /** ③ 시기별 흐름 */
   flow: {
-    decade: { label: string; options: { range: string; ganji?: string; title?: string; body?: string }[]; current: number };
+    decade: { label: string; options: { range: string; ganji?: string; title?: string; body?: string; element?: ElementKey }[]; current: number };
     year: { label: string; hanja: string; ko: string; element: ElementKey; title: string; body: string };
     month: { label: string; hanja: string; ko: string; element: ElementKey; title: string; body: string };
   };
@@ -68,6 +71,7 @@ export type TraditionalPillar = {
 export type LuckColumn = { label: string; stem: Glyph; stemGod: string; branch: Glyph; branchGod: string };
 
 export type TraditionalMap = {
+  reading?: TraditionalReading;
   /** ① 내 사주 표 */
   table: { ilju: string; iljuDesc: string; pillars: TraditionalPillar[]; howTo: string[] };
   /** ② 글자의 역할 */
@@ -100,12 +104,41 @@ export type TraditionalMap = {
   };
 };
 
+export type MapSelection = { column: number; row: "stem" | "branch" };
+export type MapExplanation = {
+  heading?: string;
+  label: string;
+  title: string;
+  body: string;
+  question: string;
+  highlights: MapSelection[];
+  chat?: { title: string; summary: string };
+};
+export type RelationReading = MapExplanation & { id: string; tab: string; heading: string };
+export type PeriodReading = MapExplanation & {
+  id: string;
+  label: string;
+  heading: string;
+  pillar: LuckColumn;
+  natalColumn: number;
+  matched: ("stem" | "branch")[];
+};
+export type TraditionalReading = {
+  glyphs: Record<string, MapExplanation>;
+  items: Record<string, MapExplanation>;
+  relations: RelationReading[];
+  periods: { decade: PeriodReading[]; year: PeriodReading[]; month: PeriodReading[] };
+  current: { decade: number; year: number; month: number };
+};
+
+export type MapChatContext = { title: string; summary: string; question: string; source: string };
+
 // ───────── 화면 색 (오행별) ─────────
 
 export const ELEMENT_STYLE: Record<ElementKey, { name: string; hanja: string; bg: string; text: string; chart: string; icon: string }> = {
-  wood: { name: "나무", hanja: "목", bg: "bg-[#e1f6e8]", text: "text-[#2b7a4b]", chart: "#2ec98c", icon: "/images/elements/wood.webp" },
-  fire: { name: "불", hanja: "화", bg: "bg-[#fde4df]", text: "text-[#c2453a]", chart: "#f2867a", icon: "/images/elements/fire.webp" },
-  earth: { name: "흙", hanja: "토", bg: "bg-[#fdf0cf]", text: "text-[#8a6516]", chart: "#fcc96b", icon: "/images/elements/earth.webp" },
-  metal: { name: "쇠", hanja: "금", bg: "bg-[#e6ecf1]", text: "text-[#4b5d70]", chart: "#a9bfcb", icon: "/images/elements/metal.webp" },
+  wood: { name: "나무", hanja: "목", bg: "bg-[#e3f5e8]", text: "text-[#2b7a4b]", chart: "#2ec98c", icon: "/images/saju-map/wood.png" },
+  fire: { name: "불", hanja: "화", bg: "bg-[#fce8e3]", text: "text-[#c2453a]", chart: "#f2867a", icon: "/images/saju-map/fire.png" },
+  earth: { name: "흙", hanja: "토", bg: "bg-[#fdf0cf]", text: "text-[#8a6516]", chart: "#fcc96b", icon: "/images/saju-map/earth.png" },
+  metal: { name: "쇠", hanja: "금", bg: "bg-[#ebf0f7]", text: "text-[#4b5d70]", chart: "#a9bfcb", icon: "/images/saju-map/metal.png" },
   water: { name: "물", hanja: "수", bg: "bg-[#e0ecfb]", text: "text-[#2f62a8]", chart: "#7ea7ef", icon: "/images/elements/water.webp" },
 };

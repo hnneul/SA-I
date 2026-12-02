@@ -299,7 +299,7 @@ export function easyMapOf(input: SajuInput, pillars: SajuResult["pillars"], date
       table,
       energy,
       flow: {
-        decade: { ...decade, options: decade.options.map((o, i) => ({ ...o, title: decades[i].title, body: decades[i].body })) },
+        decade: { ...decade, options: decade.options.map((o, i) => ({ ...o, element: decades[i].element, title: decades[i].title, body: decades[i].body })) },
         year: flow(`${y}년`, year),
         month: flow(`${m}월`, month),
       },
