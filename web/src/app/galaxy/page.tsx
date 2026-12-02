@@ -130,14 +130,14 @@ function Galaxy() {
   // 완성 후 기록 수 = 별똥별 수 (최대 11)
   const afterDone = monthDays.length - GOAL;
 
-  // 저장 직후: 점이 생길 때 토스트로 알리고, 점·빛 고리가 끝난 뒤 아래 시트 (완성 연출 중엔 안 띄움)
+  // 저장 직후: 점이 생길 때 토스트로 알리고, 점·빛 고리가 끝난 뒤 아래 시트
+  // 완성 연출 중엔 미뤘다가, 화면을 눌러 별똥별 말풍선이 뜬 뒤에 올라옴
   const [sheet, setSheet] = useState(false);
   useEffect(() => {
-    if (!justSaved || monthDays.length === GOAL) return;
+    if (!justSaved || (done && done !== "guide")) return;
     const t = setTimeout(() => setSheet(true), 2600);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [justSaved]);
+  }, [justSaved, done]);
 
   const [choosing, setChoosing] = useState(false);
   const [chooseError, setChooseError] = useState("");
