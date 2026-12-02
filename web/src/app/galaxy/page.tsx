@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import Button from "@/components/Button";
 import Constellation from "@/components/galaxy/Constellation";
 import RecordsDrawer from "@/components/galaxy/RecordsDrawer";
 import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "@/components/icons";
@@ -24,7 +23,7 @@ const starName = (z: Zodiac) => `${ZODIAC_LABEL[z]}자리`;
 /** 저장 20번이면 별자리 완성 (한 달을 다 채우긴 어려워서) */
 const GOAL = 20;
 
-type Mode = "view" | "saving" | "saved" | "select" | "chosen";
+type Mode = "view" | "saving" | "saved" | "select";
 
 // 나의 은하계 (Figma v4): 달마다 십이지신 별자리 하나를 골라, 부적을 저장한 날마다 점을 이어 감
 // 오늘의 조각(기분·기록)을 남기면 그 자리에 별이 뜸
@@ -139,7 +138,7 @@ function Galaxy() {
       const zodiac = (body.zodiac as Zodiac | undefined) ?? ZODIACS[pickIdx];
       setPickIdx(ZODIACS.indexOf(zodiac));
       setGalaxy({ ...galaxy, constellation: zodiac });
-      setMode("chosen");
+      afterChosen();
     } catch (e) {
       setChooseError((e as Error).message || "별자리를 저장하지 못했어요. 다시 시도해 주세요.");
     } finally {
@@ -159,7 +158,7 @@ function Galaxy() {
     } else setMode("view");
   };
 
-  const selecting = mode === "select" || (mode === "chosen" && !!zodiac);
+  const selecting = mode === "select";
   const subtitle =
     selecting || (!current && pastMonths.length > 0) ? "이번 달 함께 이어 갈 별자리를 골라 보세요" : current ? "기록할수록 나를 이해하는 별이 많아져요." : "";
 
@@ -179,7 +178,7 @@ function Galaxy() {
             <ChevronLeftIcon className="h-6 w-6" />
           </button>
           <h1 className="absolute left-1/2 -translate-x-1/2 text-[17px] font-bold text-logo">나의 은하계</h1>
-          {current && !selecting && (
+          {!selecting && (
             <button type="button" aria-label="기록 모아보기" onClick={() => setDrawer(true)} className="ml-auto flex h-9 w-9 items-center justify-center">
               <MenuIcon className="h-6 w-6" />
             </button>
@@ -290,31 +289,6 @@ function Galaxy() {
         </div>
       )}
 
-      {mode === "chosen" && zodiac && (
-        <div
-          className="fixed inset-0 z-40 mx-auto flex max-w-app items-center justify-center bg-black/80 px-5 animate-[fade-in_.2s_ease-out]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="chosen-title"
-        >
-          <div className="w-full rounded-[24px] border border-white/15 bg-[#0e2944] px-5 pt-4 pb-6 text-center animate-[pop-in_.25s_ease-out]">
-            <div className="relative mx-auto flex h-[150px] w-[200px] items-center justify-center">
-              <span className="absolute h-[134px] w-[134px] rounded-full border border-white/20" />
-              <Sparkle className="absolute top-[52px] left-[10px] h-4 w-4" />
-              <Sparkle className="absolute right-[12px] bottom-[42px] h-3.5 w-3.5" />
-              <Image src={`/images/zodiac/${zodiac}.webp`} alt="" width={360} height={360} className="relative h-[140px] w-auto" />
-            </div>
-            <p id="chosen-title" className="mt-2 text-[22px] font-bold">
-              {starName(zodiac)}를 선택했어요
-            </p>
-            <p className="mt-1.5 text-[14px] text-white/80">나의 은하계에서 함께할 별이에요.</p>
-            <Button className="mt-6" onClick={afterChosen}>
-              확인
-            </Button>
-          </div>
-        </div>
-      )}
-
       <RecordsDrawer open={drawer} onClose={() => setDrawer(false)} days={days} onNavigate={(href) => leave(() => router.push(href))} />
 
       {/* 화면 전환 막 (흰색): 들어올 때 옅어지고, 나갈 때 짙어짐 */}
@@ -323,15 +297,6 @@ function Galaxy() {
         aria-hidden="true"
       />
     </main>
-  );
-}
-
-// Figma 반짝이(네 갈래 별)
-function Sparkle({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" className={className} aria-hidden="true">
-      <path d="M8 0C8.6 4.6 11.4 7.4 16 8C11.4 8.6 8.6 11.4 8 16C7.4 11.4 4.6 8.6 0 8C4.6 7.4 7.4 4.6 8 0Z" fill="#9ff3d6" />
-    </svg>
   );
 }
 
