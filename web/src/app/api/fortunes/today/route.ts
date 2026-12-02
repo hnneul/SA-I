@@ -27,8 +27,9 @@ export async function GET() {
   if (!record.data) return NextResponse.json({ message: "오늘의 부적을 먼저 뽑아 주세요." }, { status: 409 });
   if (record.data.fortune) return NextResponse.json(record.data.fortune);
 
-  const saju = await supabase.from("saju").select("result").eq("user_id", user.id).single();
+  const saju = await supabase.from("saju").select("result").eq("user_id", user.id).maybeSingle();
   if (saju.error) return fail();
+  if (!saju.data?.result) return NextResponse.json({ message: "아직 사주 정보가 없어요." }, { status: 404 });
   const { pillars, elements } = saju.data.result;
   const { myElement, todayElement } = talismanFor(pillars.day, date);
 
