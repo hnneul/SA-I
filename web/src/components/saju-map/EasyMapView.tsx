@@ -245,8 +245,8 @@ export default function EasyMapView({ map }: { map: EasyMap }) {
             </section>
             {(
               [
-                ["올해", flow.year],
-                ["이번 달", flow.month],
+                ["올해의 흐름", flow.year],
+                ["이번 달의 흐름", flow.month],
               ] as const
             ).map(([heading, f]) => (
               <section key={heading} className={styles.flowSection}>

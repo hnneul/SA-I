@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // 페이지·API 요청마다 Supabase 세션을 확인하고, 만료된 토큰은 갱신해 쿠키에 다시 씀
 // 화면의 로그인 표시(localStorage)와 상관없이, 실제 세션이 없으면 로그인 전 화면 밖으로 못 나감
-const PUBLIC = ["/", "/login", "/signup"];
+// 탈퇴 완료(/my/withdraw/done)는 세션이 지워진 뒤 보는 화면이라 열어 둠
+const PUBLIC = ["/", "/login", "/signup", "/my/withdraw/done"];
 const isPublic = (path: string) => PUBLIC.some((p) => path === p || (p !== "/" && path.startsWith(`${p}/`)));
 
 export async function middleware(req: NextRequest) {

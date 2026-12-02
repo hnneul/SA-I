@@ -45,11 +45,8 @@ export const titleOf = (text: string) => {
   return t.length > 8 ? t.slice(0, 8).join("") + "…" : t.join("");
 };
 
-/** 한국 시간 오늘 0시 (ISO) */
-export const kstMidnight = () => {
-  const d = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
-  return new Date(`${d}T00:00:00+09:00`).toISOString();
-};
+/** 한국 날짜 오늘 (YYYY-MM-DD) */
+export const kstDate = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
 const KO: Record<ElementKey, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "물" };
 const FIVE: Record<string, string> = { 목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물" };

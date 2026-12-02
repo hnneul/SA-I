@@ -61,7 +61,11 @@ export async function DELETE() {
   // 사진 파일은 cascade로 지워지지 않아서 먼저 지움 (없으면 그냥 넘어감)
   await supabase.storage.from(AVATAR_BUCKET).remove([avatarPathOf(user.id)]);
   const { error } = await supabase.rpc("delete_my_account");
-  if (error) return NextResponse.json({ message: "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 500 });
+  if (error) {
+    // 계정은 남았는데 사진만 지워졌으니, 깨진 사진 대신 캐릭터 이미지가 보이게 사진 표시를 끔
+    await supabase.from("profiles").update({ avatar_updated_at: null }).eq("id", user.id);
+    return NextResponse.json({ message: "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 500 });
+  }
 
   await supabase.auth.signOut();
   return new NextResponse(null, { status: 204 });
